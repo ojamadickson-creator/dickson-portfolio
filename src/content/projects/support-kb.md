@@ -37,7 +37,7 @@ My first build was fifteen pages. It was complete, and it was not usable. A pers
 
 What came out: the explanation of why each setting exists, the catalogue of causes that all lead to the same step, the same instruction repeated on four pages, and the history of the document. What stayed: the question that decides which step you run, the order of the steps, the pass condition, and the escalation line.
 
-The final version is four pages. The cut is the work.
+The final version is four pages. The cut is the work. Screenshots are the one thing I would add to a next version; everything else that came out should stay out.
 
 ## The decisions I would defend
 
@@ -49,10 +49,3 @@ The final version is four pages. The cut is the work.
 
 **One exception, in a fixed order.** There is a permitted path for an ID that will never read, with a set order of steps and a record requirement, and no room to invent a fifth. Support documents fail at the edges, not in the middle, and an unwritten exception becomes a different exception on every shift.
 
-## What I would add next
-
-Screenshots of each permission screen, which would shorten every path in the guide. Response times for each queue, once the desk agrees them. A section for tablets, which the current version does not cover.
-
-## Note
-
-This write-up is sanitised. It describes the structure, the decisions and the cut, but reproduces no client document, no client name and no proprietary procedure.

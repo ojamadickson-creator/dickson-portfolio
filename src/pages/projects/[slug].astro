@@ -54,7 +54,7 @@ const breadcrumbLd = {
       <a class="back" href={d.track === "it" ? "/#work" : "/about/#security"}>← {d.track === "it" ? "All IT support projects" : "All security labs"}</a>
       <div class="case__meta">
         <span class="mono">{d.code}</span>
-        <span class="pill">Completed lab</span>
+        <span class="pill">{d.kind}</span>
         <span class="mono muted">{trackLabel}</span>
       </div>
       <h1>{d.title}</h1>
@@ -73,10 +73,12 @@ const breadcrumbLd = {
           ))}
         </ul>
       )}
-      <div class="case__cta">
-        <a class="btn btn--primary" href={d.repo}><Icon name="github" /> View the repository</a>
-        {d.video && <a class="btn btn--ghost" href={d.video}><Icon name="play" /> Watch the walkthrough</a>}
-      </div>
+      {(d.repo || d.video) && (
+        <div class="case__cta">
+          {d.repo && <a class="btn btn--primary" href={d.repo}><Icon name="github" /> View the repository</a>}
+          {d.video && <a class="btn btn--ghost" href={d.video}><Icon name="play" /> Watch the walkthrough</a>}
+        </div>
+      )}
     </header>
 
     <div class="wrap case__grid">

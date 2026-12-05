@@ -13,7 +13,10 @@ const projects = defineCollection({
     brief: z.string(),
     stack: z.array(z.string()).min(1),
     // Only https: a stray javascript: URL in frontmatter must never become a link.
-    repo: z.url().refine((u) => u.startsWith("https://"), "repo must be an https URL"),
+    // Optional: work shaped like a document has no repository to point at.
+    repo: z.url().refine((u) => u.startsWith("https://"), "repo must be an https URL").optional(),
+    // Badge above the title. Defaults keep existing case studies unchanged.
+    kind: z.string().default("Completed lab"),
     video: z.url().refine((u) => u.startsWith("https://"), "video must be an https URL").optional(),
     evidence: z.object({ src: z.string(), alt: z.string(), caption: z.string() }),
     jobFit: z.array(z.string()).min(1),

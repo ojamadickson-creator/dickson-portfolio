@@ -729,7 +729,7 @@ table.data td.r,table.data th.r{text-align:right}
    Single file. No network calls except an optional LLM endpoint
    that the user configures themselves. No analytics, no telemetry.
    ============================================================ */
-const APP = { version: '4.4.0', schema: 4 };
+const APP = { version: '4.4.1', schema: 4 };
 
 /* ---------------- utilities ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -830,6 +830,7 @@ const T = {
     resetPwBad: 'Link inválido ou expirado. Pede outro email.',
     resetPwSent: 'Email enviado. Vê a tua caixa de entrada.',
     resetPwNeedEmail: 'Escreve primeiro o teu email.',
+    resetPwRate: 'Já foram enviados demasiados emails nesta hora. Tenta mais tarde ou pede um link de recuperação ao administrador.',
     subTalk: 'Fala em voz alta. Ouves, corriges, repetes.', subWrite: 'Escreve e recebe correções marcadas no texto.',
     subReview: 'Revisão espaçada com datas reais.', subProgress: 'Seis meses de prática, dia a dia.',
     subSettings: 'Conta, inteligência artificial e dados.',
@@ -959,6 +960,7 @@ const T = {
     resetPwBad: 'Invalid or expired link. Request another email.',
     resetPwSent: 'Email sent. Check your inbox.',
     resetPwNeedEmail: 'Type your email first.',
+    resetPwRate: 'Too many emails were sent this hour. Try later, or ask the administrator for a recovery link.',
     subTalk: 'Speak out loud. You hear it, you fix it, you repeat.', subWrite: 'Write and get corrections marked in your text.',
     subReview: 'Spaced repetition with real dates.', subProgress: 'Six months of practice, day by day.',
     subSettings: 'Account, AI provider and data.',
@@ -2717,8 +2719,14 @@ function openResetPasswordModal() {
             if (s && !s.uid) CLOUD.clearSession();
             closeModal();
             toast(t('resetPwOk'), 'ok');
-            renderCurrent();
-            if (CLOUD.ready()) CLOUD.syncNow(true).catch(() => {});
+            // A recovery link can be used before anyone is signed in on this
+            // device, so never render an app view that expects a profile.
+            if (S.user) {
+              renderCurrent();
+              if (CLOUD.ready()) CLOUD.syncNow(true).catch(() => {});
+            } else {
+              try { showAuth('in'); } catch (e) { /* auth screen already visible */ }
+            }
           } catch (e) {
             toast(t('cloudFail', { e: e.message }), 'err');
           }
@@ -3291,6 +3299,7 @@ function route(hash) {
   renderCurrent();
 }
 function renderCurrent() {
+  if (!S.user) return; // nothing to render behind the login screen
   S.route = parseHash();
   if (S.route !== 'talk') { if (TALK.active) endTalkSession(true); }
   const meta = PAGE_TITLE[S.route] || PAGE_TITLE.talk;
@@ -4695,7 +4704,9 @@ function renderSettings(view) {
     try {
       await CLOUD.recover(email);
       cloudStatus(t('resetPwSent'));
-    } catch (e) { cloudStatus(e.message); }
+    } catch (e) {
+      cloudStatus(/rate limit|too many/i.test(String(e.message)) ? t('resetPwRate') : e.message);
+    }
   });
   const cloudSync = $('#cloud-sync');
   if (cloudSync) on(cloudSync, 'click', () => { CLOUD.syncNow(false).then(() => renderCurrent()).catch(() => renderCurrent()); });

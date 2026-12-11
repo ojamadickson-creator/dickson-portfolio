@@ -729,7 +729,7 @@ table.data td.r,table.data th.r{text-align:right}
    Single file. No network calls except an optional LLM endpoint
    that the user configures themselves. No analytics, no telemetry.
    ============================================================ */
-const APP = { version: '5.0.1', schema: 4 };
+const APP = { version: '5.0.2', schema: 4 };
 
 /* ---------------- utilities ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -832,6 +832,9 @@ const T = {
     ctaContinue: 'Continuar',
     cloudWeakPass: 'A palavra-passe é curta demais (mínimo 6 caracteres).',
     cloudNotConfirmed: 'Confirma o teu email antes de entrar.',
+    devAccounts: 'Contas neste dispositivo', devAccountsBody: 'Perfis guardados neste browser. Cada um tem o seu PIN.',
+    devCurrent: 'ativa', devDup: 'duplicada', devLinked: 'ligada à nuvem', devNotLinked: 'sem nuvem',
+    devDupWarn: 'Há dois perfis com o mesmo email neste dispositivo. Usa o que tem os teus dados e apaga o outro.',
     forgotPw: 'Esqueci-me da palavra-passe',
     resetPwTitle: 'Definir nova palavra-passe', resetPwConfirm: 'Repetir palavra-passe',
     resetPwHint: 'Mínimo 8 caracteres.', resetPwShort: 'Usa pelo menos 8 caracteres.',
@@ -972,6 +975,9 @@ const T = {
     ctaContinue: 'Continue',
     cloudWeakPass: 'That password is too short (minimum 6 characters).',
     cloudNotConfirmed: 'Confirm your email before signing in.',
+    devAccounts: 'Accounts on this device', devAccountsBody: 'Profiles stored in this browser. Each has its own PIN.',
+    devCurrent: 'current', devDup: 'duplicate', devLinked: 'cloud linked', devNotLinked: 'no cloud',
+    devDupWarn: 'Two profiles share the same email on this device. Use the one holding your data and delete the other.',
     forgotPw: 'Forgot my password',
     resetPwTitle: 'Set a new password', resetPwConfirm: 'Repeat password',
     resetPwHint: 'At least 8 characters.', resetPwShort: 'Use at least 8 characters.',
@@ -4550,6 +4556,31 @@ function renderProgress(view) {
    VIEW: SETTINGS
    ============================================================ */
 let SET_TAB = 'account';
+/** Shows every local profile, so a duplicate email is visible instead of guessed. */
+function deviceAccountsHtml() {
+  const list = users();
+  if (!list.length) return '';
+  const counts = {};
+  list.forEach(u => { counts[u.emailLower] = (counts[u.emailLower] || 0) + 1; });
+  return '<div class="card" style="margin-top:16px"><div class="card-h"><h3>' + esc(t('devAccounts')) + '</h3>' +
+    '<span class="tag">' + list.length + '</span></div><div class="card-b">' +
+    '<p class="tiny faint" style="margin-bottom:10px">' + esc(t('devAccountsBody')) + '</p>' +
+    list.map(u => {
+      const sess = store.get('apt4.cloud.' + u.id, null);
+      const dup = counts[u.emailLower] > 1;
+      const isCurrent = S.user && u.id === S.user.id;
+      return '<div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--line);gap:10px">' +
+        '<span class="truncate"><b class="small">' + esc(u.name) + '</b> ' +
+        '<span class="tiny faint">' + esc(u.email) + '</span>' +
+        (isCurrent ? ' <span class="tag tag-brand">' + esc(t('devCurrent')) + '</span>' : '') +
+        (dup ? ' <span class="tag tag-danger">' + esc(t('devDup')) + '</span>' : '') + '</span>' +
+        '<span class="tag ' + (sess ? 'tag-ok' : '') + '">' + esc(sess ? t('devLinked') : t('devNotLinked')) + '</span>' +
+      '</div>';
+    }).join('') +
+    (Object.keys(counts).some(k => counts[k] > 1)
+      ? '<p class="tiny" style="color:var(--danger);margin-top:10px">' + esc(t('devDupWarn')) + '</p>' : '') +
+    '</div></div>';
+}
 /** What the connected model has actually done, in numbers. */
 function aiStatsHtml() {
   const a = AI.stats();
@@ -4610,7 +4641,7 @@ function renderSettings(view) {
       ['o', 'a'].map(v => '<option value="' + v + '"' + ((S.profile.address || 'o') === v ? ' selected' : '') + '>' + esc(v === 'o' ? t('addressO') : t('addressA')) + '</option>').join('') + '</select></div></div>' +
       '<div class="set-row"><div class="set-lab"><b>' + esc(t('signOut')) + '</b><span>' + esc(t('setAccountHelp')) + '</span></div>' +
       '<div class="set-ctl"><button class="btn btn-ghost btn-sm" type="button" id="signout">' + esc(t('signOut')) + '</button></div></div>' +
-      '</div></div>';
+      '</div></div>' + deviceAccountsHtml();
   } else if (SET_TAB === 'voice') {
     const ptv = Voice.ptVoices();
     body = '<div class="card"><div class="card-h"><h3>' + esc(t('voiceTitle')) + '</h3></div><div class="card-b">' +

@@ -729,7 +729,7 @@ table.data td.r,table.data th.r{text-align:right}
    Single file. No network calls except an optional LLM endpoint
    that the user configures themselves. No analytics, no telemetry.
    ============================================================ */
-const APP = { version: '5.0.0', schema: 4 };
+const APP = { version: '5.0.1', schema: 4 };
 
 /* ---------------- utilities ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -825,7 +825,7 @@ const T = {
     cloudConfirmTitle: 'Conta nova?',
     cloudConfirmBody: 'Entra imediatamente, sem email. Usa um endereço que controles, para poderes recuperar a palavra-passe mais tarde.',
     cloudAuthTitle: 'Entra na tua conta', cloudAuthSub: 'Uma conta para todos os teus dispositivos.',
-    cloudNote: 'A conta fica no Supabase. Os teus dados continuam no dispositivo e sincronizam quando há internet.',
+    cloudNote: 'A conta na nuvem é a tua identidade. Os teus dados continuam neste dispositivo e sincronizam quando há internet.',
     useThisDevice: 'Entrar neste dispositivo',
     pinTitle: 'Escolhe um PIN para este dispositivo',
     pinBody: 'Sem internet é este PIN que abre a app. Escolhe 4 a 8 dígitos — podes sempre entrar com o email e a palavra-passe da nuvem.',
@@ -965,7 +965,7 @@ const T = {
     cloudConfirmTitle: 'New account?',
     cloudConfirmBody: 'You are signed in immediately, with no email step. Use an address you control so you can recover the password later.',
     cloudAuthTitle: 'Sign in to your account', cloudAuthSub: 'One account for all your devices.',
-    cloudNote: 'The account lives in Supabase. Your data stays on the device and syncs when you are online.',
+    cloudNote: 'Your cloud account is your identity. Your data stays on this device and syncs when you are online.',
     useThisDevice: 'Use this device',
     pinTitle: 'Choose a PIN for this device',
     pinBody: 'Without internet, this PIN opens the app. Choose 4 to 8 digits — you can always sign in with the cloud email and password.',
@@ -2534,7 +2534,7 @@ async function assessWriting(text, prompt, level) {
 }
 
 /* ============================================================
-   CLOUD SYNC — Supabase over plain fetch (no SDK: the site CSP
+   CLOUD SYNC — cloud storage over plain fetch (no SDK: the site CSP
    blocks CDN scripts). The anon key is public by design; the
    row-level security policies protect the data.
    ============================================================ */
@@ -2608,7 +2608,7 @@ const CLOUD = {
     const redirect = location.origin + location.pathname;
     await this.call('/auth/v1/recover', { method: 'POST', body: { email, options: { email_redirect_to: redirect } } });
   },
-  /** Newer Supabase links carry token_hash; exchange it for a session. */
+  /** Newer recovery links carry token_hash; exchange it for a session. */
   async verifyRecovery(tokenHash) {
     const d = await this.call('/auth/v1/verify', { method: 'POST', body: { type: 'recovery', token_hash: tokenHash } });
     if (d && d.access_token) { this.storeToken(d, (d.user && d.user.email) || ''); return true; }
@@ -3241,7 +3241,7 @@ function renderAuth() {
   const firstInput = $('input', box);
   if (firstInput && mode === 'up' && !firstInput.value) firstInput.focus();
 }
-/** Supabase auth errors, in words a learner can act on. */
+/** Server auth errors, in words a learner can act on. */
 function cloudError(raw) {
   const s = String(raw || '');
   if (/invalid login credentials|invalid_credentials/i.test(s)) return t('cloudBadCreds');

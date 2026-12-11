@@ -729,7 +729,7 @@ table.data td.r,table.data th.r{text-align:right}
    Single file. No network calls except an optional LLM endpoint
    that the user configures themselves. No analytics, no telemetry.
    ============================================================ */
-const APP = { version: '4.2.0', schema: 4 };
+const APP = { version: '4.3.0', schema: 4 };
 
 /* ---------------- utilities ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -812,6 +812,16 @@ const T = {
     aiPriceIn: 'Preço por 1M de entrada', aiPriceOut: 'Preço por 1M de saída', aiCost: 'estimado',
     aiResetStats: 'Reiniciar contadores', aiErrors: '{n} pedidos falharam.',
     aiUsageNote: 'Cada pedido ao modelo é medido: número, tempo de resposta, tokens e custo estimado com os preços que introduzires (os teus preços, não valores que a app inventa).',
+    cloudTitle: 'Conta na nuvem', cloudOn: 'Ligado', cloudOff: 'Só neste dispositivo',
+    cloudBody: 'Entra com email e palavra-passe para levar o progresso para outros dispositivos. A conta local com PIN continua a funcionar sem internet.',
+    cloudPassword: 'Palavra-passe', cloudCreate: 'Criar conta', cloudSync: 'Sincronizar agora',
+    cloudSignOut: 'Terminar sessão na nuvem', cloudAuto: 'Sincronizar automaticamente',
+    cloudAutoHelp: 'Uns segundos depois de cada sessão.', cloudLast: 'Última sincronização: {d}',
+    cloudNever: 'Ainda sem sincronização', cloudOk: 'Sincronizado. {n} itens novos recebidos.',
+    cloudFail: 'Falhou: {e}', cloudNoSession: 'Sem conta na nuvem ligada.',
+    cloudCheckEmail: 'Conta criada. Confirma o email e depois entra.',
+    cloudConfirmTitle: 'Se a conta for nova',
+    cloudConfirmBody: 'O projeto pede confirmação por email. Confirma a mensagem que receberes e volta aqui para entrar.',
     subTalk: 'Fala em voz alta. Ouves, corriges, repetes.', subWrite: 'Escreve e recebe correções marcadas no texto.',
     subReview: 'Revisão espaçada com datas reais.', subProgress: 'Seis meses de prática, dia a dia.',
     subSettings: 'Conta, inteligência artificial e dados.',
@@ -923,6 +933,16 @@ const T = {
     aiPriceIn: 'Price per 1M input', aiPriceOut: 'Price per 1M output', aiCost: 'estimate',
     aiResetStats: 'Reset counters', aiErrors: '{n} requests failed.',
     aiUsageNote: 'Every model call is measured: count, response time, tokens, and an estimated cost using the prices you enter - your prices, not numbers the app invents.',
+    cloudTitle: 'Cloud account', cloudOn: 'Connected', cloudOff: 'This device only',
+    cloudBody: 'Sign in with email and password to carry your progress to other devices. The local PIN account keeps working offline.',
+    cloudPassword: 'Password', cloudCreate: 'Create account', cloudSync: 'Sync now',
+    cloudSignOut: 'Sign out of the cloud', cloudAuto: 'Sync automatically',
+    cloudAutoHelp: 'A few seconds after each session.', cloudLast: 'Last sync: {d}',
+    cloudNever: 'Not synced yet', cloudOk: 'Synced. {n} new items received.',
+    cloudFail: 'Failed: {e}', cloudNoSession: 'No cloud account connected.',
+    cloudCheckEmail: 'Account created. Confirm the email, then sign in.',
+    cloudConfirmTitle: 'If the account is new',
+    cloudConfirmBody: 'This project asks for email confirmation. Confirm the message you receive, then come back and sign in.',
     subTalk: 'Speak out loud. You hear it, you fix it, you repeat.', subWrite: 'Write and get corrections marked in your text.',
     subReview: 'Spaced repetition with real dates.', subProgress: 'Six months of practice, day by day.',
     subSettings: 'Account, AI provider and data.',
@@ -1229,6 +1249,7 @@ function logEvent(kind, o) {
   S.log.push(ev);
   trimLog();
   saveDays(); saveLog();
+  if (typeof scheduleCloudSync === 'function') scheduleCloudSync();
 }
 function trimLog() {
   const cutoff = dayKey(addDays(new Date(), -180));
@@ -2472,6 +2493,169 @@ async function assessWriting(text, prompt, level) {
   ].join('\n');
   const raw = await AI.chat([{ role: 'system', content: sys }, { role: 'user', content: text.slice(0, 4000) }], { json: true, max: 700, temp: 0.3 });
   return parseJsonLoose(raw);
+}
+
+/* ============================================================
+   CLOUD SYNC — Supabase over plain fetch (no SDK: the site CSP
+   blocks CDN scripts). The anon key is public by design; the
+   row-level security policies protect the data.
+   ============================================================ */
+const CLOUD_URL = 'https://aawpyokgspytdnevwutx.supabase.co';
+const CLOUD_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFhd3B5b2tnc3B5dGRuZXZ3dXR4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwNTAyMDgsImV4cCI6MjExMDYyNjIwOH0.gAJ3irxUJXHy03tFoYJ4buqon3pNmG7FN0Vzq-7cJtM';
+const CLOUD = {
+  configured() { return CLOUD_URL.indexOf('__') !== 0 && CLOUD_KEY.indexOf('__') !== 0; },
+  sessKey() { return S.user ? 'apt4.cloud.' + S.user.id : null; },
+  session() { const k = this.sessKey(); return k ? store.get(k, null) : null; },
+  saveSession(s) { const k = this.sessKey(); if (k) store.set(k, s); },
+  clearSession() { const k = this.sessKey(); if (k) store.del(k); },
+  ready() { return !!(this.configured() && this.session()); },
+  meta() { return (S.profile && S.profile.cloudMeta) || null; },
+  saveMeta(m) { if (!S.profile) return; S.profile.cloudMeta = m; saveProfile(); },
+  async call(path, opts) {
+    opts = opts || {};
+    let res;
+    try {
+      res = await fetch(CLOUD_URL + path, {
+        method: opts.method || 'GET',
+        headers: Object.assign({
+          apikey: CLOUD_KEY,
+          authorization: 'Bearer ' + (opts.token || CLOUD_KEY),
+          'content-type': 'application/json',
+        }, opts.headers || {}),
+        body: opts.body ? JSON.stringify(opts.body) : undefined,
+      });
+    } catch (e) {
+      throw new Error('rede: ' + (e && e.message ? e.message : 'sem ligação'));
+    }
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { data = { raw: text.slice(0, 120) }; }
+    if (!res.ok) {
+      const msg = (data && (data.msg || data.message || data.error_description || data.error)) || ('HTTP ' + res.status);
+      throw new Error(String(msg));
+    }
+    return data;
+  },
+  storeToken(d, email) {
+    this.saveSession({
+      access_token: d.access_token,
+      refresh_token: d.refresh_token,
+      expires_at: Date.now() + ((d.expires_in || 3600) * 1000),
+      uid: d.user && d.user.id,
+      email: email || (d.user && d.user.email) || '',
+    });
+  },
+  async signUp(email, password) {
+    const d = await this.call('/auth/v1/signup', { method: 'POST', body: { email, password } });
+    if (d && d.access_token) { this.storeToken(d, email); return { confirmed: true }; }
+    return { confirmed: false };
+  },
+  async signIn(email, password) {
+    const d = await this.call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } });
+    this.storeToken(d, email);
+    return d;
+  },
+  async token() {
+    const s = this.session();
+    if (!s) return null;
+    if (s.expires_at && Date.now() < s.expires_at - 60000) return s.access_token;
+    const d = await this.call('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: s.refresh_token } });
+    this.storeToken(d, s.email);
+    return d.access_token;
+  },
+  async pull() {
+    const s = this.session();
+    const t = await this.token();
+    const rows = await this.call('/rest/v1/amigopt_progress?select=*&user_id=eq.' + encodeURIComponent(s.uid), { token: t });
+    return (rows && rows[0]) || null;
+  },
+  /** The AI key never leaves the device, even when the profile syncs. */
+  payload() {
+    const profile = JSON.parse(JSON.stringify(S.profile || {}));
+    if (profile.ai) { profile.ai.key = ''; profile.ai.enabled = false; }
+    delete profile.cloudMeta;
+    return { profile, days: S.days, log: S.log, srs: S.srs, drafts: S.drafts, talks: S.talks };
+  },
+  async push(payload) {
+    const s = this.session();
+    const t = await this.token();
+    await this.call('/rest/v1/amigopt_progress?on_conflict=user_id', {
+      method: 'POST',
+      token: t,
+      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: [Object.assign({ user_id: s.uid, client_stamp: new Date().toISOString() }, payload)],
+    });
+  },
+  /**
+   * Merge is monotonic, so syncing twice can never double-count:
+   * each day keeps the larger value per field, cards keep the most
+   * recent review, lists are unioned by id.
+   */
+  merge(remote) {
+    if (!remote) return 0;
+    let changed = 0;
+    const rd = remote.days || {};
+    Object.keys(rd).forEach(k => {
+      const r = rd[k] || {};
+      if (!S.days[k]) { S.days[k] = r; changed++; return; }
+      const l = S.days[k];
+      ['m', 't', 'w', 'e', 'n', 'r', 'ww', 'ss', 'f', 'q', 'qn'].forEach(f => {
+        const rv = Number(r[f] || 0), lv = Number(l[f] || 0);
+        if (rv > lv) { l[f] = rv; changed++; }
+      });
+      l.lv = l.lv || {};
+      Object.keys(r.lv || {}).forEach(lvl => {
+        if ((r.lv[lvl] || 0) > (l.lv[lvl] || 0)) { l.lv[lvl] = r.lv[lvl]; changed++; }
+      });
+    });
+    const rs = remote.srs || {};
+    Object.keys(rs).forEach(id => {
+      const a = S.srs[id], b = rs[id];
+      if (!a || ((b.last || 0) > (a.last || 0))) { S.srs[id] = b; changed++; }
+    });
+    ['drafts', 'talks'].forEach(key => {
+      const mine = S[key] || [];
+      const byId = {};
+      mine.forEach(x => { byId[x.id] = x; });
+      (remote[key] || []).forEach(x => { if (x && x.id && !byId[x.id]) { byId[x.id] = x; changed++; } });
+      S[key] = Object.keys(byId).map(k => byId[k]);
+    });
+    const seen = {};
+    (S.log || []).forEach(e => { seen[e.d + '|' + e.t + '|' + e.k] = 1; });
+    (remote.log || []).forEach(e => {
+      const key = e.d + '|' + e.t + '|' + e.k;
+      if (!seen[key]) { S.log.push(e); seen[key] = 1; changed++; }
+    });
+    if (S.log.length > 6000) S.log = S.log.slice(-6000);
+    return changed;
+  },
+  async syncNow(quiet) {
+    if (!this.ready()) throw new Error(t('cloudNoSession'));
+    try {
+      const remote = await this.pull();
+      const merged = this.merge(remote);
+      this.persist();
+      await this.push(this.payload());
+      this.saveMeta({ at: Date.now(), ok: true, merged });
+      if (!quiet) toast(t('cloudOk', { n: merged }), 'ok');
+      renderSidebar();
+      return { ok: true, merged };
+    } catch (e) {
+      this.saveMeta({ at: Date.now(), ok: false, err: String(e.message || e).slice(0, 140) });
+      if (!quiet) toast(t('cloudFail', { e: e.message }), 'err');
+      throw e;
+    }
+  },
+  persist() {
+    saveDays(); saveSrs(); saveDrafts(); saveTalks(); saveLog();
+    if (S.route !== 'talk') renderCurrent();
+  },
+};
+let syncTimer = 0;
+function scheduleCloudSync() {
+  if (!CLOUD.ready() || !S.profile || S.profile.cloudAuto === false) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => { CLOUD.syncNow(true).catch(() => {}); }, 4000);
 }
 
 /* ============================================================
@@ -4172,6 +4356,7 @@ function renderSettings(view) {
     ['account', UI === 'pt' ? 'Conta' : 'Account'],
     ['voice', t('voiceTitle')],
     ['ai', t('aiTitle')],
+    ['cloud', t('cloudTitle')],
     ['data', t('dataTitle')],
     ['about', t('about')],
   ];
@@ -4233,6 +4418,31 @@ function renderSettings(view) {
       '<button class="btn btn-danger btn-sm" type="button" id="ai-clear">' + esc(t('clearKey')) + '</button>' +
       '<span class="tiny faint" id="ai-status"></span></div>' +
       aiStatsHtml() +
+      '</div></div>';
+  } else if (SET_TAB === 'cloud') {
+    const sess = CLOUD.session();
+    const meta = CLOUD.meta();
+    body = '<div class="card"><div class="card-h"><h3>' + esc(t('cloudTitle')) + '</h3>' +
+      '<span class="tag ' + (CLOUD.ready() ? 'tag-ok' : '') + '">' + esc(CLOUD.ready() ? t('cloudOn') : t('cloudOff')) + '</span></div>' +
+      '<div class="card-b">' +
+      '<p class="small muted" style="line-height:1.6;margin-bottom:14px">' + esc(t('cloudBody')) + '</p>' +
+      (CLOUD.ready()
+        ? '<div class="set-row"><div class="set-lab"><b>' + esc(sess.email || '') + '</b><span>' +
+            esc(meta && meta.at ? t('cloudLast', { d: new Date(meta.at).toLocaleString() }) : t('cloudNever')) + '</span></div>' +
+          '<div class="set-ctl"><button class="btn btn-primary btn-sm" type="button" id="cloud-sync">' + esc(t('cloudSync')) + '</button>' +
+          '<button class="btn btn-ghost btn-sm" type="button" id="cloud-out">' + esc(t('cloudSignOut')) + '</button></div></div>' +
+          '<div class="set-row"><div class="set-lab"><b>' + esc(t('cloudAuto')) + '</b><span>' + esc(t('cloudAutoHelp')) + '</span></div>' +
+          '<div class="set-ctl"><input type="checkbox" id="cloud-auto" ' + (S.profile.cloudAuto !== false ? 'checked' : '') + ' aria-label="' + esc(t('cloudAuto')) + '" /></div></div>' +
+          (meta && !meta.ok && meta.err ? '<p class="tiny" style="color:var(--danger);margin-top:8px">' + esc(meta.err) + '</p>' : '')
+        : '<div class="field" style="margin-bottom:10px"><label for="cloud-email">' + esc(t('email')) + '</label>' +
+          '<input class="input" id="cloud-email" type="email" autocomplete="username" spellcheck="false" placeholder="' + esc(t('emailPh')) + '" /></div>' +
+          '<div class="field" style="margin-bottom:14px"><label for="cloud-pass">' + esc(t('cloudPassword')) + '</label>' +
+          '<input class="input" id="cloud-pass" type="password" autocomplete="current-password" /></div>' +
+          '<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" type="button" id="cloud-in">' + esc(t('signInBtn')) + '</button>' +
+          '<button class="btn btn-ghost btn-sm" type="button" id="cloud-up">' + esc(t('cloudCreate')) + '</button>' +
+          '<span class="tiny faint" id="cloud-status"></span></div>' +
+          '<div class="reveal" style="margin-top:12px"><b>' + esc(t('cloudConfirmTitle')) + '</b>' +
+          '<p style="margin-top:4px">' + esc(t('cloudConfirmBody')) + '</p></div>') +
       '</div></div>';
   } else if (SET_TAB === 'data') {
     body = '<div class="card"><div class="card-h"><h3>' + esc(t('dataTitle')) + '</h3></div><div class="card-b">' +
@@ -4346,6 +4556,40 @@ function renderSettings(view) {
   if (aiPout) on(aiPout, 'change', () => { S.profile.ai.priceOut = Number(aiPout.value) || 0; saveProfile(); renderCurrent(); });
   const aiReset = $('#ai-reset-stats');
   if (aiReset) on(aiReset, 'click', () => { AI.resetStats(); toast(t('aiResetStats'), 'ok'); renderCurrent(); });
+
+  // --- cloud account ---
+  const cloudStatus = el => { const s = $('#cloud-status'); if (s) s.textContent = el; };
+  const cloudIn = $('#cloud-in');
+  if (cloudIn) on(cloudIn, 'click', async () => {
+    const email = (($('#cloud-email') || {}).value || '').trim();
+    const pass = ($('#cloud-pass') || {}).value || '';
+    if (!email || !pass) { cloudStatus(t('errGeneric')); return; }
+    cloudStatus('…');
+    try {
+      await CLOUD.signIn(email, pass);
+      toast(t('cloudOn'), 'ok');
+      renderCurrent();
+      CLOUD.syncNow(true).catch(() => {});
+    } catch (e) { cloudStatus(e.message); }
+  });
+  const cloudUp = $('#cloud-up');
+  if (cloudUp) on(cloudUp, 'click', async () => {
+    const email = (($('#cloud-email') || {}).value || '').trim();
+    const pass = ($('#cloud-pass') || {}).value || '';
+    if (!email || !pass) { cloudStatus(t('errGeneric')); return; }
+    cloudStatus('…');
+    try {
+      const r = await CLOUD.signUp(email, pass);
+      if (r && r.confirmed) { toast(t('cloudOn'), 'ok'); renderCurrent(); CLOUD.syncNow(true).catch(() => {}); }
+      else cloudStatus(t('cloudCheckEmail'));
+    } catch (e) { cloudStatus(e.message); }
+  });
+  const cloudSync = $('#cloud-sync');
+  if (cloudSync) on(cloudSync, 'click', () => { CLOUD.syncNow(false).then(() => renderCurrent()).catch(() => renderCurrent()); });
+  const cloudOut = $('#cloud-out');
+  if (cloudOut) on(cloudOut, 'click', () => { CLOUD.clearSession(); toast(t('cloudSignOut'), 'info'); renderCurrent(); });
+  const cloudAuto = $('#cloud-auto');
+  if (cloudAuto) on(cloudAuto, 'change', () => { S.profile.cloudAuto = cloudAuto.checked; saveProfile(); if (cloudAuto.checked) scheduleCloudSync(); });
   const de = $('#d-exp'); if (de) on(de, 'click', exportJson);
   const dc = $('#d-csv'); if (dc) on(dc, 'click', exportCsv);
   const dib = $('#d-import-btn'); const dif = $('#d-import');

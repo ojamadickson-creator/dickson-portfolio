@@ -729,13 +729,46 @@ table.data td.r,table.data th.r{text-align:right}
    Single file. No network calls except an optional LLM endpoint
    that the user configures themselves. No analytics, no telemetry.
    ============================================================ */
-const APP = { version: '5.0.2', schema: 4 };
+const APP = { version: '5.1.0', schema: 4 };
 
 /* ---------------- utilities ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = v => String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, c => ESC[c]);
+
+/* ---------------- hardening helpers ---------------- */
+const DANGEROUS_KEYS = { '__proto__': 1, 'constructor': 1, 'prototype': 1 };
+/**
+ * Copies own keys and drops prototype-poisoning keys. JSON.parse can produce
+ * an own "__proto__" key, and Object.assign would then invoke the setter.
+ */
+function safeAssign(target, source) {
+  if (!source || typeof source !== 'object') return target;
+  Object.keys(source).forEach(k => {
+    if (DANGEROUS_KEYS[k]) return;
+    target[k] = source[k];
+  });
+  return target;
+}
+function safeCopy(obj) { return safeAssign({}, obj); }
+/** Length-independent compare, so PIN verification does not leak by timing. */
+function ctEq(a, b) {
+  const x = String(a == null ? '' : a), y = String(b == null ? '' : b);
+  if (x.length !== y.length) return false;
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x.charCodeAt(i) ^ y.charCodeAt(i);
+  return diff === 0;
+}
+/** Only https endpoints, no trailing slash. Anything else is refused. */
+function safeBaseUrl(u) {
+  const s = String(u || '').trim();
+  try {
+    const x = new URL(s);
+    if (x.protocol !== 'https:') return '';
+    return s.replace(/\/+$/, '');
+  } catch (e) { return ''; }
+}
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const pad2 = n => String(n).padStart(2, '0');
@@ -832,6 +865,7 @@ const T = {
     ctaContinue: 'Continuar',
     cloudWeakPass: 'A palavra-passe é curta demais (mínimo 6 caracteres).',
     cloudNotConfirmed: 'Confirma o teu email antes de entrar.',
+    importTooBig: 'Ficheiro demasiado grande (máximo 8 MB).', importBad: 'Ficheiro inválido ou corrompido.',
     devAccounts: 'Contas neste dispositivo', devAccountsBody: 'Perfis guardados neste browser. Cada um tem o seu PIN.',
     devCurrent: 'ativa', devDup: 'duplicada', devLinked: 'ligada à nuvem', devNotLinked: 'sem nuvem',
     devDupWarn: 'Há dois perfis com o mesmo email neste dispositivo. Usa o que tem os teus dados e apaga o outro.',
@@ -975,6 +1009,7 @@ const T = {
     ctaContinue: 'Continue',
     cloudWeakPass: 'That password is too short (minimum 6 characters).',
     cloudNotConfirmed: 'Confirm your email before signing in.',
+    importTooBig: 'File is too large (8 MB maximum).', importBad: 'Invalid or corrupted file.',
     devAccounts: 'Accounts on this device', devAccountsBody: 'Profiles stored in this browser. Each has its own PIN.',
     devCurrent: 'current', devDup: 'duplicate', devLinked: 'cloud linked', devNotLinked: 'no cloud',
     devDupWarn: 'Two profiles share the same email on this device. Use the one holding your data and delete the other.',
@@ -1201,7 +1236,7 @@ async function createAccount({ email, name, pin, lang }) {
 
 async function verifyPin(user, pin) {
   const h = await hashPin(pin, user.salt, user.iter);
-  return h === user.hash;
+  return ctEq(h, user.hash);
 }
 function lockInfo(id) {
   const all = store.get(K.lock, {});
@@ -1244,7 +1279,7 @@ function saveDrafts() { store.set(stateKey('drafts'), S.drafts); }
 function saveTalks() { store.set(stateKey('talks'), S.talks); }
 
 function loadUserState(uid2) {
-  S.profile = Object.assign(defaultProfile(), store.get(K.u(uid2, 'profile'), {}) || {});
+  S.profile = safeAssign(defaultProfile(), store.get(K.u(uid2, 'profile'), {}) || {});
   S.days = store.get(K.u(uid2, 'days'), {}) || {};
   S.log = store.get(K.u(uid2, 'log'), []) || [];
   S.srs = store.get(K.u(uid2, 'srs'), null) || seedSrs();
@@ -2434,7 +2469,8 @@ const AI = {
     try {
       const ai = S.profile.ai;
       if (!ai.key) throw new Error(t('keyMissing'));
-      const base = String(ai.baseUrl || '').replace(/\/+$/, '');
+      const base = safeBaseUrl(ai.baseUrl);
+      if (!base) throw new Error('URL base inválida: usa um endereço https.');
       const body = { model: ai.model, messages, temperature: opts.temp === undefined ? 0.65 : opts.temp, max_tokens: opts.max || 420 };
       if (opts.json) body.response_format = { type: 'json_object' };
       const ctl = new AbortController();
@@ -2568,6 +2604,9 @@ const CLOUD = {
   async call(path, opts) {
     opts = opts || {};
     let res;
+    // A stalled request must not hold the sync lock forever.
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 25000) : 0;
     try {
       res = await fetch(CLOUD_URL + path, {
         method: opts.method || 'GET',
@@ -2577,9 +2616,12 @@ const CLOUD = {
           'content-type': 'application/json',
         }, opts.headers || {}),
         body: opts.body ? JSON.stringify(opts.body) : undefined,
+        signal: ctrl ? ctrl.signal : undefined,
       });
     } catch (e) {
       throw new Error('rede: ' + (e && e.message ? e.message : 'sem ligação'));
+    } finally {
+      if (timer) clearTimeout(timer);
     }
     const text = await res.text();
     let data = null;
@@ -2667,7 +2709,7 @@ const CLOUD = {
     const rd = remote.days || {};
     Object.keys(rd).forEach(k => {
       const r = rd[k] || {};
-      if (!S.days[k]) { S.days[k] = r; changed++; return; }
+      if (!S.days[k]) { S.days[k] = safeCopy(r); changed++; return; }
       const l = S.days[k];
       ['m', 't', 'w', 'e', 'n', 'r', 'ww', 'ss', 'f', 'q', 'qn'].forEach(f => {
         const rv = Number(r[f] || 0), lv = Number(l[f] || 0);
@@ -2681,7 +2723,7 @@ const CLOUD = {
     const rs = remote.srs || {};
     Object.keys(rs).forEach(id => {
       const a = S.srs[id], b = rs[id];
-      if (!a || ((b.last || 0) > (a.last || 0))) { S.srs[id] = b; changed++; }
+      if (!a || ((b.last || 0) > (a.last || 0))) { S.srs[id] = safeCopy(b); changed++; }
     });
     ['drafts', 'talks'].forEach(key => {
       const mine = S[key] || [];
@@ -2701,6 +2743,9 @@ const CLOUD = {
   },
   async syncNow(quiet) {
     if (!this.ready()) throw new Error(t('cloudNoSession'));
+    // One sync at a time: auto-sync and a manual press must not interleave.
+    if (this._busy) return { ok: false, busy: true };
+    this._busy = true;
     try {
       const remote = await this.pull();
       const merged = this.merge(remote);
@@ -2714,6 +2759,8 @@ const CLOUD = {
       this.saveMeta({ at: Date.now(), ok: false, err: String(e.message || e).slice(0, 140) });
       if (!quiet) toast(t('cloudFail', { e: e.message }), 'err');
       throw e;
+    } finally {
+      this._busy = false;
     }
   },
   persist() {
@@ -3212,7 +3259,7 @@ function renderAuth() {
         if (mode === 'cloud-in' || mode === 'cloud-up') {
           const pass = String(data.get('password') || '');
           const wantsSignup = mode === 'cloud-up' || (e.submitter && e.submitter.value === 'up');
-          if (!email) throw new Error(t('errEmail'));
+          if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw new Error(t('errEmail'));
           if (pass.length < 6) throw new Error(t('cloudWeakPass'));
           if (wantsSignup) {
             const r = await CLOUD.signUp(email, pass);
@@ -3263,7 +3310,8 @@ function cloudError(raw) {
  */
 async function handleCloudAuth(email) {
   const lower = String(email).toLowerCase();
-  const existing = users().find(u => u.emailLower === lower);
+  const matches = users().filter(u => u.emailLower === lower);
+  const existing = matches.find(u => store.get('apt4.cloud.' + u.id, null)) || matches[0];
   if (existing) {
     startSession(existing);              // adopts the pending cloud session
     CLOUD.syncNow(true).catch(() => {});
@@ -3325,7 +3373,7 @@ async function handleReset(email, code, pin) {
   if (!user) throw new Error(t('recInvalid'));
   if (!/^\d{4,8}$/.test(pin)) throw new Error(t('errPinLen'));
   const clean = String(code || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-  const ok = await (async () => { const h = await hashPin(clean, user.recSalt); return h === user.recHash; })();
+  const ok = await (async () => { const h = await hashPin(clean, user.recSalt); return ctEq(h, user.recHash); })();
   if (!ok) throw new Error(t('recInvalid'));
   user.salt = b64(crypto.getRandomValues(new Uint8Array(16)));
   user.hash = await hashPin(pin, user.salt);
@@ -4908,22 +4956,40 @@ function exportCsv() {
   toast(t('exportCsv'), 'ok');
 }
 function importJson(file) {
+  const MAX_BYTES = 8 * 1024 * 1024;      // an export of six months is far smaller
+  const MAX_DAYS = 4000;
+  const MAX_LIST = 2000;
+  if (file && file.size > MAX_BYTES) { toast(t('importTooBig'), 'err'); return; }
   const reader = new FileReader();
   reader.onload = () => {
     try {
       const data = JSON.parse(String(reader.result));
-      if (!data || !data.days || !data.profile) throw new Error('estrutura inválida');
+      if (!data || typeof data !== 'object') throw new Error(t('importBad'));
+      if (!data.days || typeof data.days !== 'object' || Array.isArray(data.days)) throw new Error(t('importBad'));
+      const dayKeys = Object.keys(data.days);
+      if (dayKeys.length > MAX_DAYS) throw new Error(t('importBad'));
+      const trim = v => Array.isArray(v) ? v.slice(0, MAX_LIST).map(safeCopy) : [];
+      const days = {};
+      dayKeys.forEach(k => {
+        // only date-shaped keys, only plain objects
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+        const v = data.days[k];
+        if (v && typeof v === 'object' && !Array.isArray(v)) days[k] = safeCopy(v);
+      });
+      const profile = safeAssign(defaultProfile(), data.profile || {});
+      if (profile.ai) { profile.ai.key = ''; profile.ai.enabled = false; } // never import a credential
       modal({
         title: t('importJson'),
-        body: '<p class="small">' + esc(t('importWarn')) + '</p><p class="tiny faint" style="margin-top:8px">' + esc('Ficheiro de ' + (data.exportedAt || '?') + ' · ' + Object.keys(data.days).length + ' dias.') + '</p>',
+        body: '<p class="small">' + esc(t('importWarn')) + '</p><p class="tiny faint" style="margin-top:8px">' +
+          esc('Ficheiro de ' + (data.exportedAt || '?') + ' · ' + Object.keys(days).length + ' dias.') + '</p>',
         actions: [{ label: t('cancel'), kind: 'ghost' }, {
           label: t('importJson'), kind: 'danger', onClick: () => {
-            S.profile = Object.assign(defaultProfile(), data.profile || {});
-            S.days = data.days || {};
-            S.log = Array.isArray(data.log) ? data.log : [];
-            S.srs = data.srs && Object.keys(data.srs).length ? data.srs : seedSrs();
-            S.drafts = Array.isArray(data.drafts) ? data.drafts : [];
-            S.talks = Array.isArray(data.talks) ? data.talks : [];
+            S.profile = profile;
+            S.days = days;
+            S.log = trim(data.log);
+            S.srs = data.srs && typeof data.srs === 'object' && Object.keys(data.srs).length ? safeCopy(data.srs) : seedSrs();
+            S.drafts = trim(data.drafts);
+            S.talks = trim(data.talks);
             saveProfile(); saveDays(); saveLog(); saveSrs(); saveDrafts(); saveTalks();
             toast(t('imported'), 'ok');
             renderCurrent(); renderSidebar(); renderNav();

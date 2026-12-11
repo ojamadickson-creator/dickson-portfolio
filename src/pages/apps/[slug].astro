@@ -45,13 +45,13 @@ const appLd = {
       loading="eager"
       sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads"
       referrerpolicy="no-referrer"
-      allow="clipboard-write"
+      allow="clipboard-write; microphone"
     ></iframe>
   </div>
 
   <noscript>
-    <p class="wrap">This app needs JavaScript. The source is on
-      <a href={app.repo}>GitHub</a>.</p>
+    <p class="wrap">This app needs JavaScript.{app.repo && <> The source is on
+      <a href={app.repo}>GitHub</a>.</>}</p>
   </noscript>
 </Base>
 

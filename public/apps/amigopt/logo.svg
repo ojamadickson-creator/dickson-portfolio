@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AmigoPT">
+  <title>AmigoPT</title>
+  <!-- speech tail: the one warm element, so the bubble reads as "talking" -->
+  <path d="M10.3 41.9 19.6 51.3 6.2 59.4Z" fill="#C2410C"/>
+  <!-- bubble body -->
+  <circle cx="32" cy="29.5" r="25" fill="#1E3A8A"/>
+  <!-- geometric A -->
+  <path d="M20.6 44 32 17.6 43.4 44" fill="none" stroke="#ffffff" stroke-width="6"
+        stroke-linejoin="miter" stroke-miterlimit="2.4" stroke-linecap="butt"/>
+  <path d="M25.6 36.4h12.8" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="butt"/>
+</svg>

@@ -5,7 +5,8 @@ export interface AppEntry {
   exam: string;
   description: string;
   features: string[];
-  repo: string;
+  /** Optional: only set when the source is publicly available. */
+  repo?: string;
 }
 
 /** Browser-only practice apps vendored into /public/apps/<slug>/app.html */
@@ -59,5 +60,14 @@ export const apps: AppEntry[] = [
       "A newer build of the A+ simulator with randomised questions and a review pass before you submit.",
     features: ["Rewritten", "Randomised"],
     repo: "https://github.com/ojamadickson-creator/comptia-a-plus-exam-simulator",
+  },
+  {
+    slug: "amigopt",
+    name: "AmigoPT — European Portuguese fluency studio",
+    shortName: "AmigoPT",
+    exam: "pt-PT · A1–C1",
+    description:
+      "Speak European Portuguese out loud and get every sentence corrected, practise writing against CEFR-tagged prompts, then read six months of your own progress. Runs on your device; the account and all data stay in your browser.",
+    features: ["Voice conversation", "Corrections", "6-month progress"],
   },
 ];

@@ -510,6 +510,19 @@ table.data td.r,table.data th.r{text-align:right}
 .err-row:last-child{border-bottom:0}
 .err-count{font-weight:740;font-size:12px;color:var(--danger);background:var(--danger-50);border:1px solid var(--danger-line);border-radius:999px;padding:1px 8px}
 
+/* ---------- vocabulary ---------- */
+.vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.vocab-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--sh-1)}
+.vocab-pt{font-size:16.5px;font-weight:700;letter-spacing:-.01em;margin-top:8px;overflow-wrap:anywhere}
+.vocab-en{font-size:12.5px;color:var(--ink-2);margin-top:2px}
+.vocab-ex{font-size:12.5px;color:var(--ink-3);margin-top:6px;font-style:italic;line-height:1.5}
+.vocab-result{margin-top:8px;font-size:12px}
+.chip{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:650;border:1px solid var(--line)}
+.chip.ok{background:var(--ok-50);color:var(--ok);border-color:var(--ok-line)}
+.chip.no{background:var(--danger-50);color:var(--danger);border-color:var(--danger-line)}
+.vocab-tip .vocab-pt{font-size:18px}
+@media (max-width:520px){ .vocab-grid{grid-template-columns:minmax(0,1fr)} }
+
 /* ---------- settings ---------- */
 .set-grid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;align-items:start}
 .set-nav{display:flex;flex-direction:column;gap:2px;position:sticky;top:78px}
@@ -716,7 +729,7 @@ table.data td.r,table.data th.r{text-align:right}
    Single file. No network calls except an optional LLM endpoint
    that the user configures themselves. No analytics, no telemetry.
    ============================================================ */
-const APP = { version: '4.1.0', schema: 4 };
+const APP = { version: '4.2.0', schema: 4 };
 
 /* ---------------- utilities ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -787,6 +800,18 @@ const T = {
   pt: {
     navTalk: 'Conversar', navWrite: 'Escrever', navReview: 'Rever', navProgress: 'Progresso', navSettings: 'Definições',
     pageTalk: 'Conversar', pageWrite: 'Escrever', pageReview: 'Rever', pageProgress: 'Progresso', pageSettings: 'Definições',
+    navVocab: 'Vocabulário', pageVocab: 'Vocabulário', subVocab: '200 palavras do dia a dia e as expressões dos teus guias. Ouve, repete, guarda.',
+    vocabWords: 'Palavras', vocabExpr: 'Expressões', vocabInDeck: 'No baralho', vocabAllKinds: 'Tudo', vocabAllTags: 'Todos os temas',
+    vocabCategory: 'Tema', vocabSearch: 'Procurar em português ou inglês…', vocabMore: 'Mostrar mais',
+    vocabNothing: 'Nada encontrado', vocabNothingBody: 'Tenta outra palavra ou limpa os filtros.',
+    vocabExample: 'Exemplo', vocabPractise: 'Dizer', vocabAnswer: 'Resposta',
+    wordOfDay: 'Palavra do dia', vocabAfterTitle: 'Leva estas palavras contigo',
+    vocabSaveAll: 'Guardar as 5 para rever', vocabHint: 'Ouve, repete a frase, e guarda as que quiseres.',
+    aiUsage: 'Esforço da IA nesta conta', aiCalls: 'Pedidos', aiLatency: 'Latência média (ms)',
+    aiTokensIn: 'Tokens enviados', aiTokensOut: 'Tokens recebidos',
+    aiPriceIn: 'Preço por 1M de entrada', aiPriceOut: 'Preço por 1M de saída', aiCost: 'estimado',
+    aiResetStats: 'Reiniciar contadores', aiErrors: '{n} pedidos falharam.',
+    aiUsageNote: 'Cada pedido ao modelo é medido: número, tempo de resposta, tokens e custo estimado com os preços que introduzires (os teus preços, não valores que a app inventa).',
     subTalk: 'Fala em voz alta. Ouves, corriges, repetes.', subWrite: 'Escreve e recebe correções marcadas no texto.',
     subReview: 'Revisão espaçada com datas reais.', subProgress: 'Seis meses de prática, dia a dia.',
     subSettings: 'Conta, inteligência artificial e dados.',
@@ -886,6 +911,18 @@ const T = {
   en: {
     navTalk: 'Talk', navWrite: 'Write', navReview: 'Review', navProgress: 'Progress', navSettings: 'Settings',
     pageTalk: 'Talk', pageWrite: 'Write', pageReview: 'Review', pageProgress: 'Progress', pageSettings: 'Settings',
+    navVocab: 'Vocabulary', pageVocab: 'Vocabulary', subVocab: '200 everyday words plus the expressions from your guides. Listen, repeat, save.',
+    vocabWords: 'Words', vocabExpr: 'Expressions', vocabInDeck: 'In the deck', vocabAllKinds: 'Everything', vocabAllTags: 'All topics',
+    vocabCategory: 'Topic', vocabSearch: 'Search in Portuguese or English…', vocabMore: 'Show more',
+    vocabNothing: 'Nothing found', vocabNothingBody: 'Try another word or clear the filters.',
+    vocabExample: 'Example', vocabPractise: 'Say it', vocabAnswer: 'Answer',
+    wordOfDay: 'Word of the day', vocabAfterTitle: 'Take these words with you',
+    vocabSaveAll: 'Save all 5 to review', vocabHint: 'Listen, repeat the sentence, save the ones you want.',
+    aiUsage: 'AI effort on this account', aiCalls: 'Requests', aiLatency: 'Average latency (ms)',
+    aiTokensIn: 'Tokens sent', aiTokensOut: 'Tokens received',
+    aiPriceIn: 'Price per 1M input', aiPriceOut: 'Price per 1M output', aiCost: 'estimate',
+    aiResetStats: 'Reset counters', aiErrors: '{n} requests failed.',
+    aiUsageNote: 'Every model call is measured: count, response time, tokens, and an estimated cost using the prices you enter - your prices, not numbers the app invents.',
     subTalk: 'Speak out loud. You hear it, you fix it, you repeat.', subWrite: 'Write and get corrections marked in your text.',
     subReview: 'Spaced repetition with real dates.', subProgress: 'Six months of practice, day by day.',
     subSettings: 'Account, AI provider and data.',
@@ -1484,6 +1521,58 @@ const SCENARIOS = [
     close: 'Gostei de falar contigo. Repetimos amanhã?',
     hints: ['Hoje foi um dia calmo.', 'De manhã trabalhei, à tarde fui ao ginásio.', 'Tenho mais dificuldade a falar ao telefone.'],
   },
+  {
+    id: 'farmacia', title: 'Farmácia', level: 'A2', icon: 'cart',
+    goal: 'Comprar um medicamento e perceber a posologia.',
+    opening: 'Bom dia. Em que posso ajudar?',
+    beats: [
+      'Muito bem. Tem receita médica para estes comprimidos?',
+      'Toma algum medicamento habitualmente? É para evitar interações.',
+      'São sete euros e vinte. Quer o recibo para o IRS?',
+      'Deve tomar um comprimido de manhã, depois do pequeno-almoço.',
+    ],
+    close: 'As melhoras e bom dia.',
+    hints: ['Bom dia. Procuro algo para a dor de cabeça.', 'Tenho aqui a receita do médico.', 'Quanto é que fica, por favor?'],
+  },
+  {
+    id: 'consulta', title: 'Consulta médica', level: 'B1', icon: 'gov',
+    goal: 'Explicar sintomas ao médico.',
+    opening: 'Bom dia. Sente-se, por favor. O que é que o traz aqui hoje?',
+    beats: [
+      'Há quanto tempo tem esses sintomas?',
+      'Tem febre, dores de cabeça ou tosse?',
+      'Vou receitar um antibiótico. É alérgico à penicilina?',
+      'Volte daqui a uma semana se não melhorar. Entretanto, descanse.',
+    ],
+    close: 'As melhoras. Bom dia.',
+    hints: ['Dói-me a cabeça há três dias.', 'Tenho febre desde ontem.', 'Não, não sou alérgico a nada.'],
+  },
+  {
+    id: 'banco', title: 'Abrir conta', level: 'B1', icon: 'home',
+    goal: 'Abrir uma conta num banco português.',
+    opening: 'Bom dia. Em que posso ser útil?',
+    beats: [
+      'Vai abrir conta ordenado ou conta poupança?',
+      'Preciso do seu cartão de cidadão e de um comprovativo de morada.',
+      'Quer cartão de débito ou também de crédito?',
+      'A conta fica ativa em vinte e quatro horas. Pode levantar o cartão aqui.',
+    ],
+    close: 'Bem-vindo ao banco. Bom dia.',
+    hints: ['Bom dia. Queria abrir uma conta.', 'Tenho o cartão de cidadão aqui.', 'Só preciso de cartão de débito.'],
+  },
+  {
+    id: 'restaurante', title: 'Restaurante', level: 'A2', icon: 'cup',
+    goal: 'Jantar fora e pedir como um local.',
+    opening: 'Boa noite. Mesa para quantas pessoas?',
+    beats: [
+      'Podem sentar-se ali à janela. Querem ver a ementa ou preferem que eu recomende?',
+      'Para entrada temos sopa do dia e queijo da serra. Para prato, o bacalhau está muito bom.',
+      'Como quer o bife: mal passado, ao ponto ou bem passado?',
+      'Quer sobremesa? Temos pudim e arroz doce.',
+    ],
+    close: 'Muito bom apetite. Qualquer coisa, é só chamar.',
+    hints: ['Boa noite. Mesa para dois, por favor.', 'O que é que recomenda?', 'Para mim, sopa e o bacalhau.'],
+  },
 ];
 
 const WRITE_PROMPTS = [
@@ -1513,6 +1602,306 @@ const SLANG = [
   { term: 'Dar um pulo', ipa: '/daɾ ũ ˈpu.lu/', pt: 'Ir a um sítio rapidamente.', ex: 'Dou um pulo ao supermercado e já volto.' },
   { term: 'Pôr a mão na consciência', ipa: '/poɾ ɐ mɐ̃w nɐ kõʃˈsjẽ.sjɐ/', pt: 'Refletir sobre algo que se fez mal.', ex: 'É melhor pores a mão na consciência.' },
 ];
+
+/* ============================================================
+   VOCABULARY — 200 everyday words (pt-PT) + the expressions from
+   the two Guia Prático study guides supplied by the owner.
+   ============================================================ */
+const VOCAB_RAW = [
+  // Números e tempo (20)
+  ['um, uma', 'one', 'Números e tempo', 'Só quero uma água, por favor.'],
+  ['dois, duas', 'two', 'Números e tempo', 'Dois cafés, se faz favor.'],
+  ['três', 'three', 'Números e tempo', 'Fico três dias em Lisboa.'],
+  ['quatro', 'four', 'Números e tempo', 'A mesa quatro está livre.'],
+  ['cinco', 'five', 'Números e tempo', 'São cinco euros.'],
+  ['seis', 'six', 'Números e tempo', 'O comboio parte às seis.'],
+  ['sete', 'seven', 'Números e tempo', 'Trabalho sete horas por dia.'],
+  ['oito', 'eight', 'Números e tempo', 'A loja abre às oito.'],
+  ['nove', 'nine', 'Números e tempo', 'O filme começa às nove.'],
+  ['dez', 'ten', 'Números e tempo', 'Esperei dez minutos.'],
+  ['vinte', 'twenty', 'Números e tempo', 'Custa vinte euros.'],
+  ['cem', 'a hundred', 'Números e tempo', 'Há cem pessoas na sala.'],
+  ['o dia', 'the day', 'Números e tempo', 'Hoje é um dia bonito.'],
+  ['a semana', 'the week', 'Números e tempo', 'Para a semana vou ao Porto.'],
+  ['o mês', 'the month', 'Números e tempo', 'Este mês trabalho muito.'],
+  ['o ano', 'the year', 'Números e tempo', 'Vivo aqui há um ano.'],
+  ['hoje', 'today', 'Números e tempo', 'Hoje não posso, desculpa.'],
+  ['amanhã', 'tomorrow', 'Números e tempo', 'Amanhã vou ao médico.'],
+  ['ontem', 'yesterday', 'Números e tempo', 'Ontem fui ao cinema.'],
+  ['a hora', 'the time', 'Números e tempo', 'Já é hora de sair.'],
+  // Cumprimentos (14)
+  ['bom dia', 'good morning', 'Cumprimentos', 'Bom dia! Tudo bem?'],
+  ['boa tarde', 'good afternoon', 'Cumprimentos', 'Boa tarde, em que posso ajudar?'],
+  ['boa noite', 'good evening, good night', 'Cumprimentos', 'Boa noite, até amanhã.'],
+  ['olá', 'hello', 'Cumprimentos', 'Olá! Como estás?'],
+  ['adeus', 'goodbye', 'Cumprimentos', 'Adeus, até para a semana.'],
+  ['por favor', 'please', 'Cumprimentos', 'Um café, por favor.'],
+  ['obrigado, obrigada', 'thank you', 'Cumprimentos', 'Obrigado pela ajuda.'],
+  ['de nada', 'you are welcome', 'Cumprimentos', 'De nada, foi um prazer.'],
+  ['desculpe', 'sorry, excuse me', 'Cumprimentos', 'Desculpe, não percebi.'],
+  ['com licença', 'excuse me (passing)', 'Cumprimentos', 'Com licença, posso passar?'],
+  ['até logo', 'see you later', 'Cumprimentos', 'Até logo, bom fim de semana.'],
+  ['muito prazer', 'nice to meet you', 'Cumprimentos', 'Muito prazer, chamo-me Ana.'],
+  ['se faz favor', 'please (in a shop)', 'Cumprimentos', 'Uma bica, se faz favor.'],
+  ['pois não', 'of course, certainly', 'Cumprimentos', 'Pois não, pode entrar.'],
+  // Pessoas (14)
+  ['a pessoa', 'the person', 'Pessoas', 'É uma pessoa muito simpática.'],
+  ['o homem', 'the man', 'Pessoas', 'O homem do café conhece-me.'],
+  ['a mulher', 'the woman', 'Pessoas', 'A mulher do balcão é nova.'],
+  ['o amigo, a amiga', 'the friend', 'Pessoas', 'Vou jantar com um amigo.'],
+  ['a família', 'the family', 'Pessoas', 'A minha família vive em Almada.'],
+  ['o pai', 'the father', 'Pessoas', 'O meu pai trabalha no Porto.'],
+  ['a mãe', 'the mother', 'Pessoas', 'A minha mãe fala pouco inglês.'],
+  ['o filho, a filha', 'the son, the daughter', 'Pessoas', 'Tenho um filho pequeno.'],
+  ['o irmão, a irmã', 'the brother, the sister', 'Pessoas', 'A minha irmã estuda medicina.'],
+  ['o marido', 'the husband', 'Pessoas', 'O marido dela é professor.'],
+  ['a esposa', 'the wife', 'Pessoas', 'A esposa dele trabalha aqui.'],
+  ['a criança', 'the child', 'Pessoas', 'A criança está a brincar.'],
+  ['o vizinho, a vizinha', 'the neighbour', 'Pessoas', 'O vizinho tem um cão.'],
+  ['o colega, a colega', 'the colleague', 'Pessoas', 'É um colega do escritório.'],
+  // Comida e bebida (29)
+  ['o pão', 'bread', 'Comida e bebida', 'Compro pão todas as manhãs.'],
+  ['a água', 'water', 'Comida e bebida', 'Uma garrafa de água, por favor.'],
+  ['o café', 'coffee', 'Comida e bebida', 'Bebo um café depois do almoço.'],
+  ['a bica', 'espresso (Lisbon)', 'Comida e bebida', 'Uma bica e um pastel de nata.'],
+  ['o galão', 'latte (in a glass)', 'Comida e bebida', 'Queria um galão e uma torrada.'],
+  ['o leite', 'milk', 'Comida e bebida', 'Não bebo leite ao jantar.'],
+  ['o chá', 'tea', 'Comida e bebida', 'Prefiro chá a café à noite.'],
+  ['o sumo', 'juice', 'Comida e bebida', 'Um sumo de laranja, se faz favor.'],
+  ['o vinho', 'wine', 'Comida e bebida', 'Este vinho é do Douro.'],
+  ['a cerveja', 'beer', 'Comida e bebida', 'Duas cervejas, por favor.'],
+  ['o queijo', 'cheese', 'Comida e bebida', 'Trouxe queijo da serra.'],
+  ['o presunto', 'cured ham', 'Comida e bebida', 'Um sanduíche de presunto.'],
+  ['o peixe', 'fish', 'Comida e bebida', 'Hoje há peixe fresco no mercado.'],
+  ['a carne', 'meat', 'Comida e bebida', 'Não como carne ao almoço.'],
+  ['o frango', 'chicken', 'Comida e bebida', 'O frango está muito bom.'],
+  ['o arroz', 'rice', 'Comida e bebida', 'Arroz de marisco, por favor.'],
+  ['a batata', 'potato', 'Comida e bebida', 'Quero batatas fritas com o bife.'],
+  ['a salada', 'salad', 'Comida e bebida', 'Uma salada de tomate.'],
+  ['a sopa', 'soup', 'Comida e bebida', 'A sopa do dia é de legumes.'],
+  ['o ovo', 'egg', 'Comida e bebida', 'Queria uma omelete de dois ovos.'],
+  ['a fruta', 'fruit', 'Comida e bebida', 'Como fruta todos os dias.'],
+  ['a maçã', 'apple', 'Comida e bebida', 'Uma maçã, se faz favor.'],
+  ['a laranja', 'orange', 'Comida e bebida', 'Este sumo é de laranja.'],
+  ['o pastel de nata', 'custard tart', 'Comida e bebida', 'Dois pastéis de nata quentes.'],
+  ['o pequeno-almoço', 'breakfast', 'Comida e bebida', 'O pequeno-almoço é às oito.'],
+  ['o almoço', 'lunch', 'Comida e bebida', 'O almoço é ao meio-dia.'],
+  ['o jantar', 'dinner', 'Comida e bebida', 'Jantamos às oito da noite.'],
+  ['a conta', 'the bill', 'Comida e bebida', 'Pode trazer a conta, por favor?'],
+  ['a ementa', 'the menu', 'Comida e bebida', 'Queria ver a ementa.'],
+  // Casa (16)
+  ['a casa', 'the house, home', 'Casa', 'A casa tem três quartos.'],
+  ['o apartamento', 'the flat', 'Casa', 'O apartamento é no terceiro andar.'],
+  ['o quarto', 'the bedroom, room', 'Casa', 'O quarto é pequeno mas claro.'],
+  ['a cozinha', 'the kitchen', 'Casa', 'A cozinha é grande e nova.'],
+  ['a casa de banho', 'the bathroom', 'Casa', 'A casa de banho fica ao fundo.'],
+  ['a sala', 'the living room', 'Casa', 'Vemos televisão na sala.'],
+  ['a cama', 'the bed', 'Casa', 'A cama é muito confortável.'],
+  ['a mesa', 'the table', 'Casa', 'Põe os pratos na mesa.'],
+  ['a cadeira', 'the chair', 'Casa', 'Esta cadeira está partida.'],
+  ['a porta', 'the door', 'Casa', 'Fecha a porta, por favor.'],
+  ['a janela', 'the window', 'Casa', 'Abre a janela, está calor.'],
+  ['o frigorífico', 'the fridge', 'Casa', 'O leite está no frigorífico.'],
+  ['o fogão', 'the stove', 'Casa', 'O fogão é elétrico.'],
+  ['a máquina de lavar', 'the washing machine', 'Casa', 'A máquina de lavar está avariada.'],
+  ['a chave', 'the key', 'Casa', 'Perdi a chave de casa.'],
+  ['a renda', 'the rent', 'Casa', 'A renda é de novecentos euros.'],
+  // Cidade e transportes (21)
+  ['a rua', 'the street', 'Cidade e transportes', 'Moro na rua do Sol.'],
+  ['a praça', 'the square', 'Cidade e transportes', 'Encontramo-nos na praça.'],
+  ['a cidade', 'the city', 'Cidade e transportes', 'Lisboa é uma cidade bonita.'],
+  ['a aldeia', 'the village', 'Cidade e transportes', 'Os meus avós vivem numa aldeia.'],
+  ['a estação', 'the station', 'Cidade e transportes', 'A estação fica perto do rio.'],
+  ['o comboio', 'the train', 'Cidade e transportes', 'O comboio para o Porto é às nove.'],
+  ['o autocarro', 'the bus', 'Cidade e transportes', 'Apanho o autocarro todos os dias.'],
+  ['o metro', 'the metro', 'Cidade e transportes', 'O metro é mais rápido.'],
+  ['o barco', 'the boat, ferry', 'Cidade e transportes', 'Apanho o barco para o Cais do Sodré.'],
+  ['o elétrico', 'the tram', 'Cidade e transportes', 'O elétrico 28 está cheio.'],
+  ['o carro', 'the car', 'Cidade e transportes', 'O carro está na garagem.'],
+  ['a bicicleta', 'the bicycle', 'Cidade e transportes', 'Vou de bicicleta para o trabalho.'],
+  ['o bilhete', 'the ticket', 'Cidade e transportes', 'Um bilhete para o Porto, por favor.'],
+  ['a paragem', 'the stop', 'Cidade e transportes', 'A paragem do autocarro é ali.'],
+  ['o aeroporto', 'the airport', 'Cidade e transportes', 'O aeroporto fica longe do centro.'],
+  ['a farmácia', 'the pharmacy', 'Cidade e transportes', 'Há uma farmácia aqui perto?'],
+  ['o hospital', 'the hospital', 'Cidade e transportes', 'Levaram-no ao hospital.'],
+  ['o supermercado', 'the supermarket', 'Cidade e transportes', 'Vou ao supermercado depois do trabalho.'],
+  ['o mercado', 'the market', 'Cidade e transportes', 'O mercado abre de manhã.'],
+  ['a esplanada', 'the outdoor terrace', 'Cidade e transportes', 'Vamos beber um café na esplanada.'],
+  ['o centro', 'the centre', 'Cidade e transportes', 'O centro está a dez minutos.'],
+  // Trabalho e estudo (14)
+  ['o trabalho', 'work', 'Trabalho e estudo', 'Tenho muito trabalho hoje.'],
+  ['o emprego', 'the job', 'Trabalho e estudo', 'Procuro um emprego na área.'],
+  ['a empresa', 'the company', 'Trabalho e estudo', 'A empresa fica em Lisboa.'],
+  ['o escritório', 'the office', 'Trabalho e estudo', 'Trabalho no escritório três dias.'],
+  ['a reunião', 'the meeting', 'Trabalho e estudo', 'A reunião é às dez.'],
+  ['o chefe', 'the boss', 'Trabalho e estudo', 'O chefe está de férias.'],
+  ['o salário', 'the salary', 'Trabalho e estudo', 'O salário é pago a 25.'],
+  ['o horário', 'the schedule', 'Trabalho e estudo', 'O horário é das nove às seis.'],
+  ['a escola', 'the school', 'Trabalho e estudo', 'A escola fica perto de casa.'],
+  ['a universidade', 'the university', 'Trabalho e estudo', 'Estudo na universidade de Lisboa.'],
+  ['o curso', 'the course', 'Trabalho e estudo', 'Estou a fazer um curso de português.'],
+  ['o exame', 'the exam', 'Trabalho e estudo', 'Tenho um exame na segunda.'],
+  ['a pergunta', 'the question', 'Trabalho e estudo', 'Tenho uma pergunta sobre o contrato.'],
+  ['a resposta', 'the answer', 'Trabalho e estudo', 'A resposta chegou por email.'],
+  // Saúde e corpo (14)
+  ['a cabeça', 'the head', 'Saúde e corpo', 'Dói-me a cabeça desde ontem.'],
+  ['a mão', 'the hand', 'Saúde e corpo', 'Lavei as mãos antes de comer.'],
+  ['o pé', 'the foot', 'Saúde e corpo', 'Dói-me o pé de andar.'],
+  ['o olho', 'the eye', 'Saúde e corpo', 'Tenho o olho vermelho.'],
+  ['a dor', 'the pain', 'Saúde e corpo', 'Tenho uma dor nas costas.'],
+  ['a febre', 'the fever', 'Saúde e corpo', 'Acho que tenho febre.'],
+  ['o médico', 'the doctor', 'Saúde e corpo', 'Preciso de marcar consulta com o médico.'],
+  ['o medicamento', 'the medicine', 'Saúde e corpo', 'Tomo este medicamento ao almoço.'],
+  ['a receita', 'the prescription', 'Saúde e corpo', 'Tem receita para estes comprimidos?'],
+  ['o comprimido', 'the pill, tablet', 'Saúde e corpo', 'Um comprimido de manhã.'],
+  ['doente', 'ill, sick', 'Saúde e corpo', 'Estou doente, não vou trabalhar.'],
+  ['cansado', 'tired', 'Saúde e corpo', 'Estou muito cansado hoje.'],
+  ['bem', 'well, fine', 'Saúde e corpo', 'Estou bem, obrigado.'],
+  ['mal', 'bad, unwell', 'Saúde e corpo', 'Não me sinto mal, só cansado.'],
+  // Compras e dinheiro (12)
+  ['o dinheiro', 'money', 'Compras e dinheiro', 'Não tenho dinheiro trocado.'],
+  ['o preço', 'the price', 'Compras e dinheiro', 'Qual é o preço do bilhete?'],
+  ['caro', 'expensive', 'Compras e dinheiro', 'Está muito caro para mim.'],
+  ['barato', 'cheap', 'Compras e dinheiro', 'Este restaurante é barato.'],
+  ['o cartão', 'the card', 'Compras e dinheiro', 'Posso pagar com cartão?'],
+  ['o troco', 'the change', 'Compras e dinheiro', 'Aqui tem o troco.'],
+  ['a fatura', 'the invoice, receipt', 'Compras e dinheiro', 'Quer fatura com contribuinte?'],
+  ['o contribuinte', 'tax number (NIF)', 'Compras e dinheiro', 'O contribuinte é na fatura, sim.'],
+  ['o saco', 'the bag', 'Compras e dinheiro', 'Não preciso de saco, obrigado.'],
+  ['a loja', 'the shop', 'Compras e dinheiro', 'A loja fecha às oito.'],
+  ['aberto', 'open', 'Compras e dinheiro', 'Está aberto ao domingo?'],
+  ['fechado', 'closed', 'Compras e dinheiro', 'Hoje está fechado.'],
+  // Verbos (26)
+  ['ser', 'to be (identity)', 'Verbos', 'Sou de Portugal.'],
+  ['estar', 'to be (state)', 'Verbos', 'Estou em casa agora.'],
+  ['ter', 'to have', 'Verbos', 'Tenho dois bilhetes.'],
+  ['ir', 'to go', 'Verbos', 'Vou ao Porto amanhã.'],
+  ['vir', 'to come', 'Verbos', 'Vens jantar hoje?'],
+  ['fazer', 'to do, to make', 'Verbos', 'Faço o jantar todos os dias.'],
+  ['dizer', 'to say, to tell', 'Verbos', 'Diz-me o teu nome.'],
+  ['falar', 'to speak', 'Verbos', 'Falo um pouco de português.'],
+  ['ouvir', 'to hear, to listen', 'Verbos', 'Ouve com atenção.'],
+  ['ver', 'to see, to watch', 'Verbos', 'Vejo televisão à noite.'],
+  ['querer', 'to want', 'Verbos', 'Quero uma bica.'],
+  ['poder', 'can, to be able', 'Verbos', 'Podes ajudar-me?'],
+  ['saber', 'to know (a fact, how to)', 'Verbos', 'Sei falar um pouco.'],
+  ['conhecer', 'to know (a person, a place)', 'Verbos', 'Conheces o Porto?'],
+  ['gostar', 'to like', 'Verbos', 'Gosto muito desta cidade.'],
+  ['precisar', 'to need', 'Verbos', 'Preciso de um médico.'],
+  ['comprar', 'to buy', 'Verbos', 'Vou comprar pão.'],
+  ['comer', 'to eat', 'Verbos', 'Come sopa ao almoço?'],
+  ['beber', 'to drink', 'Verbos', 'Bebo água com as refeições.'],
+  ['morar', 'to live, to reside', 'Verbos', 'Moro em Almada.'],
+  ['trabalhar', 'to work', 'Verbos', 'Trabalho numa empresa pequena.'],
+  ['estudar', 'to study', 'Verbos', 'Estudo português há seis meses.'],
+  ['apanhar', 'to catch (transport)', 'Verbos', 'Apanho o comboio às oito.'],
+  ['chegar', 'to arrive', 'Verbos', 'Chego ao escritório às nove.'],
+  ['sair', 'to go out, to leave', 'Verbos', 'Saio do trabalho às seis.'],
+  ['voltar', 'to return, to come back', 'Verbos', 'Volto amanhã de manhã.'],
+  // Adjetivos e advérbios (20)
+  ['bom', 'good', 'Adjetivos e advérbios', 'Este café é muito bom.'],
+  ['mau', 'bad', 'Adjetivos e advérbios', 'O tempo está mau.'],
+  ['grande', 'big', 'Adjetivos e advérbios', 'A sala é grande.'],
+  ['pequeno', 'small', 'Adjetivos e advérbios', 'O quarto é pequeno.'],
+  ['novo', 'new', 'Adjetivos e advérbios', 'Comprei um telemóvel novo.'],
+  ['velho', 'old', 'Adjetivos e advérbios', 'Este edifício é velho.'],
+  ['bonito', 'pretty, beautiful', 'Adjetivos e advérbios', 'Que vista bonita!'],
+  ['fácil', 'easy', 'Adjetivos e advérbios', 'O exercício é fácil.'],
+  ['difícil', 'difficult', 'Adjetivos e advérbios', 'A pronúncia é difícil.'],
+  ['rápido', 'fast', 'Adjetivos e advérbios', 'O metro é rápido.'],
+  ['devagar', 'slowly', 'Adjetivos e advérbios', 'Fala mais devagar, por favor.'],
+  ['muito', 'very, much', 'Adjetivos e advérbios', 'Está muito calor hoje.'],
+  ['pouco', 'little, a bit', 'Adjetivos e advérbios', 'Falo pouco português.'],
+  ['agora', 'now', 'Adjetivos e advérbios', 'Agora não posso, desculpa.'],
+  ['depois', 'after, later', 'Adjetivos e advérbios', 'Depois do almoço telefonas-me?'],
+  ['antes', 'before', 'Adjetivos e advérbios', 'Antes de sair, fecho a janela.'],
+  ['aqui', 'here', 'Adjetivos e advérbios', 'Assina aqui, por favor.'],
+  ['ali', 'over there', 'Adjetivos e advérbios', 'A paragem é ali.'],
+  ['sempre', 'always', 'Adjetivos e advérbios', 'Bebo sempre água ao almoço.'],
+  ['nunca', 'never', 'Adjetivos e advérbios', 'Nunca fui ao Brasil.'],
+];
+
+/* Expressions from the owner's two guides. [question, answer, questionEn, tag] */
+const EXPR_RAW = [
+  ['Olá, bom dia! Como está?', 'Olá, bom dia! Estou muito bem, obrigado. E o senhor?', 'Hello, good morning! How are you? (formal)', 'A1–A2 · Saudações'],
+  ['Olá! Tudo bem?', 'Sim, tudo bem! E contigo?', 'Hi! All good?', 'A1–A2 · Saudações'],
+  ['Como te chamas? / Como se chama?', 'Chamo-me Dickson. / O meu nome é Dickson.', 'What is your name?', 'A1–A2 · Saudações'],
+  ['De onde és? / De onde é?', 'Sou da Nigéria, mas vivo em Portugal.', 'Where are you from?', 'A1–A2 · Saudações'],
+  ['Prazer em conhecer-te!', 'O prazer é meu!', 'Nice to meet you!', 'A1–A2 · Saudações'],
+  ['Por favor, pode ajudar-me?', 'Sim, com certeza! O que precisa?', 'Please, can you help me?', 'A1–A2 · Cortesia'],
+  ['Muito obrigado pela ajuda!', 'De nada, foi um prazer.', 'Thank you very much for the help!', 'A1–A2 · Cortesia'],
+  ['Desculpe, não percebi.', 'Não há problema, eu explico outra vez.', "Sorry, I didn't understand.", 'A1–A2 · Cortesia'],
+  ['Pode falar mais devagar, por favor?', 'Sim, claro. Assim está melhor?', 'Can you speak more slowly, please?', 'A1–A2 · Cortesia'],
+  ['Como se diz isto em português?', 'Diz-se «casa de banho».', 'How do you say this in Portuguese?', 'A1–A2 · Cortesia'],
+  ['O que é que costumas fazer aos fins de semana?', 'Gosto de descansar, ouvir música e passear.', 'What do you usually do at weekends?', 'A1–A2 · Vida diária'],
+  ['A que horas acordas habitualmente?', 'Acordo geralmente às oito da manhã.', 'What time do you usually wake up?', 'A1–A2 · Vida diária'],
+  ['Onde é que trabalhas ou estudas?', 'Trabalho na área de tecnologia.', 'Where do you work or study?', 'A1–A2 · Vida diária'],
+  ['Como correu o teu dia?', 'Correu muito bem, mas foi um pouco cansativo.', 'How did your day go?', 'A1–A2 · Vida diária'],
+  ['O que vais fazer logo à noite?', 'Vou jantar em casa e depois vou estudar.', 'What are you going to do later tonight?', 'A1–A2 · Vida diária'],
+  ['Quanto custa isto, por favor?', 'Custa cinco euros.', 'How much does this cost, please?', 'A1–A2 · Compras'],
+  ['Onde posso encontrar um supermercado?', 'Fica ali ao virar da esquina.', 'Where can I find a supermarket?', 'A1–A2 · Compras'],
+  ['Tem mesa para duas pessoas?', 'Sim, por favor, sigam-me.', 'Do you have a table for two?', 'A1–A2 · Compras'],
+  ['O que é que recomenda da ementa?', 'Recomendo o prato tradicional de bacalhau.', 'What do you recommend from the menu?', 'A1–A2 · Compras'],
+  ['A conta, por favor.', 'Sim, com certeza. Vai pagar em dinheiro ou com cartão?', 'The bill, please.', 'A1–A2 · Compras'],
+  ['Sabe onde fica a estação de comboios?', 'Sim, fica a dez minutos a pé daqui.', 'Do you know where the train station is?', 'A1–A2 · Direções'],
+  ['Este autocarro vai para o centro?', 'Não, tem de apanhar o metro.', 'Does this bus go to the centre?', 'A1–A2 · Direções'],
+  ['Falta muito para chegarmos?', 'Não, chegamos lá daqui a cinco minutos.', 'Are we far from arriving?', 'A1–A2 · Direções'],
+  ['Onde fica a paragem mais próxima?', 'Fica logo ali em frente à farmácia.', 'Where is the nearest stop?', 'A1–A2 · Direções'],
+  ['Como te estás a sentir hoje?', 'Estou muito motivado e pronto para aprender.', 'How are you feeling today?', 'A1–A2 · Sentimentos'],
+  ['O que achas de Portugal?', 'Acho um país espetacular e acolhedor.', 'What do you think of Portugal?', 'A1–A2 · Sentimentos'],
+  ['Tens fome? Tens sede?', 'Sim, tenho alguma fome. Vamos comer algo?', 'Are you hungry? Thirsty?', 'A1–A2 · Sentimentos'],
+  ['Estás cansado?', 'Um pouco, trabalhei muito hoje.', 'Are you tired?', 'A1–A2 · Sentimentos'],
+  ['Gostas de ouvir música?', 'Sim, adoro ouvir música nos tempos livres.', 'Do you like listening to music?', 'A1–A2 · Sentimentos'],
+  ['Que tempo está hoje?', 'Está um dia de sol muito agradável.', 'What is the weather like today?', 'A1–A2 · Planos'],
+  ['Queres ir dar uma volta mais logo?', 'Sim, claro! Boa ideia.', 'Do you want to go for a walk later?', 'A1–A2 · Planos'],
+  ['A que horas nos encontramos?', 'Podemos encontrar-nos às quatro da tarde.', 'What time shall we meet?', 'A1–A2 · Planos'],
+  ['Estás livre amanhã?', 'Amanhã estou ocupado, mas depois sim.', 'Are you free tomorrow?', 'A1–A2 · Planos'],
+  ['Qual é o teu projeto para o futuro?', 'Quero trabalhar em cibersegurança.', 'What is your plan for the future?', 'A1–A2 · Planos'],
+  ['Perdi a minha carteira. O que devo fazer?', 'Deve ir à esquadra de polícia mais próxima.', 'I lost my wallet. What should I do?', 'A1–A2 · Emergências'],
+  ['Preciso de um médico, por favor.', 'Vou ligar imediatamente para o 112.', 'I need a doctor, please.', 'A1–A2 · Emergências'],
+  ['Onde fica a farmácia de serviço?', 'Fica a duas ruas daqui.', 'Where is the duty pharmacy?', 'A1–A2 · Emergências'],
+  ['Não consigo encontrar a minha casa.', 'Sabe qual é a morada ou o nome da rua?', "I can't find my house.", 'A1–A2 · Emergências'],
+  ['Está tudo bem?', 'Sim, está tudo sob controlo, obrigado.', 'Is everything okay?', 'A1–A2 · Emergências'],
+  ['Até amanhã! Bom resto de dia!', 'Igualmente, adeus!', 'See you tomorrow! Have a good rest of the day!', 'A1–A2 · Despedidas'],
+
+  ['Qual é a tua opinião relativamente a esta proposta?', 'Do meu ponto de vista, parece-me uma solução bastante viável.', 'What is your opinion on this proposal?', 'B1–B2 · Opiniões'],
+  ['Não achas que deveríamos considerar outras alternativas?', 'Tenho algumas dúvidas, mas vale a pena analisar melhor as opções.', "Don't you think we should consider other alternatives?", 'B1–B2 · Opiniões'],
+  ['Concordas com os termos que foram apresentados?', 'Concordo plenamente, até porque beneficiam ambas as partes.', 'Do you agree with the terms presented?', 'B1–B2 · Opiniões'],
+  ['Qual é a principal vantagem desta decisão?', 'Por um lado poupamos tempo, por outro reduzimos os custos.', 'What is the main advantage of this decision?', 'B1–B2 · Opiniões'],
+  ['Como justificas essa mudança de estratégia?', 'Embora pareça arriscado, é a melhor forma de garantir o sucesso.', 'How do you justify that change of strategy?', 'B1–B2 · Opiniões'],
+  ['Pareces ter algumas reservas sobre este projeto, não?', 'Para ser honesto, prefiro ponderar bem antes de tomar uma decisão.', 'You seem to have reservations about this project?', 'B1–B2 · Opiniões'],
+  ['Em que área da tecnologia pretendes especializar-te?', 'Estou focado em cibersegurança e gestão de vulnerabilidades.', 'Which field of technology do you intend to specialise in?', 'B1–B2 · Trabalho'],
+  ['Como é que manténs os teus conhecimentos atualizados?', 'Faço formações contínuas e preparo-me para exames de certificação.', 'How do you keep your knowledge up to date?', 'B1–B2 · Trabalho'],
+  ['Estás disponível para trabalhar em regime híbrido ou remoto?', 'Sim, tenho flexibilidade total e adapto-me facilmente às equipas.', 'Are you available to work hybrid or remote?', 'B1–B2 · Trabalho'],
+  ['Como costumas gerir os prazos sob pressão?', 'Defino prioridades claras e mantenho uma comunicação constante.', 'How do you manage deadlines under pressure?', 'B1–B2 · Trabalho'],
+  ['O que farias se tivesses mais tempo livre esta semana?', 'Se tivesse tempo, aproveitaria para fazer um curso intensivo.', 'What would you do if you had more free time this week?', 'B1–B2 · Hipóteses'],
+  ['É possível que a reunião seja adiada para a próxima semana?', 'É provável que sim, desde que a equipa esteja de acordo.', 'Is it possible the meeting will be postponed to next week?', 'B1–B2 · Hipóteses'],
+  ['Caso precises de ajuda com a documentação, avisa-me.', 'Agradeço muito. Se surgir alguma dúvida, entro em contacto.', 'In case you need help with the documents, let me know.', 'B1–B2 · Hipóteses'],
+  ['O que aconteceria se o sistema fosse comprometido?', 'Caso isso acontecesse, as cópias de segurança seriam ativadas.', 'What would happen if the system were compromised?', 'B1–B2 · Hipóteses'],
+  ['Mesmo que seja difícil, vais tentar?', 'Sem dúvida! Ainda que leve tempo, vou persistir até conseguir.', 'Even if it is difficult, will you try?', 'B1–B2 · Hipóteses'],
+  ['Duvidas de que ele consiga concluir a tarefa a tempo?', 'Duvido que seja possível sem ajuda adicional.', 'Do you doubt he can finish the task on time?', 'B1–B2 · Hipóteses'],
+  ['Como podemos ultrapassar este imprevisto com o orçamento?', 'Sugiro que façamos alguns ajustes nos recursos disponíveis.', 'How can we get past this budget setback?', 'B1–B2 · Problemas'],
+  ['Há alguma possibilidade de revermos este contrato?', 'Desde que haja acordo mútuo, podemos renegociar as cláusulas.', 'Is there any possibility of reviewing this contract?', 'B1–B2 · Problemas'],
+  ['O que propões para evitar falhas de comunicação no futuro?', 'Recomendo que estabeleçamos reuniões de acompanhamento semanais.', 'What do you propose to avoid communication gaps?', 'B1–B2 · Problemas'],
+  ['Quais são as consequências se não resolvermos o erro hoje?', 'Corremos o risco de atrasar o lançamento de todo o projeto.', 'What are the consequences if we do not fix the error today?', 'B1–B2 · Problemas'],
+  ['Parece haver um mal-entendido relativamente aos prazos.', 'Com certeza. Vamos esclarecer todos os pontos antes de prosseguir.', 'There seems to be a misunderstanding about the deadlines.', 'B1–B2 · Problemas'],
+  ['Sabe informar-me quais são os documentos necessários para a renovação?', 'Deve apresentar o comprovativo de morada e o contrato de trabalho.', 'Which documents are needed for the renewal?', 'B1–B2 · Burocracia'],
+  ['É obrigatório agendar atendimento presencial no serviço público?', 'É aconselhável marcar previamente online para evitar filas.', 'Is an in-person appointment mandatory at public services?', 'B1–B2 · Burocracia'],
+  ['Como tem sido a tua experiência de integração em Portugal?', 'Tem sido muito enriquecedora; as pessoas são prestáveis e simpáticas.', 'How has your experience of settling in Portugal been?', 'B1–B2 · Burocracia'],
+  ['Gostarias de participar no evento de networking este fim de semana?', 'Agradeço o convite! Terei todo o gosto em marcar presença.', 'Would you like to join the networking event this weekend?', 'B1–B2 · Social'],
+  ['Importas-te de me dar a tua opinião sincera sobre esta apresentação?', 'De modo algum. Acho que esteve excelente; ajustaria apenas a conclusão.', 'Would you give me your honest opinion on this presentation?', 'B1–B2 · Social'],
+  ['Costumas frequentar cursos de línguas para aperfeiçoar o idioma?', 'Sim, além das aulas, tento praticar diariamente no trabalho.', 'Do you attend language courses to improve?', 'B1–B2 · Social'],
+  ['Quais são os teus objetivos profissionais a médio prazo?', 'Almejo atingir um cargo de sénior em segurança de redes.', 'What are your medium-term professional goals?', 'B1–B2 · Metas'],
+  ['Arriscas-te a dizer que o mercado de TI continuará a expandir-se?', 'Sem dúvida; a procura por especialistas qualificados continua elevada.', 'Would you say the IT market will keep expanding?', 'B1–B2 · Metas'],
+  ['Que conselho darias a quem está a mudar de país?', 'Recomendaria ter resiliência, manter o foco e aprender a língua local.', 'What advice would you give someone moving country?', 'B1–B2 · Metas'],
+  ['O que te motiva a continuar a aprender todos os dias?', 'A vontade de evoluir profissionalmente e superar novos desafios.', 'What motivates you to keep learning every day?', 'B1–B2 · Metas'],
+  ['Como é que concilias os estudos com a tua vida pessoal?', 'Requer muita disciplina, mas estabeleço horários rigorosos.', 'How do you balance studying with your personal life?', 'B1–B2 · Metas'],
+];
+
+const VOCAB = VOCAB_RAW.map((v, i) => ({ id: 'w' + i, pt: v[0], en: v[1], tag: v[2], ex: v[3], kind: 'word' }))
+  .concat(EXPR_RAW.map((v, i) => ({ id: 'x' + i, pt: v[0], en: v[2], tag: v[3], ex: v[1], kind: 'expr' })));
+const VOCAB_TAGS = [];
+VOCAB.forEach(v => { if (VOCAB_TAGS.indexOf(v.tag) < 0) VOCAB_TAGS.push(v.tag); });
 
 function seedSrs() {
   const now = Date.now();
@@ -1953,36 +2342,67 @@ const AI = {
     const a = S.profile && S.profile.ai;
     return !!(a && a.enabled && a.key && a.baseUrl && a.model);
   },
+  /** Every call is measured: count, failures, latency and tokens. */
+  stats() {
+    const a = (S.profile && S.profile.aiStats) || {};
+    return Object.assign({ calls: 0, errs: 0, ms: 0, pt: 0, ct: 0, last: null }, a);
+  },
+  record(ok, ms, usage, err) {
+    const a = this.stats();
+    a.calls += 1;
+    if (!ok) a.errs += 1;
+    if (ms) a.ms += ms;
+    if (usage) { a.pt += usage.prompt_tokens || 0; a.ct += usage.completion_tokens || 0; }
+    a.last = { ok: !!ok, ms: ms || 0, at: Date.now(), err: err ? String(err).slice(0, 140) : '' };
+    if (S.profile) { S.profile.aiStats = a; saveProfile(); }
+    return a;
+  },
+  resetStats() {
+    if (!S.profile) return;
+    S.profile.aiStats = { calls: 0, errs: 0, ms: 0, pt: 0, ct: 0, last: null };
+    saveProfile();
+  },
   async chat(messages, opts) {
     opts = opts || {};
-    const ai = S.profile.ai;
-    if (!ai.key) throw new Error(t('keyMissing'));
-    const base = String(ai.baseUrl || '').replace(/\/+$/, '');
-    const body = { model: ai.model, messages, temperature: opts.temp === undefined ? 0.65 : opts.temp, max_tokens: opts.max || 420 };
-    if (opts.json) body.response_format = { type: 'json_object' };
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), opts.timeout || 30000);
-    let res;
+    const t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    const since = () => Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - t0);
     try {
-      res = await fetch(base + '/chat/completions', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: 'Bearer ' + ai.key },
-        body: JSON.stringify(body),
-        signal: ctl.signal,
-      });
-    } finally { clearTimeout(timer); }
-    if (!res.ok) {
-      const txt = await res.text().catch(() => '');
-      if (opts.json && res.status === 400 && /response_format|json_object/i.test(txt)) {
-        return this.chat(messages, Object.assign({}, opts, { json: false }));
+      const ai = S.profile.ai;
+      if (!ai.key) throw new Error(t('keyMissing'));
+      const base = String(ai.baseUrl || '').replace(/\/+$/, '');
+      const body = { model: ai.model, messages, temperature: opts.temp === undefined ? 0.65 : opts.temp, max_tokens: opts.max || 420 };
+      if (opts.json) body.response_format = { type: 'json_object' };
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), opts.timeout || 30000);
+      let res;
+      try {
+        res = await fetch(base + '/chat/completions', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', authorization: 'Bearer ' + ai.key },
+          body: JSON.stringify(body),
+          signal: ctl.signal,
+        });
+      } finally { clearTimeout(timer); }
+      if (!res.ok) {
+        const txt = await res.text().catch(() => '');
+        if (opts.json && res.status === 400 && /response_format|json_object/i.test(txt)) {
+          return this.chat(messages, Object.assign({}, opts, { json: false }));
+        }
+        let msg;
+        if (res.status === 401 || res.status === 403) msg = '401 — chave inválida ou sem permissão';
+        else if (res.status === 429) msg = '429 — limite de pedidos';
+        else msg = res.status + ' — ' + txt.slice(0, 140);
+        this.record(false, since(), null, msg);
+        throw new Error(msg);
       }
-      if (res.status === 401 || res.status === 403) throw new Error('401 — chave inválida ou sem permissão');
-      if (res.status === 429) throw new Error('429 — limite de pedidos');
-      throw new Error(res.status + ' — ' + txt.slice(0, 140));
+      const data = await res.json();
+      const msg = data && data.choices && data.choices[0] && data.choices[0].message;
+      this.record(true, since(), data && data.usage, null);
+      return (msg && msg.content) || '';
+    } catch (e) {
+      if (!(e && e.message && /^40\d/.test(e.message))) this.record(false, since(), null, e && e.message);
+      throw e;
     }
-    const data = await res.json();
-    const msg = data && data.choices && data.choices[0] && data.choices[0].message;
-    return (msg && msg.content) || '';
   },
 };
 function parseJsonLoose(text) {
@@ -2519,11 +2939,12 @@ function startSession(user) {
 const NAV = [
   { id: 'talk', label: 'navTalk', icon: 'talk' },
   { id: 'write', label: 'navWrite', icon: 'write' },
+  { id: 'vocab', label: 'navVocab', icon: 'book' },
   { id: 'review', label: 'navReview', icon: 'review' },
   { id: 'progress', label: 'navProgress', icon: 'progress' },
   { id: 'settings', label: 'navSettings', icon: 'settings' },
 ];
-const PAGE_TITLE = { talk: ['pageTalk', 'subTalk'], write: ['pageWrite', 'subWrite'], review: ['pageReview', 'subReview'], progress: ['pageProgress', 'subProgress'], settings: ['pageSettings', 'subSettings'] };
+const PAGE_TITLE = { talk: ['pageTalk', 'subTalk'], write: ['pageWrite', 'subWrite'], vocab: ['pageVocab', 'subVocab'], review: ['pageReview', 'subReview'], progress: ['pageProgress', 'subProgress'], settings: ['pageSettings', 'subSettings'] };
 
 function renderApp(first) {
   $('#screen-auth').hidden = true;
@@ -2594,7 +3015,7 @@ function renderCurrent() {
   if (actions) actions.innerHTML = '';
   const view = $('#view');
   if (!view) return;
-  const render = { talk: renderTalk, write: renderWrite, review: renderReview, progress: renderProgress, settings: renderSettings }[S.route] || renderTalk;
+  const render = { talk: renderTalk, write: renderWrite, vocab: renderVocab, review: renderReview, progress: renderProgress, settings: renderSettings }[S.route] || renderTalk;
   render(view);
   renderSidebar();
   window.scrollTo(0, 0);
@@ -2918,6 +3339,29 @@ function endTalkSession(silent) {
   resetTalk(false);
   if (!silent) {
     const top = Object.keys(errTop).sort((a, b) => errTop[b] - errTop[a])[0];
+    const picks = sessionVocabPicks(5);
+    const vocabBlock = picks.length
+      ? '<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">' +
+        '<div class="sec-title">' + esc(t('vocabAfterTitle')) + '</div>' +
+        '<p class="tiny faint" style="margin:4px 0 8px">' + esc(t('vocabHint')) + '</p>' +
+        picks.map(v => '<div class="row-between" style="padding:5px 0;border-bottom:1px solid var(--line);gap:8px">' +
+          '<span class="truncate"><b class="small">' + esc(v.pt) + '</b> <span class="tiny faint">' + esc(v.en) + '</span></span>' +
+          '<button class="icon-btn" type="button" data-sv="' + esc(v.id) + '" aria-label="' + esc(t('speak')) + '">' + ICON.sound + '</button></div>').join('') +
+        '</div>'
+      : '';
+    const actions = [];
+    if (picks.length) {
+      actions.push({
+        label: t('vocabSaveAll'), kind: 'primary', onClick: () => {
+          picks.forEach(v => addCard(v.pt, v.en, v.ex, v.tag));
+          toast(t('savedReview'), 'ok');
+          renderNav();
+        },
+      });
+      actions.push({ label: t('close'), kind: 'ghost' });
+    } else {
+      actions.push({ label: t('close'), kind: 'primary' });
+    }
     modal({
       title: t('sessionOver', { m: Math.round(mins), t: mine.length }),
       body: '<div class="metric-grid" style="margin-bottom:12px">' +
@@ -2926,8 +3370,15 @@ function endTalkSession(silent) {
         '<div class="metric"><b>' + (avgQ || '—') + '</b><span>' + esc(t('sQuality')) + '</span></div>' +
         '<div class="metric"><b>' + errors + '</b><span>' + esc(t('sErrors')) + '</span></div></div>' +
         (top ? '<p class="small muted">' + esc(t('sTop', { x: top })) + '</p>' : '<p class="small muted">' + esc(t('sNoErr')) + '</p>') +
+        vocabBlock +
         '<p class="tiny faint" style="margin-top:8px">' + esc(t('sSaved')) + '</p>',
-      actions: [{ label: t('close'), kind: 'primary' }],
+      actions,
+      onMount: (scrim) => {
+        $$('[data-sv]', scrim).forEach(b => on(b, 'click', () => {
+          const v = VOCAB.find(x => x.id === b.dataset.sv);
+          if (v) Voice.speak(v.pt + '. ' + v.ex, 0.9, null);
+        }));
+      },
     });
   }
   renderSidebar();
@@ -2999,6 +3450,7 @@ async function sendTurn(text, source) {
       const res = await askPartner(TALK, clean, partner, scenario, level);
       reply = res.reply;
       correction = res.correction;
+      TALK.lastAiMs = (AI.stats().last || {}).ms || 0;
       if (correction && correction.needed) {
         const t2 = TALK.turns[TALK.turns.length - 1];
         t2.aiCorrection = correction;
@@ -3020,7 +3472,7 @@ async function sendTurn(text, source) {
     renderTurns();
     return;
   }
-  TALK.turns.push({ role: 'ai', text: reply || '…', at: Date.now() });
+  TALK.turns.push({ role: 'ai', text: reply || '…', at: Date.now(), ms: AI.ready() ? (TALK.lastAiMs || 0) : 0 });
   renderTurns();
   speakTurn(reply || '');
 }
@@ -3059,7 +3511,8 @@ function renderTurns(scrollBottom) {
       return '<div class="turn turn-ai">' + avatarHtml(partner.name, 'avatar-sm') +
         '<div style="min-width:0"><div class="bubble">' + esc(turn.text) + '</div>' +
         '<div class="turn-meta"><button class="btn btn-quiet btn-sm" type="button" data-say="' + i + '" aria-label="' + esc(t('speak')) + '" style="height:24px;padding:0 6px">' + ICON.sound + '</button>' +
-        '<span>' + esc(new Date(turn.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) + '</span></div></div></div>';
+        '<span>' + esc(new Date(turn.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) + '</span>' +
+        (turn.ms ? '<span>· IA ' + esc((turn.ms / 1000).toFixed(1)) + 's</span>' : '') + '</div></div></div>';
     }
     const a = turn.analysis || [];
     const errs = a.filter(f => f.severity === 'erro');
@@ -3144,6 +3597,7 @@ function renderWrite(view) {
         '<div class="card-b"><div class="findings" id="findings"></div></div></div>' +
       '<div class="card"><div class="card-h"><h3>' + esc(t('drafts')) + '</h3></div>' +
         '<div class="card-b"><div class="history" id="drafts"></div></div></div>' +
+      vocabTipHtml() +
     '</aside></div>';
 
   const ed = $('#editor');
@@ -3173,6 +3627,7 @@ function renderWrite(view) {
   on($('#check'), 'click', runCheck);
   renderFindings();
   renderDrafts();
+  bindVocabTip();
   if (WRITE.ai) renderAiPanel(WRITE.ai);
   analyseLocal();
 }
@@ -3345,8 +3800,10 @@ function renderReview(view) {
         '<button class="rate" type="button" data-rate="easy"><b>' + esc(t('rateEasy')) + '</b><span>' + esc(UI === 'pt' ? 'mais tarde' : 'much later') + '</span></button>' +
         '</div>' : '<p class="tiny faint">' + esc(t('reviewShortcut')) + '</p>') +
       '</div>' : '<div class="empty"><h4>' + esc(t('nothingDue')) + '</h4><p>' + esc(t('nothingDueBody')) + '</p>' +
-      '<button class="btn btn-primary btn-sm" type="button" id="new-card2">' + esc(t('card')) + '</button></div>');
+      '<button class="btn btn-primary btn-sm" type="button" id="new-card2">' + esc(t('card')) + '</button></div>') +
+    '<div style="margin-top:16px;max-width:560px;margin-left:auto;margin-right:auto">' + vocabTipHtml() + '</div>';
 
+  bindVocabTip();
   const nb = $('#new-card2'); if (nb) on(nb, 'click', newCardModal);
   if (card) {
     on($('#reveal'), 'click', () => { REVIEW.show = true; REVIEW.id = card.id; renderCurrent(); });
@@ -3389,6 +3846,157 @@ function newCardModal() {
       },
     ],
   });
+}
+
+/* ============================================================
+   VIEW: VOCABULARY
+   ============================================================ */
+const VOC = { q: '', tag: 'all', kind: 'all', limit: 48 };
+
+function vocabMatches(v) {
+  if (VOC.kind !== 'all' && v.kind !== VOC.kind) return false;
+  if (VOC.tag !== 'all' && v.tag !== VOC.tag) return false;
+  const q = VOC.q.trim().toLowerCase();
+  if (!q) return true;
+  return (v.pt + ' ' + v.en + ' ' + v.ex).toLowerCase().indexOf(q) >= 0;
+}
+/** Word-level accuracy between a target phrase and what was heard. */
+function scoreSpeech(target, spoken) {
+  const clean = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[.,!?;:«»"()]/g, ' ').split(/\s+/).filter(Boolean);
+  const tw = clean(target), sw = clean(spoken);
+  let hit = 0;
+  const chips = tw.map(w => {
+    const ok = sw.indexOf(w) >= 0;
+    if (ok) hit++;
+    return '<span class="chip ' + (ok ? 'ok' : 'no') + '">' + esc(w) + '</span>';
+  }).join('');
+  return { score: Math.round((hit / Math.max(1, tw.length)) * 100), chips };
+}
+function vocabCardHtml(v) {
+  return '<div class="vocab-card">' +
+    '<div class="row-between"><span class="tag tag-brand">' + esc(v.tag) + '</span>' +
+    (v.kind === 'expr' ? '<span class="tag">Q &amp; A</span>' : '') + '</div>' +
+    '<p class="vocab-pt">' + esc(v.pt) + '</p>' +
+    '<p class="vocab-en">' + esc(v.en) + '</p>' +
+    '<p class="vocab-ex">' + (v.kind === 'expr' ? esc(t('vocabAnswer')) + ': ' : '') + esc(v.ex) + '</p>' +
+    '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px">' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-vsay="' + esc(v.id) + '" aria-label="' + esc(t('speak')) + '">' + ICON.sound + '</button>' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-vex="' + esc(v.id) + '">' + esc(t('vocabExample')) + '</button>' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-vprac="' + esc(v.id) + '">' + esc(t('vocabPractise')) + '</button>' +
+      '<button class="btn btn-quiet btn-sm" type="button" data-vsave="' + esc(v.id) + '">+ ' + esc(t('saveReview')) + '</button>' +
+    '</div>' +
+    '<div class="vocab-result" id="vr-' + esc(v.id) + '"></div>' +
+  '</div>';
+}
+function renderVocab(view) {
+  const list = VOCAB.filter(vocabMatches);
+  const shown = list.slice(0, VOC.limit);
+  view.innerHTML =
+    '<div class="grid g4" style="margin-bottom:16px">' +
+      '<div class="card card-pad kpi"><b>' + VOCAB.filter(v => v.kind === 'word').length + '</b><span>' + esc(t('vocabWords')) + '</span></div>' +
+      '<div class="card card-pad kpi"><b>' + VOCAB.filter(v => v.kind === 'expr').length + '</b><span>' + esc(t('vocabExpr')) + '</span></div>' +
+      '<div class="card card-pad kpi"><b>' + Object.keys(S.srs).length + '</b><span>' + esc(t('vocabInDeck')) + '</span></div>' +
+      '<div class="card card-pad kpi"><b>' + srsCounts().due + '</b><span>' + esc(t('due')) + '</span></div>' +
+    '</div>' +
+    '<div class="card card-pad" style="margin-bottom:16px"><div class="row" style="gap:10px;flex-wrap:wrap">' +
+      '<input class="input" id="voc-q" placeholder="' + esc(t('vocabSearch')) + '" value="' + esc(VOC.q) + '" style="flex:1;min-width:180px" aria-label="' + esc(t('vocabSearch')) + '" />' +
+      '<select class="select" id="voc-kind" style="width:auto" aria-label="' + esc(t('vocabWords')) + '">' +
+        '<option value="all"' + (VOC.kind === 'all' ? ' selected' : '') + '>' + esc(t('vocabAllKinds')) + '</option>' +
+        '<option value="word"' + (VOC.kind === 'word' ? ' selected' : '') + '>' + esc(t('vocabWords')) + '</option>' +
+        '<option value="expr"' + (VOC.kind === 'expr' ? ' selected' : '') + '>' + esc(t('vocabExpr')) + '</option>' +
+      '</select>' +
+      '<select class="select" id="voc-tag" style="width:auto" aria-label="' + esc(t('vocabCategory')) + '">' +
+        '<option value="all"' + (VOC.tag === 'all' ? ' selected' : '') + '>' + esc(t('vocabAllTags')) + '</option>' +
+        VOCAB_TAGS.map(x => '<option value="' + esc(x) + '"' + (VOC.tag === x ? ' selected' : '') + '>' + esc(x) + '</option>').join('') +
+      '</select>' +
+      '<span class="tag">' + shown.length + ' / ' + list.length + '</span>' +
+    '</div></div>' +
+    (shown.length
+      ? '<div class="vocab-grid" id="voc-grid">' + shown.map(vocabCardHtml).join('') + '</div>'
+      : '<div class="empty"><h4>' + esc(t('vocabNothing')) + '</h4><p>' + esc(t('vocabNothingBody')) + '</p></div>') +
+    (list.length > shown.length ? '<div class="row" style="justify-content:center;margin-top:16px"><button class="btn btn-ghost" type="button" id="voc-more">' + esc(t('vocabMore')) + '</button></div>' : '');
+
+  on($('#voc-q'), 'input', e => { VOC.q = e.target.value; VOC.limit = 48; renderCurrent(); });
+  const q = $('#voc-q');
+  if (q && VOC.q) { q.focus(); q.setSelectionRange(VOC.q.length, VOC.q.length); }
+  on($('#voc-kind'), 'change', e => { VOC.kind = e.target.value; VOC.limit = 48; renderCurrent(); });
+  on($('#voc-tag'), 'change', e => { VOC.tag = e.target.value; VOC.limit = 48; renderCurrent(); });
+  on($('#voc-more'), 'click', () => { VOC.limit += 72; renderCurrent(); });
+
+  $$('[data-vsay]', view).forEach(b => on(b, 'click', () => {
+    const v = VOCAB.find(x => x.id === b.dataset.vsay); if (v) Voice.speak(v.pt, 0.9, null);
+  }));
+  $$('[data-vex]', view).forEach(b => on(b, 'click', () => {
+    const v = VOCAB.find(x => x.id === b.dataset.vex); if (v) Voice.speak(v.ex, 0.88, null);
+  }));
+  $$('[data-vsave]', view).forEach(b => on(b, 'click', () => {
+    const v = VOCAB.find(x => x.id === b.dataset.vsave);
+    if (!v) return;
+    addCard(v.pt, v.en, v.ex, v.tag);
+    toast(t('savedReview'), 'ok');
+    renderNav();
+  }));
+  $$('[data-vprac]', view).forEach(b => on(b, 'click', () => practiseVocab(b.dataset.vprac)));
+}
+/**
+ * Voice teaching: hear the word, hear it in a sentence, then say the
+ * sentence and get word-by-word feedback.
+ */
+function practiseVocab(id) {
+  const v = VOCAB.find(x => x.id === id);
+  const box = document.getElementById('vr-' + id);
+  if (!v || !box) return;
+  if (!Voice.supported) { box.innerHTML = '<p class="tiny faint">' + esc(t('sttUnsupported')) + '</p>'; return; }
+  if (Voice.listening) { Voice.finish(); return; }
+  box.innerHTML = '<p class="tiny faint">' + esc(t('micListening')) + '</p>';
+  Voice.onState = (state, msg) => {
+    if (state === 'error') box.innerHTML = '<p class="tiny faint">' + esc(msg || t('micBlocked')) + '</p>';
+  };
+  Voice.onFinal = text => {
+    const r = scoreSpeech(v.ex, text);
+    box.innerHTML = '<div class="row-between" style="gap:8px"><span class="tiny faint truncate">' + esc(text) + '</span><b>' + r.score + '%</b></div>' +
+      '<div class="row" style="gap:3px;flex-wrap:wrap;margin-top:6px">' + r.chips + '</div>';
+    if (r.score >= 60) {
+      logEvent('voice', { sec: Math.max(2, v.ex.split(' ').length / 2.4), words: v.ex.split(' ').length, errs: 0, quality: r.score, note: 'Vocabulário: ' + v.pt });
+      renderSidebar();
+    }
+  };
+  Voice.startMic();
+}
+/** One stable word per day, shared into other sections. */
+function todaysWord() {
+  const words = VOCAB.filter(v => v.kind === 'word');
+  return words[stableHash(dayKey()) % words.length];
+}
+function vocabTipHtml() {
+  const v = todaysWord();
+  if (!v) return '';
+  return '<div class="card card-pad vocab-tip">' +
+    '<div class="row-between"><span class="sec-title">' + esc(t('wordOfDay')) + '</span>' +
+    '<button class="icon-btn" type="button" id="tip-say" aria-label="' + esc(t('speak')) + '">' + ICON.sound + '</button></div>' +
+    '<p class="vocab-pt">' + esc(v.pt) + '</p>' +
+    '<p class="vocab-en">' + esc(v.en) + '</p>' +
+    '<p class="vocab-ex">' + esc(v.ex) + '</p>' +
+    '<div class="row" style="margin-top:8px"><a class="btn btn-ghost btn-sm" href="#/vocab">' + esc(t('navVocab')) + '</a></div>' +
+  '</div>';
+}
+function bindVocabTip() {
+  on($('#tip-say'), 'click', () => { const v = todaysWord(); if (v) Voice.speak(v.pt + '. ' + v.ex, 0.9, null); });
+}
+/** Five words to take away after a spoken session. */
+function sessionVocabPicks(n) {
+  const pool = VOCAB.filter(v => v.kind === 'word' && !S.srs['w-' + v.id]);
+  const src = pool.length >= n ? pool : VOCAB.filter(v => v.kind === 'word');
+  const picks = [];
+  const used = {};
+  while (picks.length < n && src.length) {
+    const i = Math.floor(Math.random() * src.length);
+    if (used[src[i].id]) { src.splice(i, 1); continue; }
+    used[src[i].id] = true;
+    picks.push(src.splice(i, 1)[0]);
+  }
+  return picks;
 }
 
 /* ============================================================
@@ -3531,6 +4139,34 @@ function renderProgress(view) {
    VIEW: SETTINGS
    ============================================================ */
 let SET_TAB = 'account';
+/** What the connected model has actually done, in numbers. */
+function aiStatsHtml() {
+  const a = AI.stats();
+  const avg = a.calls ? Math.round(a.ms / a.calls) : 0;
+  const pin = Number(S.profile.ai.priceIn || 0);
+  const pout = Number(S.profile.ai.priceOut || 0);
+  const cost = (a.pt / 1e6) * pin + (a.ct / 1e6) * pout;
+  return '<div style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px">' +
+    '<div class="sec-title">' + esc(t('aiUsage')) + '</div>' +
+    '<div class="metric-grid" style="margin-top:8px">' +
+      '<div class="metric"><b>' + a.calls + '</b><span>' + esc(t('aiCalls')) + '</span></div>' +
+      '<div class="metric"><b>' + (avg || '—') + '</b><span>' + esc(t('aiLatency')) + '</span></div>' +
+      '<div class="metric"><b>' + a.pt + '</b><span>' + esc(t('aiTokensIn')) + '</span></div>' +
+      '<div class="metric"><b>' + a.ct + '</b><span>' + esc(t('aiTokensOut')) + '</span></div>' +
+    '</div>' +
+    '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">' +
+      '<label class="tiny faint" for="ai-pin">' + esc(t('aiPriceIn')) + '</label>' +
+      '<input class="input" id="ai-pin" type="number" min="0" step="0.01" style="width:100px" value="' + esc(pin || '') + '" />' +
+      '<label class="tiny faint" for="ai-pout">' + esc(t('aiPriceOut')) + '</label>' +
+      '<input class="input" id="ai-pout" type="number" min="0" step="0.01" style="width:100px" value="' + esc(pout || '') + '" />' +
+      '<span class="tag' + (cost > 0 ? ' tag-brand' : '') + '">≈ ' + cost.toFixed(3) + ' ' + esc(t('aiCost')) + '</span>' +
+      '<button class="btn btn-quiet btn-sm" type="button" id="ai-reset-stats">' + esc(t('aiResetStats')) + '</button>' +
+    '</div>' +
+    (a.errs ? '<p class="tiny" style="color:var(--danger);margin-top:8px">' + esc(t('aiErrors', { n: a.errs })) + '</p>' : '') +
+    (a.last && !a.last.ok && a.last.err ? '<p class="tiny faint" style="margin-top:4px">' + esc(a.last.err) + '</p>' : '') +
+    '<p class="tiny faint" style="margin-top:6px">' + esc(t('aiUsageNote')) + '</p>' +
+  '</div>';
+}
 function renderSettings(view) {
   const tabs = [
     ['account', UI === 'pt' ? 'Conta' : 'Account'],
@@ -3596,6 +4232,7 @@ function renderSettings(view) {
       '<button class="btn btn-ghost btn-sm" type="button" id="ai-test">' + esc(t('testConn')) + '</button>' +
       '<button class="btn btn-danger btn-sm" type="button" id="ai-clear">' + esc(t('clearKey')) + '</button>' +
       '<span class="tiny faint" id="ai-status"></span></div>' +
+      aiStatsHtml() +
       '</div></div>';
   } else if (SET_TAB === 'data') {
     body = '<div class="card"><div class="card-h"><h3>' + esc(t('dataTitle')) + '</h3></div><div class="card-b">' +
@@ -3694,8 +4331,7 @@ function renderSettings(view) {
       if (st) st.textContent = t('connFail', { e: e.message });
     }
   });
-  const aiClear = $('#ai-clear');
-  if (aiClear) on(aiClear, 'click', () => {
+  const aiClear = $('#ai-clear');  if (aiClear) on(aiClear, 'click', () => {
     S.profile.ai.key = '';
     S.profile.ai.enabled = false;
     saveProfile();
@@ -3704,6 +4340,12 @@ function renderSettings(view) {
     toast(t('keyCleared'), 'ok');
     renderCurrent();
   });
+  const aiPin = $('#ai-pin');
+  if (aiPin) on(aiPin, 'change', () => { S.profile.ai.priceIn = Number(aiPin.value) || 0; saveProfile(); renderCurrent(); });
+  const aiPout = $('#ai-pout');
+  if (aiPout) on(aiPout, 'change', () => { S.profile.ai.priceOut = Number(aiPout.value) || 0; saveProfile(); renderCurrent(); });
+  const aiReset = $('#ai-reset-stats');
+  if (aiReset) on(aiReset, 'click', () => { AI.resetStats(); toast(t('aiResetStats'), 'ok'); renderCurrent(); });
   const de = $('#d-exp'); if (de) on(de, 'click', exportJson);
   const dc = $('#d-csv'); if (dc) on(dc, 'click', exportCsv);
   const dib = $('#d-import-btn'); const dif = $('#d-import');

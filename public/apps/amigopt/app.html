@@ -729,7 +729,7 @@ table.data td.r,table.data th.r{text-align:right}
    Single file. No network calls except an optional LLM endpoint
    that the user configures themselves. No analytics, no telemetry.
    ============================================================ */
-const APP = { version: '4.4.2', schema: 4 };
+const APP = { version: '5.0.0', schema: 4 };
 
 /* ---------------- utilities ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -824,6 +824,14 @@ const T = {
     cloudCheckEmail: 'Conta criada. Confirma o email e depois entra.',
     cloudConfirmTitle: 'Conta nova?',
     cloudConfirmBody: 'Entra imediatamente, sem email. Usa um endereço que controles, para poderes recuperar a palavra-passe mais tarde.',
+    cloudAuthTitle: 'Entra na tua conta', cloudAuthSub: 'Uma conta para todos os teus dispositivos.',
+    cloudNote: 'A conta fica no Supabase. Os teus dados continuam no dispositivo e sincronizam quando há internet.',
+    useThisDevice: 'Entrar neste dispositivo',
+    pinTitle: 'Escolhe um PIN para este dispositivo',
+    pinBody: 'Sem internet é este PIN que abre a app. Escolhe 4 a 8 dígitos — podes sempre entrar com o email e a palavra-passe da nuvem.',
+    ctaContinue: 'Continuar',
+    cloudWeakPass: 'A palavra-passe é curta demais (mínimo 6 caracteres).',
+    cloudNotConfirmed: 'Confirma o teu email antes de entrar.',
     forgotPw: 'Esqueci-me da palavra-passe',
     resetPwTitle: 'Definir nova palavra-passe', resetPwConfirm: 'Repetir palavra-passe',
     resetPwHint: 'Mínimo 8 caracteres.', resetPwShort: 'Usa pelo menos 8 caracteres.',
@@ -956,6 +964,14 @@ const T = {
     cloudCheckEmail: 'Account created. Confirm the email, then sign in.',
     cloudConfirmTitle: 'New account?',
     cloudConfirmBody: 'You are signed in immediately, with no email step. Use an address you control so you can recover the password later.',
+    cloudAuthTitle: 'Sign in to your account', cloudAuthSub: 'One account for all your devices.',
+    cloudNote: 'The account lives in Supabase. Your data stays on the device and syncs when you are online.',
+    useThisDevice: 'Use this device',
+    pinTitle: 'Choose a PIN for this device',
+    pinBody: 'Without internet, this PIN opens the app. Choose 4 to 8 digits — you can always sign in with the cloud email and password.',
+    ctaContinue: 'Continue',
+    cloudWeakPass: 'That password is too short (minimum 6 characters).',
+    cloudNotConfirmed: 'Confirm your email before signing in.',
     forgotPw: 'Forgot my password',
     resetPwTitle: 'Set a new password', resetPwConfirm: 'Repeat password',
     resetPwHint: 'At least 8 characters.', resetPwShort: 'Use at least 8 characters.',
@@ -3065,9 +3081,16 @@ function modal(opts) {
 /* ============================================================
    AUTH — login is the first interface
    ============================================================ */
-let AUTH = { mode: 'in', email: '', err: '', busy: false };
+let AUTH = { mode: 'cloud-in', email: '', err: '', busy: false };
+/** Cloud first: the account is the identity, the device is a cache with a lock. */
+function defaultAuthMode() {
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  const hasLocal = users().length > 0;
+  if (CLOUD.configured() && !offline) return 'cloud-in';
+  return hasLocal ? 'in' : 'up';
+}
 function showAuth(mode) {
-  if (mode) AUTH.mode = mode;
+  AUTH.mode = mode || defaultAuthMode();
   AUTH.err = '';
   $('#screen-app').hidden = true;
   $('#screen-auth').hidden = false;
@@ -3088,7 +3111,23 @@ function renderAuth() {
     '<button type="button" data-lang="en" aria-pressed="' + (UI === 'en') + '">EN</button></div></div>';
 
   let body = '';
-  if (mode === 'in') {
+  if (mode === 'cloud-in' || mode === 'cloud-up') {
+    body = '<h1 class="auth-title">' + esc(mode === 'cloud-up' ? t('cloudCreate') : t('cloudAuthTitle')) + '</h1>' +
+      '<p class="auth-sub">' + esc(t('cloudAuthSub')) + '</p>' +
+      '<form class="auth-form" id="auth-form" novalidate>' +
+      '<div class="field"><label for="a-email">' + esc(t('email')) + '</label>' +
+      '<input class="input" id="a-email" name="email" type="email" autocomplete="username" spellcheck="false" inputmode="email" placeholder="' + esc(t('emailPh')) + '" value="' + esc(AUTH.email) + '" required /></div>' +
+      '<div class="field"><label for="a-pass">' + esc(t('cloudPassword')) + '</label>' +
+      '<input class="input" id="a-pass" name="password" type="password" autocomplete="current-password" minlength="6" required /></div>' +
+      (AUTH.err ? '<p class="err" role="alert">' + esc(AUTH.err) + '</p>' : '') +
+      '<button class="btn btn-primary btn-block btn-lg" type="submit" name="action" value="in"' + (AUTH.busy ? ' disabled' : '') + '>' + esc(t('signInBtn')) + '</button>' +
+      '<button class="btn btn-ghost btn-block" type="submit" name="action" value="up"' + (AUTH.busy ? ' disabled' : '') + '>' + esc(t('cloudCreate')) + '</button>' +
+      '</form>' +
+      '<div class="row" style="justify-content:space-between;margin-top:14px">' +
+      '<button class="btn btn-quiet btn-sm" type="button" data-goto="in">' + esc(t('useThisDevice')) + '</button>' +
+      '<button class="btn btn-quiet btn-sm" type="button" id="cloud-forgot-auth">' + esc(t('forgotPw')) + '</button></div>' +
+      '<p class="auth-note">' + esc(t('cloudNote')) + '</p>';
+  } else if (mode === 'in') {
     body = '<h1 class="auth-title">' + esc(t('welcomeBack')) + '</h1>' +
       '<p class="auth-sub">' + esc(UI === 'pt' ? 'Entra na tua conta neste dispositivo.' : 'Sign in to your account on this device.') + '</p>' +
       '<form class="auth-form" id="auth-form" novalidate>' +
@@ -3164,22 +3203,94 @@ function renderAuth() {
       AUTH.email = email;
       AUTH.busy = true;
       try {
-        if (mode === 'in') await handleSignIn(email, pin);
+        if (mode === 'cloud-in' || mode === 'cloud-up') {
+          const pass = String(data.get('password') || '');
+          const wantsSignup = mode === 'cloud-up' || (e.submitter && e.submitter.value === 'up');
+          if (!email) throw new Error(t('errEmail'));
+          if (pass.length < 6) throw new Error(t('cloudWeakPass'));
+          if (wantsSignup) {
+            const r = await CLOUD.signUp(email, pass);
+            if (!r || !r.confirmed) throw new Error(t('cloudNotConfirmed'));
+          } else {
+            await CLOUD.signIn(email, pass);
+          }
+          await handleCloudAuth(email);
+        } else if (mode === 'in') await handleSignIn(email, pin);
         else if (mode === 'up') await handleCreate(email, String(data.get('name') || ''), pin, String(data.get('pin2') || ''));
         else await handleReset(email, String(data.get('code') || ''), pin);
       } catch (err) {
-        AUTH.err = (err && err.message) || t('errGeneric');
+        AUTH.err = (mode === 'cloud-in' || mode === 'cloud-up')
+          ? cloudError(err && err.message)
+          : ((err && err.message) || t('errGeneric'));
       } finally {
         AUTH.busy = false;
         if (!S.user) renderAuth();
       }
     });
   }
+  const forgotAuth = $('#cloud-forgot-auth');
+  if (forgotAuth) on(forgotAuth, 'click', async () => {
+    const email = (($('#a-email') || {}).value || (AUTH.email || '')).trim();
+    if (!email) { AUTH.err = t('resetPwNeedEmail'); renderAuth(); return; }
+    try {
+      await CLOUD.recover(email);
+      AUTH.err = '';
+      toast(t('resetPwSent'), 'ok');
+    } catch (e) { AUTH.err = cloudError(e.message); renderAuth(); }
+  });
   const firstInput = $('input', box);
   if (firstInput && mode === 'up' && !firstInput.value) firstInput.focus();
 }
-async function handleSignIn(email, pin) {
-  const user = findUser(email);
+/** Supabase auth errors, in words a learner can act on. */
+function cloudError(raw) {
+  const s = String(raw || '');
+  if (/invalid login credentials|invalid_credentials/i.test(s)) return t('cloudBadCreds');
+  if (/email_address_invalid|invalid email|email address .* is invalid/i.test(s)) return t('errEmail');
+  if (/not confirmed|email_not_confirmed/i.test(s)) return t('cloudNotConfirmed');
+  if (/password should be at least|weak.?password/i.test(s)) return t('cloudWeakPass');
+  if (/rate limit|too many/i.test(s)) return t('resetPwRate');
+  return s || t('errGeneric');
+}
+/**
+ * The cloud account succeeded. Either this device already knows that email,
+ * or we create the device profile now, tied to the cloud account.
+ */
+async function handleCloudAuth(email) {
+  const lower = String(email).toLowerCase();
+  const existing = users().find(u => u.emailLower === lower);
+  if (existing) {
+    startSession(existing);              // adopts the pending cloud session
+    CLOUD.syncNow(true).catch(() => {});
+    return;
+  }
+  promptDevicePin(email);
+}
+/** Offline access needs a local lock, so this is where the PIN is chosen. */
+function promptDevicePin(email) {
+  const suggested = String(email).split('@')[0] || 'Amigo';
+  modal({
+    title: t('pinTitle'),
+    body: '<p class="small muted" style="line-height:1.6">' + esc(t('pinBody')) + '</p>' +
+      '<div class="field" style="margin-top:12px"><label for="dev-pin">' + esc(t('pin')) + '</label>' +
+      '<input class="input" id="dev-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password" placeholder="' + esc(t('pinPh')) + '" />' +
+      '<span class="help">' + esc(t('pinHint')) + '</span></div>',
+    actions: [
+      { label: t('cancel'), kind: 'ghost', onClick: () => { CLOUD.clearSession(); showAuth('cloud-in'); } },
+      {
+        label: t('ctaContinue'), kind: 'primary', keep: true, onClick: async () => {
+          const pin = (($('#dev-pin') || {}).value || '').trim();
+          if (!/^\d{4,8}$/.test(pin)) { toast(t('errPinLen'), 'warn'); return; }
+          const res = await createAccount({ email, name: suggested, pin, lang: UI });
+          if (res.error) { toast(res.error, 'err'); return; }
+          closeModal();
+          startSession(res.user);          // adopts the pending cloud session
+          CLOUD.syncNow(true).catch(() => {});
+        },
+      },
+    ],
+  });
+}
+async function handleSignIn(email, pin) {  const user = findUser(email);
   if (!user) { AUTH.err = t('errCreds'); return; }
   const lock = lockedFor(user.id);
   if (lock > 0) { AUTH.err = t('errLock', { s: lock }); return; }
@@ -4617,7 +4728,7 @@ function renderSettings(view) {
     if (TALK.active) endTalkSession(true);
     store.del(K.session);
     S.user = null; S.profile = null;
-    showAuth('in');
+    showAuth();
   });
   const sv2 = $('#set-voice');
   if (sv2) on(sv2, 'change', () => { S.profile.voiceURI = sv2.value; saveProfile(); Voice.voice = null; Voice.pickVoice(); });
@@ -4810,7 +4921,7 @@ function eraseAccount() {
         store.del(K.session);
         S.user = null;
         toast(t('eraseDone'), 'ok');
-        showAuth('in');
+        showAuth();
       },
     }],
   });
@@ -4859,7 +4970,7 @@ function boot() {
 
   const sess = store.get(K.session, null);
   const user = sess && userById(sess.uid);
-  if (!user) { showAuth('in'); return; }
+  if (!user) { showAuth(); return; }
   S.user = user;
   loadUserState(user.id);
   if (typeof CLOUD !== 'undefined' && CLOUD.adoptPending) CLOUD.adoptPending();

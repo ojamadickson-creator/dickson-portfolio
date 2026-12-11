@@ -729,7 +729,7 @@ table.data td.r,table.data th.r{text-align:right}
    Single file. No network calls except an optional LLM endpoint
    that the user configures themselves. No analytics, no telemetry.
    ============================================================ */
-const APP = { version: '4.4.1', schema: 4 };
+const APP = { version: '4.4.2', schema: 4 };
 
 /* ---------------- utilities ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -814,7 +814,9 @@ const T = {
     aiUsageNote: 'Cada pedido ao modelo é medido: número, tempo de resposta, tokens e custo estimado com os preços que introduzires (os teus preços, não valores que a app inventa).',
     cloudTitle: 'Conta na nuvem', cloudOn: 'Ligado', cloudOff: 'Só neste dispositivo',
     cloudBody: 'Entra com email e palavra-passe para levar o progresso para outros dispositivos. A conta local com PIN continua a funcionar sem internet.',
-    cloudPassword: 'Palavra-passe', cloudCreate: 'Criar conta', cloudSync: 'Sincronizar agora',
+    cloudPassword: 'Palavra-passe da nuvem', cloudCreate: 'Criar conta', cloudSync: 'Sincronizar agora',
+    cloudPassHelp: 'A palavra-passe desta conta na nuvem — não é o PIN do dispositivo.',
+    cloudBadCreds: 'Email ou palavra-passe da nuvem incorretos. Atenção: o PIN do dispositivo não serve aqui.',
     cloudSignOut: 'Terminar sessão na nuvem', cloudAuto: 'Sincronizar automaticamente',
     cloudAutoHelp: 'Uns segundos depois de cada sessão.', cloudLast: 'Última sincronização: {d}',
     cloudNever: 'Ainda sem sincronização', cloudOk: 'Sincronizado. {n} itens novos recebidos.',
@@ -838,7 +840,7 @@ const T = {
     name: 'Nome', namePh: 'Como te chamas?', pin: 'PIN', pinPh: '4 a 8 dígitos', pinConfirm: 'Confirma o PIN',
     pinHint: 'O PIN protege a tua conta neste dispositivo. Não é enviado para lado nenhum.',
     signInBtn: 'Entrar', createBtn: 'Criar a minha conta', welcomeBack: 'Bem-vindo de volta',
-    startTitle: 'Cria a tua conta', startSub: 'Os teus dados ficam neste dispositivo. Podes exportá-los quando quiseres.',
+    startTitle: 'Cria a tua conta', startSub: 'Esta conta abre a app neste dispositivo. Para usares o mesmo progresso noutro dispositivo, liga-a à Conta na nuvem em Definições.',
     backToSignIn: 'Já tenho conta',
     errCreds: 'Email ou PIN incorretos.', errLock: 'Demasiadas tentativas. Tenta de novo em {s} s.',
     errEmail: 'Escreve um email válido.', errName: 'Escreve o teu nome.', errPinLen: 'O PIN tem de ter 4 a 8 dígitos.',
@@ -944,7 +946,9 @@ const T = {
     aiUsageNote: 'Every model call is measured: count, response time, tokens, and an estimated cost using the prices you enter - your prices, not numbers the app invents.',
     cloudTitle: 'Cloud account', cloudOn: 'Connected', cloudOff: 'This device only',
     cloudBody: 'Sign in with email and password to carry your progress to other devices. The local PIN account keeps working offline.',
-    cloudPassword: 'Password', cloudCreate: 'Create account', cloudSync: 'Sync now',
+    cloudPassword: 'Cloud password', cloudCreate: 'Create account', cloudSync: 'Sync now',
+    cloudPassHelp: 'The password for this cloud account — not your device PIN.',
+    cloudBadCreds: 'Cloud email or password is incorrect. Note: your device PIN does not work here.',
     cloudSignOut: 'Sign out of the cloud', cloudAuto: 'Sync automatically',
     cloudAutoHelp: 'A few seconds after each session.', cloudLast: 'Last sync: {d}',
     cloudNever: 'Not synced yet', cloudOk: 'Synced. {n} new items received.',
@@ -968,7 +972,7 @@ const T = {
     name: 'Name', namePh: 'What should we call you?', pin: 'PIN', pinPh: '4 to 8 digits', pinConfirm: 'Confirm PIN',
     pinHint: 'The PIN protects your account on this device. It is never sent anywhere.',
     signInBtn: 'Sign in', createBtn: 'Create my account', welcomeBack: 'Welcome back',
-    startTitle: 'Create your account', startSub: 'Your data stays on this device. You can export it whenever you want.',
+    startTitle: 'Create your account', startSub: 'This account opens the app on this device. To use the same progress on another device, connect it under Settings → Cloud account.',
     backToSignIn: 'I already have an account',
     errCreds: 'Email or PIN is incorrect.', errLock: 'Too many attempts. Try again in {s}s.',
     errEmail: 'Enter a valid email.', errName: 'Enter your name.', errPinLen: 'PIN must be 4 to 8 digits.',
@@ -4549,7 +4553,8 @@ function renderSettings(view) {
         : '<div class="field" style="margin-bottom:10px"><label for="cloud-email">' + esc(t('email')) + '</label>' +
           '<input class="input" id="cloud-email" type="email" autocomplete="username" spellcheck="false" placeholder="' + esc(t('emailPh')) + '" /></div>' +
           '<div class="field" style="margin-bottom:14px"><label for="cloud-pass">' + esc(t('cloudPassword')) + '</label>' +
-          '<input class="input" id="cloud-pass" type="password" autocomplete="current-password" /></div>' +
+          '<input class="input" id="cloud-pass" type="password" autocomplete="current-password" />' +
+          '<span class="help">' + esc(t('cloudPassHelp')) + '</span></div>' +
           '<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" type="button" id="cloud-in">' + esc(t('signInBtn')) + '</button>' +
           '<button class="btn btn-ghost btn-sm" type="button" id="cloud-up">' + esc(t('cloudCreate')) + '</button>' +
           '<button class="btn btn-quiet btn-sm" type="button" id="cloud-forgot">' + esc(t('forgotPw')) + '</button>' +
@@ -4683,7 +4688,10 @@ function renderSettings(view) {
       toast(t('cloudOn'), 'ok');
       renderCurrent();
       CLOUD.syncNow(true).catch(() => {});
-    } catch (e) { cloudStatus(e.message); }
+    } catch (e) {
+      const raw = String(e.message || '');
+      cloudStatus(/invalid login credentials|invalid_credentials/i.test(raw) ? t('cloudBadCreds') : raw);
+    }
   });
   const cloudUp = $('#cloud-up');  if (cloudUp) on(cloudUp, 'click', async () => {
     const email = (($('#cloud-email') || {}).value || '').trim();

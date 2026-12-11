@@ -716,7 +716,7 @@ table.data td.r,table.data th.r{text-align:right}
    Single file. No network calls except an optional LLM endpoint
    that the user configures themselves. No analytics, no telemetry.
    ============================================================ */
-const APP = { version: '4.0.0', schema: 4 };
+const APP = { version: '4.0.1', schema: 4 };
 
 /* ---------------- utilities ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1263,22 +1263,31 @@ function weekly(nWeeks, field) {
    CONTENT — curated pt-PT material (European Portuguese only)
    ============================================================ */
 const PARTNERS = [
-  { id: 'sofia', name: 'Sofia Almeida', city: 'Lisboa', register: 'tu', role: 'Designer, Santos', bio: 'Fala depressa e come as vogais todas. O teste de ouvido mais honesto de Lisboa.', note: 'Sotaque de Lisboa: vogais átonas reduzidas.' },
-  { id: 'tiago', name: 'Tiago Ferreira', city: 'Porto', register: 'tu', role: 'Engenheiro, Boavista', bio: 'Usa expressões do Norte e não tem paciência para português de manual.', note: 'Sotaque do Porto: vogais mais abertas.' },
-  { id: 'rui', name: 'Dr. Rui Matos', city: 'Coimbra', register: 'voce', role: 'Advogado, serviços públicos', bio: 'Treina registo formal: entrevistas, contratos, balcões.', note: 'Registo formal e cortês.' },
-  { id: 'beatriz', name: 'Beatriz Silva', city: 'Almada', register: 'tu', role: 'Programadora, Margem Sul', bio: 'Vida prática: transportes, rendas, supermercado.', note: 'Português urbano contemporâneo.' },
+  { id: 'sofia', name: 'Sofia Almeida', first: 'Sofia', short: 'Sofia', city: 'Lisboa', register: 'tu', role: 'Designer, Santos', bio: 'Fala depressa e come as vogais todas. O teste de ouvido mais honesto de Lisboa.', note: 'Sotaque de Lisboa: vogais átonas reduzidas.', voice: { pitch: 1.08, rateMul: 1.03 } },
+  { id: 'tiago', name: 'Tiago Ferreira', first: 'Tiago', short: 'Tiago', city: 'Porto', register: 'tu', role: 'Engenheiro, Boavista', bio: 'Usa expressões do Norte e não tem paciência para português de manual.', note: 'Sotaque do Porto: vogais mais abertas.', voice: { pitch: 0.84, rateMul: 0.99 } },
+  { id: 'rui', name: 'Dr. Rui Matos', first: 'Rui', short: 'Dr. Rui', city: 'Coimbra', register: 'voce', role: 'Advogado, serviços públicos', bio: 'Treina registo formal: entrevistas, contratos, balcões.', note: 'Registo formal e cortês.', voice: { pitch: 0.9, rateMul: 0.92 } },
+  { id: 'beatriz', name: 'Beatriz Silva', first: 'Beatriz', short: 'Beatriz', city: 'Almada', register: 'tu', role: 'Programadora, Margem Sul', bio: 'Vida prática: transportes, rendas, supermercado.', note: 'Português urbano contemporâneo.', voice: { pitch: 1.15, rateMul: 1.06 } },
 ];
 
 const SCENARIOS = [
   {
     id: 'cumprimentos', title: 'Cumprimentos', level: 'A1', icon: 'hi',
     goal: 'Conhecer alguém e falar de ti.',
-    opening: 'Olá! Bom dia. Eu sou a Sofia. Como te chamas?',
+    opening: {
+      tu: 'Olá! Bom dia. Chamo-me {first}. Como te chamas?',
+      voce: 'Olá! Bom dia. Chamo-me {first}. Como se chama?',
+    },
     beats: [
       'Muito prazer! E de onde és? Estás a viver em Portugal há muito tempo?',
       'Que bom. E o que é que mais gostas daqui até agora?',
       'Concordo contigo. Ao fim de semana, o que costumas fazer?',
       'Gostei muito de falar contigo. Vemo-nos na quinta no café, combinado?',
+    ],
+    beatsVoce: [
+      'Muito prazer! E de onde é? Está a viver em Portugal há muito tempo?',
+      'Que bom. E o que é que mais gosta daqui até agora?',
+      'Compreendo. Ao fim de semana, o que costuma fazer?',
+      'Gostei muito de falar consigo. Vemo-nos na quinta no café, combinado?',
     ],
     close: 'Até quinta! Bom dia.',
     hints: ['Olá! Chamo-me …', 'Sou de … e vivo em Almada.', 'Muito prazer. Também gosto muito daqui.'],
@@ -1286,12 +1295,21 @@ const SCENARIOS = [
   {
     id: 'cafe', title: 'Café e pastelaria', level: 'A2', icon: 'cup',
     goal: 'Pedir ao balcão e pagar.',
-    opening: 'Olha, já cá estou na esplanada. O que é que vais pedir? Eu vou pedir uma bica e um pastel de nata.',
+    opening: {
+      tu: 'Olha, já cá estou na esplanada. O que é que vais pedir? Eu vou pedir uma bica e um pastel de nata.',
+      voce: 'Bom dia. Já estou na esplanada. O que é que vai pedir? Eu vou pedir uma bica e um pastel de nata.',
+    },
     beats: [
       'Boa escolha. Queres que peça também uma torrada para partilharmos?',
       'Ótimo. E para beber, preferes água ou um sumo natural?',
       'Já chamei o empregado, ele vem aí. Quando ele chegar, pedes tu a conta.',
       'Muito bem. Pagas em dinheiro ou com cartão?',
+    ],
+    beatsVoce: [
+      'Boa escolha. Quer que peça também uma torrada para partilharmos?',
+      'Ótimo. E para beber, prefere água ou um sumo natural?',
+      'Já chamei o empregado, ele vem aí. Quando ele chegar, pode pedir a conta.',
+      'Muito bem. Paga em dinheiro ou com cartão?',
     ],
     close: 'Fica combinado. Bom apetite e até à próxima!',
     hints: ['Queria uma bica e um pastel de nata, se faz favor.', 'Para mim, era um galão e uma torrada.', 'Pode trazer a conta, por favor?'],
@@ -1351,25 +1369,44 @@ const SCENARIOS = [
   {
     id: 'noite', title: 'Sair à noite', level: 'B2', icon: 'night',
     goal: 'Combinar um programa e usar calão.',
-    opening: 'Então, bora sair hoje? O pessoal combinou no Bairro Alto às dez. Alinhas?',
+    opening: {
+      tu: 'Então, bora sair hoje? O pessoal combinou no Bairro Alto às dez. Alinhas?',
+      voce: 'Então, vamos sair hoje? O pessoal combinou no Bairro Alto às dez. Junta-se a nós?',
+    },
     beats: [
       'Boa! Levo o Tiago também, ele está sempre pronto para uns finos.',
       'Antes disso, jantamos algo? Conheço um sítio em Alfama que é uma maravilha.',
       'Combinado. Depois apanhamos o último metro ou dividimos um carro?',
       'Perfeito. Até logo, não te atrases!',
     ],
+    beatsVoce: [
+      'Boa. Levo o Tiago também, ele está sempre pronto para uns finos.',
+      'Antes disso, jantamos algo? Conheço um sítio em Alfama que é uma maravilha.',
+      'Combinado. Depois apanhamos o último metro ou dividimos um carro?',
+      'Perfeito. Até logo, e não se atrase!',
+    ],
     close: 'Bora! Até logo.',
     hints: ['Claro que alinho! A que horas?', 'Vai ser bué fixe rever o pessoal.', 'Apanhamos o metro, que é mais barato.'],
+    hintsVoce: ['Claro, junto-me a vocês. A que horas?', 'Vai ser ótimo rever o pessoal.', 'Apanhamos o metro, que é mais barato.'],
   },
   {
     id: 'debates', title: 'Debate', level: 'C1', icon: 'chat2',
     goal: 'Argumentar com conjuntivo e nuances.',
-    opening: 'Embora muita gente prefira viver no centro de Lisboa, acredito que a Margem Sul ofereça melhor qualidade de vida. Concordas?',
+    opening: {
+      tu: 'Embora muita gente prefira viver no centro de Lisboa, acredito que a Margem Sul ofereça melhor qualidade de vida. Concordas?',
+      voce: 'Embora muita gente prefira viver no centro de Lisboa, acredito que a Margem Sul ofereça melhor qualidade de vida. Concorda?',
+    },
     beats: [
       'É um argumento válido. Mas, mesmo que os transportes melhorem, achas que a oferta cultural chega para fixar os jovens?',
       'Certo. Caso o teu trabalho exigisse três dias no escritório, mudarias de opinião?',
       'Interessante. Que medidas achas que deveriam ser tomadas para travar a subida das rendas?',
       'Tocaste num ponto essencial. Se pudesses mudar uma só política, qual seria?',
+    ],
+    beatsVoce: [
+      'É um argumento válido. Mas, mesmo que os transportes melhorem, acha que a oferta cultural chega para fixar os jovens?',
+      'Certo. Caso o seu trabalho exigisse três dias no escritório, mudaria de opinião?',
+      'Interessante. Que medidas acha que deveriam ser tomadas para travar a subida das rendas?',
+      'Tocou num ponto essencial. Se pudesse mudar uma só política, qual seria?',
     ],
     close: 'Boa conversa. Fica para a próxima.',
     hints: ['Discordo em parte: mesmo que as rendas sejam mais baixas, perde-se tempo em transportes.', 'Só mudaria de opinião se os transportes fluviais melhorassem.', 'Acho que deveriam limitar o alojamento local.'],
@@ -1377,12 +1414,21 @@ const SCENARIOS = [
   {
     id: 'livre', title: 'Conversa livre', level: 'A2', icon: 'spark',
     goal: 'Falar do teu dia sem guião.',
-    opening: 'Olá! Ainda bem que apareceste. Conta-me: como é que foi o teu dia até agora?',
+    opening: {
+      tu: 'Olá! Ainda bem que apareceste. Conta-me: como é que foi o teu dia até agora?',
+      voce: 'Olá! Ainda bem que apareceu. Conte-me: como é que foi o seu dia até agora?',
+    },
     beats: [
       'Interessante. E o que é que fizeste logo a seguir?',
       'Percebo. Isso deu-te trabalho ou foi fácil?',
       'Estou a ver. E para a semana, o que é que tens planeado?',
       'Boa. Olha, e o que é que te tem dado mais dificuldade no português ultimamente?',
+    ],
+    beatsVoce: [
+      'Interessante. E o que é que fez logo a seguir?',
+      'Percebo. Isso deu-lhe trabalho ou foi fácil?',
+      'Estou a ver. E para a semana, o que é que tem planeado?',
+      'Boa. Diga-me, o que é que lhe tem dado mais dificuldade no português ultimamente?',
     ],
     close: 'Gostei de falar contigo. Repetimos amanhã?',
     hints: ['Hoje foi um dia calmo.', 'De manhã trabalhei, à tarde fui ao ginásio.', 'Tenho mais dificuldade a falar ao telefone.'],
@@ -1978,7 +2024,7 @@ const Voice = {
   stopSpeak() {
     try { window.speechSynthesis.cancel(); } catch (e) { /* noop */ }
   },
-  speak(text, rate, done) {
+  speak(text, rate, done, partnerId) {
     if (!('speechSynthesis' in window)) { if (done) done(); return; }
     const clean = String(text || '').replace(/\s+/g, ' ').trim();
     if (!clean) { if (done) done(); return; }
@@ -1990,8 +2036,11 @@ const Voice = {
       setTimeout(() => { if (done) done(); }, 650);
       return;
     }
+    // per-character timbre: different voice when available, pitch/pace otherwise
+    const vp = partnerId ? voiceFor(partnerById(partnerId)) : null;
+    const baseRate = rate || (S.profile ? S.profile.voiceRate : 0.95) || 0.95;
     // chunk by sentence: Chrome truncates very long utterances
-    const r = rate || (S.profile ? S.profile.voiceRate : 0.95) || 0.95;
+    const r = clamp(baseRate * (vp ? vp.rateMul : 1), 0.6, 1.4);
     const parts = clean.match(/[^.!?…]+[.!?…]?/g) || [clean];
     let i = 0;
     let settled = false;
@@ -2010,7 +2059,9 @@ const Voice = {
       const u = new SpeechSynthesisUtterance(parts[i++].trim());
       u.lang = 'pt-PT';
       u.rate = r;
-      if (this.voice) u.voice = this.voice;
+      u.pitch = vp ? vp.pitch : 1;
+      const chosenVoice = (vp && vp.voice) || this.voice;
+      if (chosenVoice) u.voice = chosenVoice;
       u.onend = speakNext;
       u.onerror = speakNext;
       try { window.speechSynthesis.speak(u); } catch (e) { finish(); }
@@ -2502,6 +2553,45 @@ function partnerById(id) { return PARTNERS.find(p => p.id === id) || PARTNERS[0]
 function scenarioById(id) { return SCENARIOS.find(s => s.id === id) || SCENARIOS[0]; }
 function sessionLevel() { return S.profile.level && S.profile.level !== 'ALL' ? S.profile.level : TALK.level; }
 
+/** The opening line belongs to the character, not to the scene. */
+function scenarioOpening(scenario, partner) {
+  const o = scenario.opening;
+  const raw = typeof o === 'string' ? o : (o[partner.register] || o.tu || o.voce || '');
+  return String(raw).replace(/\{first\}/g, partner.first || partner.name);
+}
+/** Formal characters get formal lines; the scene decides which set applies. */
+function scenarioBeats(scenario, partner) {
+  return (partner.register === 'voce' && Array.isArray(scenario.beatsVoce)) ? scenario.beatsVoce : scenario.beats;
+}
+function scenarioHints(scenario, partner) {
+  return (partner.register === 'voce' && Array.isArray(scenario.hintsVoce)) ? scenario.hintsVoce : scenario.hints;
+}
+
+/** European Portuguese voices only; pt-BR is a last resort, never a character choice. */
+function ptPtVoices() {
+  const all = (Voice.voices || []);
+  const eu = all.filter(v => String(v.lang || '').toLowerCase().replace('_', '-') === 'pt-pt');
+  if (eu.length) return eu;
+  return all.filter(v => String(v.lang || '').toLowerCase().startsWith('pt'));
+}
+
+/**
+ * Each character needs to sound like a different person. With several
+ * European Portuguese voices installed, each partner gets a different one.
+ * Most systems only have one, so pitch and pace carry the difference instead.
+ */
+function voiceFor(partner) {
+  if (!partner) return null;
+  const pool = ptPtVoices();
+  const idx = Math.max(0, PARTNERS.findIndex(p => p.id === partner.id));
+  const pinned = (S.profile && S.profile.voiceURI)
+    ? Voice.voices.find(v => v.voiceURI === S.profile.voiceURI)
+    : null;
+  const chosen = pinned || (pool.length > 1 ? pool[idx % pool.length] : (pool[0] || Voice.voice || null));
+  const v = partner.voice || {};
+  return { voice: chosen || null, pitch: v.pitch || 1, rateMul: v.rateMul || 1 };
+}
+
 function renderTalk(view) {
   const partner = partnerById(TALK.active ? TALK.partnerId : S.profile.partnerId);
   const scenario = scenarioById(TALK.active ? TALK.scenarioId : S.profile.scenarioId);
@@ -2606,7 +2696,7 @@ function bindPersonBar() {
     $('.person-bar').innerHTML = personBarHtml();
     bindPersonBar();
     startTalk(true);
-    renderPartnerList(); renderTurns(true);
+    renderPartnerList(); renderHints(); renderTurns(true);
   });
   const scn = $('#sel-scn');
   on(scn, 'change', () => {
@@ -2643,20 +2733,21 @@ function renderPartnerList() {
   if (!list) return;
   list.innerHTML = PARTNERS.map(p =>
     '<button class="scn" type="button" data-partner="' + esc(p.id) + '" aria-pressed="' + (p.id === TALK.partnerId) + '">' +
-    avatarHtml(p.name, 'avatar-sm') + '<span class="grow"><b>' + esc(p.name.split(' ')[0]) + ' · ' + esc(p.city) + '</b><span>' + esc(p.role) + '</span></span></button>').join('');
+    avatarHtml(p.name, 'avatar-sm') + '<span class="grow"><b>' + esc(p.short || p.first || p.name) + ' · ' + esc(p.city) + '</b><span>' + esc(p.role) + '</span></span></button>').join('');
   $$('[data-partner]', list).forEach(b => on(b, 'click', () => {
     resetTalk(true);
     TALK.partnerId = b.dataset.partner;
     S.profile.partnerId = TALK.partnerId; saveProfile();
     $('.person-bar').innerHTML = personBarHtml(); bindPersonBar();
-    startTalk(true); renderPartnerList(); renderTurns(true);
+    startTalk(true); renderPartnerList(); renderHints(); renderTurns(true);
   }));
 }
 function renderHints() {
   const box = $('#hint-chips');
   if (!box) return;
   const s = scenarioById(TALK.scenarioId);
-  box.innerHTML = s.hints.map(h => '<button class="btn btn-ghost btn-sm" type="button" data-hint="' + esc(h) + '">' + esc(h) + '</button>').join('');
+  const hints = scenarioHints(s, partnerById(TALK.partnerId));
+  box.innerHTML = hints.map(h => '<button class="btn btn-ghost btn-sm" type="button" data-hint="' + esc(h) + '">' + esc(h) + '</button>').join('');
   $$('[data-hint]', box).forEach(b => on(b, 'click', () => {
     const inp = $('#talk-input');
     const row = $('#text-row');
@@ -2682,7 +2773,7 @@ function startTalk(keepTurns) {
   TALK.beat = 0;
   TALK.words = 0; TALK.seconds = 0; TALK.errors = 0; TALK.qualities = [];
   if (!TALK.turns.length) {
-    TALK.turns.push({ role: 'ai', text: scenarioById(TALK.scenarioId).opening, at: Date.now(), opening: true });
+    TALK.turns.push({ role: 'ai', text: scenarioOpening(scenarioById(TALK.scenarioId), partnerById(TALK.partnerId)), at: Date.now(), opening: true });
   }
   fillMetrics();
   const lvl = $('#lvl-tag'); if (lvl) lvl.textContent = scenarioById(TALK.scenarioId).level;
@@ -2692,6 +2783,8 @@ function resetTalk(saveIfWorth) {
   TALK.active = false;
   TALK.turns = [];
   TALK.busy = false;
+  Voice.stopSpeak();
+  Voice.speaking = false;
   Voice.stop();
 }
 function saveTranscript() {
@@ -2808,8 +2901,9 @@ async function sendTurn(text, source) {
         t2.aiCorrection = correction;
       }
     } else {
-      const beat = scenario.beats[TALK.beat] || null;
-      TALK.beat = Math.min(TALK.beat + 1, scenario.beats.length);
+      const beats = scenarioBeats(scenario, partner);
+      const beat = beats[TALK.beat] || null;
+      TALK.beat = Math.min(TALK.beat + 1, beats.length);
       reply = beat || scenario.close;
     }
   } catch (e) {
@@ -2838,7 +2932,7 @@ function speakTurn(text) {
       TALK.turnStart = Date.now();
       Voice.startMic();
     }
-  });
+  }, TALK.partnerId);
 }
 function renderThinking() {
   const chat = $('#chat');
@@ -2901,7 +2995,7 @@ function renderTurns(scrollBottom) {
 
   $$('[data-say]', chat).forEach(b => on(b, 'click', () => {
     const turn = TALK.turns[Number(b.dataset.say)];
-    if (turn) Voice.speak(turn.text, null, null);
+    if (turn) Voice.speak(turn.text, null, null, TALK.partnerId);
   }));
   $$('[data-save-card]', chat).forEach(b => on(b, 'click', () => {
     const turn = TALK.turns[Number(b.dataset.saveCard)];

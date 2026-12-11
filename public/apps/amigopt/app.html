@@ -729,7 +729,7 @@ table.data td.r,table.data th.r{text-align:right}
    Single file. No network calls except an optional LLM endpoint
    that the user configures themselves. No analytics, no telemetry.
    ============================================================ */
-const APP = { version: '4.3.1', schema: 4 };
+const APP = { version: '4.4.0', schema: 4 };
 
 /* ---------------- utilities ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -822,6 +822,14 @@ const T = {
     cloudCheckEmail: 'Conta criada. Confirma o email e depois entra.',
     cloudConfirmTitle: 'Conta nova?',
     cloudConfirmBody: 'Entra imediatamente, sem email. Usa um endereço que controles, para poderes recuperar a palavra-passe mais tarde.',
+    forgotPw: 'Esqueci-me da palavra-passe',
+    resetPwTitle: 'Definir nova palavra-passe', resetPwConfirm: 'Repetir palavra-passe',
+    resetPwHint: 'Mínimo 8 caracteres.', resetPwShort: 'Usa pelo menos 8 caracteres.',
+    resetPwMismatch: 'As palavras-passe não coincidem.', resetPwSave: 'Guardar',
+    resetPwOk: 'Palavra-passe alterada. Já podes entrar.',
+    resetPwBad: 'Link inválido ou expirado. Pede outro email.',
+    resetPwSent: 'Email enviado. Vê a tua caixa de entrada.',
+    resetPwNeedEmail: 'Escreve primeiro o teu email.',
     subTalk: 'Fala em voz alta. Ouves, corriges, repetes.', subWrite: 'Escreve e recebe correções marcadas no texto.',
     subReview: 'Revisão espaçada com datas reais.', subProgress: 'Seis meses de prática, dia a dia.',
     subSettings: 'Conta, inteligência artificial e dados.',
@@ -943,6 +951,14 @@ const T = {
     cloudCheckEmail: 'Account created. Confirm the email, then sign in.',
     cloudConfirmTitle: 'New account?',
     cloudConfirmBody: 'You are signed in immediately, with no email step. Use an address you control so you can recover the password later.',
+    forgotPw: 'Forgot my password',
+    resetPwTitle: 'Set a new password', resetPwConfirm: 'Repeat password',
+    resetPwHint: 'At least 8 characters.', resetPwShort: 'Use at least 8 characters.',
+    resetPwMismatch: 'The passwords do not match.', resetPwSave: 'Save',
+    resetPwOk: 'Password changed. You can sign in now.',
+    resetPwBad: 'Invalid or expired link. Request another email.',
+    resetPwSent: 'Email sent. Check your inbox.',
+    resetPwNeedEmail: 'Type your email first.',
     subTalk: 'Speak out loud. You hear it, you fix it, you repeat.', subWrite: 'Write and get corrections marked in your text.',
     subReview: 'Spaced repetition with real dates.', subProgress: 'Six months of practice, day by day.',
     subSettings: 'Account, AI provider and data.',
@@ -2504,10 +2520,20 @@ const CLOUD_URL = 'https://aawpyokgspytdnevwutx.supabase.co';
 const CLOUD_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFhd3B5b2tnc3B5dGRuZXZ3dXR4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwNTAyMDgsImV4cCI6MjExMDYyNjIwOH0.gAJ3irxUJXHy03tFoYJ4buqon3pNmG7FN0Vzq-7cJtM';
 const CLOUD = {
   configured() { return CLOUD_URL.indexOf('__') !== 0 && CLOUD_KEY.indexOf('__') !== 0; },
-  sessKey() { return S.user ? 'apt4.cloud.' + S.user.id : null; },
+  /** Works before anyone is signed in locally, so a recovery link can be used. */
+  sessKey() { return S.user ? 'apt4.cloud.' + S.user.id : 'apt4.cloud.pending'; },
   session() { const k = this.sessKey(); return k ? store.get(k, null) : null; },
   saveSession(s) { const k = this.sessKey(); if (k) store.set(k, s); },
   clearSession() { const k = this.sessKey(); if (k) store.del(k); },
+  /** A session obtained from a recovery link, before the user is signed in locally. */
+  pendingSession() { return store.get('apt4.cloud.pending', null); },
+  adoptPending() {
+    if (!S.user) return;
+    const p = store.get('apt4.cloud.pending', null);
+    if (!p) return;
+    store.set('apt4.cloud.' + S.user.id, p);
+    store.del('apt4.cloud.pending');
+  },
   ready() { return !!(this.configured() && this.session()); },
   meta() { return (S.profile && S.profile.cloudMeta) || null; },
   saveMeta(m) { if (!S.profile) return; S.profile.cloudMeta = m; saveProfile(); },
@@ -2554,6 +2580,22 @@ const CLOUD = {
     const d = await this.call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } });
     this.storeToken(d, email);
     return d;
+  },
+  /* --- password recovery --- */
+  async recover(email) {
+    const redirect = location.origin + location.pathname;
+    await this.call('/auth/v1/recover', { method: 'POST', body: { email, options: { email_redirect_to: redirect } } });
+  },
+  /** Newer Supabase links carry token_hash; exchange it for a session. */
+  async verifyRecovery(tokenHash) {
+    const d = await this.call('/auth/v1/verify', { method: 'POST', body: { type: 'recovery', token_hash: tokenHash } });
+    if (d && d.access_token) { this.storeToken(d, (d.user && d.user.email) || ''); return true; }
+    return false;
+  },
+  async updatePassword(password) {
+    const t = await this.token();
+    if (!t) throw new Error(t('resetPwBad'));
+    await this.call('/auth/v1/user', { method: 'PUT', token: t, body: { password } });
   },
   async token() {
     const s = this.session();
@@ -2652,6 +2694,66 @@ const CLOUD = {
   },
 };
 let syncTimer = 0;
+/** Set a new cloud password, from a recovery link or from a signed-in session. */
+function openResetPasswordModal() {
+  modal({
+    title: t('resetPwTitle'),
+    body: '<div class="field" style="margin-bottom:10px"><label for="rp-pass">' + esc(t('cloudPassword')) + '</label>' +
+      '<input class="input" id="rp-pass" type="password" autocomplete="new-password" /></div>' +
+      '<div class="field"><label for="rp-pass2">' + esc(t('resetPwConfirm')) + '</label>' +
+      '<input class="input" id="rp-pass2" type="password" autocomplete="new-password" /></div>' +
+      '<p class="tiny faint" style="margin-top:8px">' + esc(t('resetPwHint')) + '</p>',
+    actions: [
+      { label: t('cancel'), kind: 'ghost' },
+      {
+        label: t('resetPwSave'), kind: 'primary', keep: true, onClick: async () => {
+          const p1 = (($('#rp-pass') || {}).value || '');
+          const p2 = (($('#rp-pass2') || {}).value || '');
+          if (p1.length < 8) { toast(t('resetPwShort'), 'warn'); return; }
+          if (p1 !== p2) { toast(t('resetPwMismatch'), 'warn'); return; }
+          try {
+            await CLOUD.updatePassword(p1);
+            const s = CLOUD.session();
+            if (s && !s.uid) CLOUD.clearSession();
+            closeModal();
+            toast(t('resetPwOk'), 'ok');
+            renderCurrent();
+            if (CLOUD.ready()) CLOUD.syncNow(true).catch(() => {});
+          } catch (e) {
+            toast(t('cloudFail', { e: e.message }), 'err');
+          }
+        },
+      },
+    ],
+  });
+}
+/** A recovery link lands with tokens in the URL: use them once, then scrub them. */
+function handleRecoveryLanding() {
+  const hash = String(location.hash || '').replace(/^#/, '');
+  const query = String(location.search || '').replace(/^\?/, '');
+  if (!/type=recovery/.test(hash + '&' + query)) return false;
+  const hp = new URLSearchParams(hash);
+  const qp = new URLSearchParams(query);
+  const get = k => qp.get(k) || hp.get(k);
+  const err = get('error_description') || get('error');
+  const tokenHash = get('token_hash');
+  const access = get('access_token');
+  const refresh = get('refresh_token');
+  history.replaceState(null, '', location.pathname); // never leave a token in the address bar
+  if (err) { toast(decodeURIComponent(String(err).replace(/\+/g, ' ')), 'err'); return false; }
+  if (tokenHash) {
+    CLOUD.verifyRecovery(tokenHash)
+      .then(ok => ok ? openResetPasswordModal() : toast(t('resetPwBad'), 'err'))
+      .catch(e => toast(t('cloudFail', { e: e.message }), 'err'));
+    return true;
+  }
+  if (access && refresh) {
+    CLOUD.saveSession({ access_token: access, refresh_token: refresh, expires_at: Date.now() + 3600 * 1000, uid: null, email: '' });
+    openResetPasswordModal();
+    return true;
+  }
+  return false;
+}
 function scheduleCloudSync() {
   if (!CLOUD.ready() || !S.profile || S.profile.cloudAuto === false) return;
   clearTimeout(syncTimer);
@@ -3113,6 +3215,7 @@ function startSession(user) {
   if (i >= 0) { list[i] = user; saveUsers(list); }
   S.user = user;
   loadUserState(user.id);
+  if (typeof CLOUD !== 'undefined' && CLOUD.adoptPending) CLOUD.adoptPending();
   pruneOldDays();
   renderApp(true);
 }
@@ -4440,6 +4543,7 @@ function renderSettings(view) {
           '<input class="input" id="cloud-pass" type="password" autocomplete="current-password" /></div>' +
           '<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" type="button" id="cloud-in">' + esc(t('signInBtn')) + '</button>' +
           '<button class="btn btn-ghost btn-sm" type="button" id="cloud-up">' + esc(t('cloudCreate')) + '</button>' +
+          '<button class="btn btn-quiet btn-sm" type="button" id="cloud-forgot">' + esc(t('forgotPw')) + '</button>' +
           '<span class="tiny faint" id="cloud-status"></span></div>' +
           '<div class="reveal" style="margin-top:12px"><b>' + esc(t('cloudConfirmTitle')) + '</b>' +
           '<p style="margin-top:4px">' + esc(t('cloudConfirmBody')) + '</p></div>') +
@@ -4572,8 +4676,7 @@ function renderSettings(view) {
       CLOUD.syncNow(true).catch(() => {});
     } catch (e) { cloudStatus(e.message); }
   });
-  const cloudUp = $('#cloud-up');
-  if (cloudUp) on(cloudUp, 'click', async () => {
+  const cloudUp = $('#cloud-up');  if (cloudUp) on(cloudUp, 'click', async () => {
     const email = (($('#cloud-email') || {}).value || '').trim();
     const pass = ($('#cloud-pass') || {}).value || '';
     if (!email || !pass) { cloudStatus(t('errGeneric')); return; }
@@ -4582,6 +4685,16 @@ function renderSettings(view) {
       const r = await CLOUD.signUp(email, pass);
       if (r && r.confirmed) { toast(t('cloudOn'), 'ok'); renderCurrent(); CLOUD.syncNow(true).catch(() => {}); }
       else cloudStatus(t('cloudCheckEmail'));
+    } catch (e) { cloudStatus(e.message); }
+  });
+  const cloudForgot = $('#cloud-forgot');
+  if (cloudForgot) on(cloudForgot, 'click', async () => {
+    const email = (($('#cloud-email') || {}).value || '').trim();
+    if (!email) { cloudStatus(t('resetPwNeedEmail')); return; }
+    cloudStatus('…');
+    try {
+      await CLOUD.recover(email);
+      cloudStatus(t('resetPwSent'));
     } catch (e) { cloudStatus(e.message); }
   });
   const cloudSync = $('#cloud-sync');
@@ -4723,12 +4836,14 @@ function boot() {
   // local-only: never available on a deployed host.
   const selfTestAllowed = ['localhost', '127.0.0.1', '[::1]'].indexOf(location.hostname) >= 0 || location.protocol === 'file:';
   if (selfTestAllowed && /[?&]selftest=1/.test(location.search)) { runSelfTest(); return; }
+  handleRecoveryLanding();
 
   const sess = store.get(K.session, null);
   const user = sess && userById(sess.uid);
   if (!user) { showAuth('in'); return; }
   S.user = user;
   loadUserState(user.id);
+  if (typeof CLOUD !== 'undefined' && CLOUD.adoptPending) CLOUD.adoptPending();
   pruneOldDays();
   renderApp(true);
 }

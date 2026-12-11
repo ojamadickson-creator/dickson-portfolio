@@ -716,7 +716,7 @@ table.data td.r,table.data th.r{text-align:right}
    Single file. No network calls except an optional LLM endpoint
    that the user configures themselves. No analytics, no telemetry.
    ============================================================ */
-const APP = { version: '4.0.1', schema: 4 };
+const APP = { version: '4.1.0', schema: 4 };
 
 /* ---------------- utilities ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -852,6 +852,9 @@ const T = {
     provider: 'Fornecedor', baseUrl: 'URL base', model: 'Modelo', apiKey: 'Chave API',
     keyNote: 'A chave fica guardada neste dispositivo, em texto simples no armazenamento do browser, e é o próprio browser que a envia ao fornecedor. Qualquer script servido nesta página a consegue ler. Usa uma chave só para isto, com limite de gasto, e remove-a quando não precisares.',
     clearKey: 'Remover chave', keyCleared: 'Chave removida deste dispositivo.',
+    partnerSwitched: '{from} não combina com «{scenario}». Troquei para {to}.',
+    addressLabel: 'Tratamento', addressHelp: 'Como os personagens formais se dirigem a ti.',
+    addressO: 'o senhor', addressA: 'a senhora',
     testConn: 'Testar ligação', connOk: 'Ligação OK.', connFail: 'Falhou: {e}',
     keyMissing: 'Falta a chave API.', aiOn: 'IA ativa', aiOffLabel: 'IA desligada',
     voiceTitle: 'Voz', voiceRate: 'Velocidade da voz', autoListen: 'Ouvir automaticamente depois da resposta',
@@ -948,6 +951,9 @@ const T = {
     provider: 'Provider', baseUrl: 'Base URL', model: 'Model', apiKey: 'API key',
     keyNote: 'The key is stored on this device, in plain text in browser storage, and the browser sends it to the provider itself. Any script served on this page can read it. Use a key made only for this, with a spending limit, and remove it when you are done.',
     clearKey: 'Remove key', keyCleared: 'Key removed from this device.',
+    partnerSwitched: '{from} does not fit "{scenario}". Switched to {to}.',
+    addressLabel: 'Address form', addressHelp: 'How formal characters address you.',
+    addressO: 'o senhor (male)', addressA: 'a senhora (female)',
     testConn: 'Test connection', connOk: 'Connection OK.', connFail: 'Failed: {e}',
     keyMissing: 'API key missing.', aiOn: 'AI on', aiOffLabel: 'AI off',
     voiceTitle: 'Voice', voiceRate: 'Voice speed', autoListen: 'Listen automatically after the reply',
@@ -1115,7 +1121,7 @@ const lockedFor = id => { const l = lockInfo(id); return l.until > Date.now() ? 
 
 /* ---------------- per-user state ---------------- */
 const DEFAULT_PROFILE = {
-  uiLang: null, level: 'ALL', dailyGoalMin: 10,
+  uiLang: null, level: 'ALL', dailyGoalMin: 10, address: 'o',
   partnerId: 'sofia', scenarioId: 'cafe',
   voiceRate: 0.95, voiceURI: '', autoListen: true,
   ai: { enabled: false, provider: 'openai', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini', key: '' },
@@ -1262,11 +1268,24 @@ function weekly(nWeeks, field) {
 /* ============================================================
    CONTENT — curated pt-PT material (European Portuguese only)
    ============================================================ */
+/**
+ * Three registers, from the closest to the most distant.
+ * tu     — 2nd person singular, friends and peers.
+ * voce   — 3rd person singular, polite but not stiff (strangers, colleagues).
+ * formal — 3rd person plus an explicit "o senhor / a senhora", more deferential.
+ */
+const REGISTERS = ['tu', 'voce', 'formal'];
+const REGISTER_LABEL = {
+  tu: { pt: 'Informal (tu)', en: 'Informal (tu)' },
+  voce: { pt: 'Semi-formal (você)', en: 'Semi-formal (você)' },
+  formal: { pt: 'Formal ({senhor})', en: 'Formal ({senhor})' },
+};
+
 const PARTNERS = [
   { id: 'sofia', name: 'Sofia Almeida', first: 'Sofia', short: 'Sofia', city: 'Lisboa', register: 'tu', role: 'Designer, Santos', bio: 'Fala depressa e come as vogais todas. O teste de ouvido mais honesto de Lisboa.', note: 'Sotaque de Lisboa: vogais átonas reduzidas.', voice: { pitch: 1.08, rateMul: 1.03 } },
   { id: 'tiago', name: 'Tiago Ferreira', first: 'Tiago', short: 'Tiago', city: 'Porto', register: 'tu', role: 'Engenheiro, Boavista', bio: 'Usa expressões do Norte e não tem paciência para português de manual.', note: 'Sotaque do Porto: vogais mais abertas.', voice: { pitch: 0.84, rateMul: 0.99 } },
-  { id: 'rui', name: 'Dr. Rui Matos', first: 'Rui', short: 'Dr. Rui', city: 'Coimbra', register: 'voce', role: 'Advogado, serviços públicos', bio: 'Treina registo formal: entrevistas, contratos, balcões.', note: 'Registo formal e cortês.', voice: { pitch: 0.9, rateMul: 0.92 } },
-  { id: 'beatriz', name: 'Beatriz Silva', first: 'Beatriz', short: 'Beatriz', city: 'Almada', register: 'tu', role: 'Programadora, Margem Sul', bio: 'Vida prática: transportes, rendas, supermercado.', note: 'Português urbano contemporâneo.', voice: { pitch: 1.15, rateMul: 1.06 } },
+  { id: 'beatriz', name: 'Beatriz Silva', first: 'Beatriz', short: 'Beatriz', city: 'Almada', register: 'voce', role: 'Programadora, Margem Sul', bio: 'Colega de trabalho: trata por você, sem cerimónia excessiva.', note: 'Tratamento semi-formal, português urbano.', voice: { pitch: 1.15, rateMul: 1.06 } },
+  { id: 'rui', name: 'Dr. Rui Matos', first: 'Rui', short: 'Dr. Rui', city: 'Coimbra', register: 'formal', role: 'Advogado, serviços públicos', bio: 'Sempre formal: o senhor, o senhor doutor, condicional em cada frase.', note: 'Registo formal e cortês.', voice: { pitch: 0.9, rateMul: 0.92 } },
 ];
 
 const SCENARIOS = [
@@ -1276,6 +1295,7 @@ const SCENARIOS = [
     opening: {
       tu: 'Olá! Bom dia. Chamo-me {first}. Como te chamas?',
       voce: 'Olá! Bom dia. Chamo-me {first}. Como se chama?',
+      formal: 'Bom dia. O meu nome é {first}. Como é que {senhor} se chama, se faz favor?',
     },
     beats: [
       'Muito prazer! E de onde és? Estás a viver em Portugal há muito tempo?',
@@ -1289,8 +1309,15 @@ const SCENARIOS = [
       'Compreendo. Ao fim de semana, o que costuma fazer?',
       'Gostei muito de falar consigo. Vemo-nos na quinta no café, combinado?',
     ],
+    beatsFormal: [
+      'Muito prazer. E de onde é, se não for indiscrição? Está a viver em Portugal há muito tempo?',
+      'Compreendo. E o que é que mais lhe agrada por aqui?',
+      'Pois. Ao fim de semana, o que é que costuma fazer?',
+      'Foi um prazer falar com {senhor}. Vemo-nos na quinta no café, se lhe der jeito.',
+    ],
     close: 'Até quinta! Bom dia.',
     hints: ['Olá! Chamo-me …', 'Sou de … e vivo em Almada.', 'Muito prazer. Também gosto muito daqui.'],
+    hintsFormal: ['Bom dia. O meu nome é …', 'Sou de … e resido em Almada.', 'Muito prazer. Também tenho gostado muito.'],
   },
   {
     id: 'cafe', title: 'Café e pastelaria', level: 'A2', icon: 'cup',
@@ -1298,6 +1325,7 @@ const SCENARIOS = [
     opening: {
       tu: 'Olha, já cá estou na esplanada. O que é que vais pedir? Eu vou pedir uma bica e um pastel de nata.',
       voce: 'Bom dia. Já estou na esplanada. O que é que vai pedir? Eu vou pedir uma bica e um pastel de nata.',
+      formal: 'Bom dia. Já estou na esplanada. O que é que {senhor} vai pedir? Eu vou pedir uma bica e um pastel de nata.',
     },
     beats: [
       'Boa escolha. Queres que peça também uma torrada para partilharmos?',
@@ -1311,8 +1339,15 @@ const SCENARIOS = [
       'Já chamei o empregado, ele vem aí. Quando ele chegar, pode pedir a conta.',
       'Muito bem. Paga em dinheiro ou com cartão?',
     ],
+    beatsFormal: [
+      'Muito bem. Se quiser, peço também uma torrada para partilharmos.',
+      'E para beber, prefere água ou um sumo natural?',
+      'Já chamei o empregado. Quando ele chegar, pode pedir a conta.',
+      'Muito bem. Paga em dinheiro ou com cartão?',
+    ],
     close: 'Fica combinado. Bom apetite e até à próxima!',
     hints: ['Queria uma bica e um pastel de nata, se faz favor.', 'Para mim, era um galão e uma torrada.', 'Pode trazer a conta, por favor?'],
+    hintsFormal: ['Bom dia. Gostaria de uma bica e de um pastel de nata, se faz favor.', 'Para mim, era um galão e uma torrada.', 'Pode trazer a conta, por favor?'],
   },
   {
     id: 'mercado', title: 'Supermercado', level: 'A2', icon: 'cart',
@@ -1369,6 +1404,7 @@ const SCENARIOS = [
   {
     id: 'noite', title: 'Sair à noite', level: 'B2', icon: 'night',
     goal: 'Combinar um programa e usar calão.',
+    fits: ['tu'],
     opening: {
       tu: 'Então, bora sair hoje? O pessoal combinou no Bairro Alto às dez. Alinhas?',
       voce: 'Então, vamos sair hoje? O pessoal combinou no Bairro Alto às dez. Junta-se a nós?',
@@ -1395,6 +1431,7 @@ const SCENARIOS = [
     opening: {
       tu: 'Embora muita gente prefira viver no centro de Lisboa, acredito que a Margem Sul ofereça melhor qualidade de vida. Concordas?',
       voce: 'Embora muita gente prefira viver no centro de Lisboa, acredito que a Margem Sul ofereça melhor qualidade de vida. Concorda?',
+      formal: 'Embora muita gente prefira viver no centro de Lisboa, acredito que a Margem Sul ofereça melhor qualidade de vida. Concorda, se me permite a pergunta?',
     },
     beats: [
       'É um argumento válido. Mas, mesmo que os transportes melhorem, achas que a oferta cultural chega para fixar os jovens?',
@@ -1408,8 +1445,15 @@ const SCENARIOS = [
       'Interessante. Que medidas acha que deveriam ser tomadas para travar a subida das rendas?',
       'Tocou num ponto essencial. Se pudesse mudar uma só política, qual seria?',
     ],
+    beatsFormal: [
+      'É um argumento válido. Mas, mesmo que os transportes melhorem, {senhor} acha que a oferta cultural chega para fixar os jovens?',
+      'Certo. Caso o seu trabalho exigisse três dias no escritório, mudaria de opinião?',
+      'Interessante. Que medidas é que {senhor} considera que deveriam ser tomadas para travar a subida das rendas?',
+      'Tocou num ponto essencial. Se pudesse mudar uma só política, qual seria?',
+    ],
     close: 'Boa conversa. Fica para a próxima.',
     hints: ['Discordo em parte: mesmo que as rendas sejam mais baixas, perde-se tempo em transportes.', 'Só mudaria de opinião se os transportes fluviais melhorassem.', 'Acho que deveriam limitar o alojamento local.'],
+    hintsFormal: ['Discordo em parte: mesmo que as rendas sejam mais baixas, perde-se tempo em transportes.', 'Só mudaria de opinião se os transportes fluviais melhorassem.', 'Considero que deveriam limitar o alojamento local.'],
   },
   {
     id: 'livre', title: 'Conversa livre', level: 'A2', icon: 'spark',
@@ -1417,6 +1461,7 @@ const SCENARIOS = [
     opening: {
       tu: 'Olá! Ainda bem que apareceste. Conta-me: como é que foi o teu dia até agora?',
       voce: 'Olá! Ainda bem que apareceu. Conte-me: como é que foi o seu dia até agora?',
+      formal: 'Bom dia. Ainda bem que apareceu. Conte-me, se faz favor: como é que foi o seu dia até agora?',
     },
     beats: [
       'Interessante. E o que é que fizeste logo a seguir?',
@@ -1429,6 +1474,12 @@ const SCENARIOS = [
       'Percebo. Isso deu-lhe trabalho ou foi fácil?',
       'Estou a ver. E para a semana, o que é que tem planeado?',
       'Boa. Diga-me, o que é que lhe tem dado mais dificuldade no português ultimamente?',
+    ],
+    beatsFormal: [
+      'Interessante. E o que é que fez logo a seguir, se não for pedir muito?',
+      'Compreendo. Isso deu-lhe trabalho ou foi fácil?',
+      'Estou a ver. E para a semana, o que é que tem planeado?',
+      'Muito bem. Diga-me: o que é que lhe tem dado mais dificuldade no português ultimamente?',
     ],
     close: 'Gostei de falar contigo. Repetimos amanhã?',
     hints: ['Hoje foi um dia calmo.', 'De manhã trabalhei, à tarde fui ao ginásio.', 'Tenho mais dificuldade a falar ao telefone.'],
@@ -1669,17 +1720,20 @@ addRule(text => {
   return out;
 });
 
-// 6. «você» with an informal partner
+// 6. «você» where the character would expect «tu» or «o senhor»
 addRule((text, ctx) => {
-  if (!ctx || ctx.register !== 'tu') return [];
+  if (!ctx || (ctx.register !== 'tu' && ctx.register !== 'formal')) return [];
   const out = [];
   const rx = /\bvoc[êe]\b/gi;
   let m;
   while ((m = rx.exec(text))) {
+    const name = ctx.partnerName || 'este parceiro';
     out.push({
       start: m.index, end: m.index + m[0].length, text: m[0], severity: 'nota',
-      title: 'Tratamento informal',
-      message: 'Com ' + (ctx.partnerName || 'este parceiro') + ' usa-se «tu» («tu vais»), não «você». Guarda «você» para registo formal.',
+      title: 'Tratamento',
+      message: ctx.register === 'tu'
+        ? 'Com ' + name + ' usa-se «tu» («tu vais»), não «você».'
+        : 'Com ' + name + ', «você» é demasiado familiar: usa «o senhor» ou «a senhora».',
       fix: null,
     });
   }
@@ -1940,9 +1994,14 @@ function parseJsonLoose(text) {
 }
 
 function roleRule(partner) {
-  return partner.register === 'voce'
-    ? 'Tratas o utilizador por «você» e usa a 3.ª pessoa do singular («você tem», «você poderia»), com cortesia formal portuguesa.'
-    : 'Tratas o utilizador por «tu» e usa a 2.ª pessoa do singular («tu tens», «tu podes»).';
+  const addr = (S.profile && S.profile.address) === 'a' ? 'a senhora' : 'o senhor';
+  if (partner.register === 'formal') {
+    return 'Tratas o utilizador por «' + addr + '» e usas a 3.ª pessoa do singular, com registo deferente («' + addr + ' tem», «gostaria», «se faz favor»). Nunca usas «tu» nem «você».';
+  }
+  if (partner.register === 'voce') {
+    return 'Tratas o utilizador por «você» e usas a 3.ª pessoa do singular, com cortesia neutra («você tem», «pode»).';
+  }
+  return 'Tratas o utilizador por «tu» e usa a 2.ª pessoa do singular («tu tens», «tu podes»).';
 }
 function systemPrompt(partner, scenario, level) {
   return [
@@ -2553,18 +2612,57 @@ function partnerById(id) { return PARTNERS.find(p => p.id === id) || PARTNERS[0]
 function scenarioById(id) { return SCENARIOS.find(s => s.id === id) || SCENARIOS[0]; }
 function sessionLevel() { return S.profile.level && S.profile.level !== 'ALL' ? S.profile.level : TALK.level; }
 
+function registerLabel(reg) {
+  const addr = (S.profile && S.profile.address) === 'a' ? 'a senhora' : 'o senhor';
+  const l = REGISTER_LABEL[reg] || REGISTER_LABEL.voce;
+  return (UI === 'en' ? l.en : l.pt).replace('{senhor}', addr);
+}
+/** Fills the address placeholders: the learner's gender decides "o senhor / a senhora". */
+function fillText(str, partner) {
+  const addr = (S.profile && S.profile.address) === 'a' ? 'a' : 'o';
+  return String(str || '')
+    .replace(/\{first\}/g, partner.first || partner.name)
+    .replace(/\{senhor\}/g, addr === 'a' ? 'a senhora' : 'o senhor')
+    .replace(/\{o\}/g, addr);
+}
 /** The opening line belongs to the character, not to the scene. */
 function scenarioOpening(scenario, partner) {
   const o = scenario.opening;
-  const raw = typeof o === 'string' ? o : (o[partner.register] || o.tu || o.voce || '');
-  return String(raw).replace(/\{first\}/g, partner.first || partner.name);
+  const raw = typeof o === 'string' ? o : (o[partner.register] || o.voce || o.tu || '');
+  return fillText(raw, partner);
 }
 /** Formal characters get formal lines; the scene decides which set applies. */
 function scenarioBeats(scenario, partner) {
-  return (partner.register === 'voce' && Array.isArray(scenario.beatsVoce)) ? scenario.beatsVoce : scenario.beats;
+  const reg = partner.register;
+  const specific = reg === 'formal' ? scenario.beatsFormal : reg === 'voce' ? scenario.beatsVoce : null;
+  return (Array.isArray(specific) ? specific : scenario.beats).map(x => fillText(x, partner));
 }
 function scenarioHints(scenario, partner) {
-  return (partner.register === 'voce' && Array.isArray(scenario.hintsVoce)) ? scenario.hintsVoce : scenario.hints;
+  const reg = partner.register;
+  const specific = reg === 'formal' ? scenario.hintsFormal : reg === 'voce' ? scenario.hintsVoce : null;
+  return (Array.isArray(specific) ? specific : scenario.hints).map(x => fillText(x, partner));
+}
+function scenarioClose(scenario, partner) { return fillText(scenario.close, partner); }
+/** A character only appears in scenes that suit their register. */
+function scenarioFits(scenario, partner) {
+  return !Array.isArray(scenario.fits) || scenario.fits.indexOf(partner.register) >= 0;
+}
+function partnersForScenario(scenario) {
+  const list = PARTNERS.filter(p => scenarioFits(scenario, p));
+  return list.length ? list : PARTNERS;
+}
+/** If the chosen scene does not suit the character, swap the character, not the scene. */
+function ensurePartnerFits() {
+  const scn = scenarioById(TALK.scenarioId);
+  const current = partnerById(TALK.partnerId);
+  if (scenarioFits(scn, current)) return false;
+  const alt = partnersForScenario(scn)[0];
+  if (!alt) return false;
+  TALK.partnerId = alt.id;
+  S.profile.partnerId = alt.id;
+  saveProfile();
+  toast(t('partnerSwitched', { from: current.short || current.first, to: alt.short || alt.first, scenario: scn.title }), 'info');
+  return true;
 }
 
 /** European Portuguese voices only; pt-BR is a last resort, never a character choice. */
@@ -2675,7 +2773,7 @@ function renderTalk(view) {
 function personBarHtml() {
   const p = partnerById(TALK.partnerId);
   return '<div class="person-id">' + avatarHtml(p.name, 'avatar-lg') +
-    '<div class="who"><b>' + esc(p.name) + '</b><span>' + esc(p.city) + ' · ' + esc(p.register === 'voce' ? 'formal (você)' : 'informal (tu)') + '</span>' +
+    '<div class="who"><b>' + esc(p.name) + '</b><span>' + esc(p.city) + ' · ' + esc(registerLabel(p.register)) + '</span>' +
     '<span>' + esc(p.role) + '</span></div></div>' +
     '<div class="person-ctl">' +
       '<label class="sr" for="sel-partner">' + esc(t('partner')) + '</label>' +
@@ -2704,10 +2802,11 @@ function bindPersonBar() {
     TALK.scenarioId = scn.value;
     S.profile.scenarioId = scn.value; saveProfile();
     TALK.level = scenarioById(scn.value).level;
+    ensurePartnerFits();
     $('.person-bar').innerHTML = personBarHtml();
     bindPersonBar();
     startTalk(true);
-    renderScnList(); renderHints(); renderTurns(true); fillMetrics();
+    renderScnList(); renderPartnerList(); renderHints(); renderTurns(true); fillMetrics();
   });
   on($('#new-btn'), 'click', () => { resetTalk(true); startTalk(true); renderTurns(true); });
 }
@@ -2723,15 +2822,19 @@ function renderScnList() {
     TALK.scenarioId = b.dataset.scn;
     S.profile.scenarioId = b.dataset.scn; saveProfile();
     TALK.level = scenarioById(b.dataset.scn).level;
+    ensurePartnerFits();
+    $('.person-bar').innerHTML = personBarHtml();
+    bindPersonBar();
     startTalk(true);
-    renderScnList(); renderHints(); renderTurns(true); fillMetrics();
+    renderScnList(); renderPartnerList(); renderHints(); renderTurns(true); fillMetrics();
     const lvl = $('#lvl-tag'); if (lvl) lvl.textContent = scenarioById(TALK.scenarioId).level;
   }));
 }
 function renderPartnerList() {
   const list = $('#partner-list');
   if (!list) return;
-  list.innerHTML = PARTNERS.map(p =>
+  const allowed = partnersForScenario(scenarioById(TALK.scenarioId));
+  list.innerHTML = allowed.map(p =>
     '<button class="scn" type="button" data-partner="' + esc(p.id) + '" aria-pressed="' + (p.id === TALK.partnerId) + '">' +
     avatarHtml(p.name, 'avatar-sm') + '<span class="grow"><b>' + esc(p.short || p.first || p.name) + ' · ' + esc(p.city) + '</b><span>' + esc(p.role) + '</span></span></button>').join('');
   $$('[data-partner]', list).forEach(b => on(b, 'click', () => {
@@ -2904,7 +3007,7 @@ async function sendTurn(text, source) {
       const beats = scenarioBeats(scenario, partner);
       const beat = beats[TALK.beat] || null;
       TALK.beat = Math.min(TALK.beat + 1, beats.length);
-      reply = beat || scenario.close;
+      reply = beat || scenarioClose(scenario, partner);
     }
   } catch (e) {
     error = e && e.message ? e.message : 'erro';
@@ -3454,6 +3557,9 @@ function renderSettings(view) {
       '<div class="set-row"><div class="set-lab"><b>' + esc(t('dartGoal')) + '</b><span>' + esc(t('setGoalHelp')) + '</span></div>' +
       '<div class="set-ctl"><select class="select" id="set-goal" style="width:150px" aria-label="' + esc(t('dartGoal')) + '">' +
       [5, 10, 15, 20, 30].map(n => '<option value="' + n + '"' + (S.profile.dailyGoalMin === n ? ' selected' : '') + '>' + n + ' ' + esc(t('minutes')) + '</option>').join('') + '</select></div></div>' +
+      '<div class="set-row"><div class="set-lab"><b>' + esc(t('addressLabel')) + '</b><span>' + esc(t('addressHelp')) + '</span></div>' +
+      '<div class="set-ctl"><select class="select" id="set-address" style="width:180px" aria-label="' + esc(t('addressLabel')) + '">' +
+      ['o', 'a'].map(v => '<option value="' + v + '"' + ((S.profile.address || 'o') === v ? ' selected' : '') + '>' + esc(v === 'o' ? t('addressO') : t('addressA')) + '</option>').join('') + '</select></div></div>' +
       '<div class="set-row"><div class="set-lab"><b>' + esc(t('signOut')) + '</b><span>' + esc(t('setAccountHelp')) + '</span></div>' +
       '<div class="set-ctl"><button class="btn btn-ghost btn-sm" type="button" id="signout">' + esc(t('signOut')) + '</button></div></div>' +
       '</div></div>';
@@ -3534,6 +3640,13 @@ function renderSettings(view) {
   });
   const sl = $('#set-level'); if (sl) on(sl, 'change', () => { S.profile.level = sl.value; saveProfile(); renderSidebar(); });
   const sg = $('#set-goal'); if (sg) on(sg, 'change', () => { S.profile.dailyGoalMin = Number(sg.value); saveProfile(); renderSidebar(); });
+  const sad = $('#set-address');
+  if (sad) on(sad, 'change', () => {
+    S.profile.address = sad.value === 'a' ? 'a' : 'o';
+    saveProfile();
+    if (TALK.active) { TALK.turns = TALK.turns.filter(x => x.role !== 'ai' || !x.opening); startTalk(true); }
+    toast(t('save'), 'ok');
+  });
   const so = $('#signout');
   if (so) on(so, 'click', () => {
     if (TALK.active) endTalkSession(true);

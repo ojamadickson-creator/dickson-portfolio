@@ -850,7 +850,8 @@ const T = {
     lang: 'Idioma da interface', dartGoal: 'Objetivo diário', minutes: 'minutos',
     aiTitle: 'Inteligência artificial', aiEnable: 'Ativar conversa com IA',
     provider: 'Fornecedor', baseUrl: 'URL base', model: 'Modelo', apiKey: 'Chave API',
-    keyNote: 'A chave fica guardada neste dispositivo e é usada diretamente pelo browser. Para uso partilhado, coloca um proxy à frente.',
+    keyNote: 'A chave fica guardada neste dispositivo, em texto simples no armazenamento do browser, e é o próprio browser que a envia ao fornecedor. Qualquer script servido nesta página a consegue ler. Usa uma chave só para isto, com limite de gasto, e remove-a quando não precisares.',
+    clearKey: 'Remover chave', keyCleared: 'Chave removida deste dispositivo.',
     testConn: 'Testar ligação', connOk: 'Ligação OK.', connFail: 'Falhou: {e}',
     keyMissing: 'Falta a chave API.', aiOn: 'IA ativa', aiOffLabel: 'IA desligada',
     voiceTitle: 'Voz', voiceRate: 'Velocidade da voz', autoListen: 'Ouvir automaticamente depois da resposta',
@@ -945,7 +946,8 @@ const T = {
     lang: 'Interface language', dartGoal: 'Daily goal', minutes: 'minutes',
     aiTitle: 'Artificial intelligence', aiEnable: 'Enable AI conversation',
     provider: 'Provider', baseUrl: 'Base URL', model: 'Model', apiKey: 'API key',
-    keyNote: 'The key is stored on this device and used by the browser directly. For shared use, put a proxy in front.',
+    keyNote: 'The key is stored on this device, in plain text in browser storage, and the browser sends it to the provider itself. Any script served on this page can read it. Use a key made only for this, with a spending limit, and remove it when you are done.',
+    clearKey: 'Remove key', keyCleared: 'Key removed from this device.',
     testConn: 'Test connection', connOk: 'Connection OK.', connFail: 'Failed: {e}',
     keyMissing: 'API key missing.', aiOn: 'AI on', aiOffLabel: 'AI off',
     voiceTitle: 'Voice', voiceRate: 'Voice speed', autoListen: 'Listen automatically after the reply',
@@ -3390,8 +3392,9 @@ function renderSettings(view) {
       '<input class="input" id="ai-model" style="width:320px" value="' + esc(ai.model) + '" spellcheck="false" aria-label="' + esc(t('model')) + '" /></div></div>' +
       '<div class="set-row"><div class="set-lab"><b>' + esc(t('apiKey')) + '</b><span>' + esc(t('keyNote')) + '</span></div><div class="set-ctl">' +
       '<input class="input" id="ai-key" type="password" autocomplete="off" spellcheck="false" style="width:280px" value="' + esc(ai.key) + '" aria-label="' + esc(t('apiKey')) + '" /></div></div>' +
-      '<div class="row" style="margin-top:14px;gap:8px"><button class="btn btn-primary btn-sm" type="button" id="ai-save">' + esc(t('save')) + '</button>' +
+      '<div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" type="button" id="ai-save">' + esc(t('save')) + '</button>' +
       '<button class="btn btn-ghost btn-sm" type="button" id="ai-test">' + esc(t('testConn')) + '</button>' +
+      '<button class="btn btn-danger btn-sm" type="button" id="ai-clear">' + esc(t('clearKey')) + '</button>' +
       '<span class="tiny faint" id="ai-status"></span></div>' +
       '</div></div>';
   } else if (SET_TAB === 'data') {
@@ -3484,6 +3487,16 @@ function renderSettings(view) {
       if (st) st.textContent = t('connFail', { e: e.message });
     }
   });
+  const aiClear = $('#ai-clear');
+  if (aiClear) on(aiClear, 'click', () => {
+    S.profile.ai.key = '';
+    S.profile.ai.enabled = false;
+    saveProfile();
+    const fields = ['ai-key', 'ai-base', 'ai-model'];
+    fields.forEach(id => { const el = $('#' + id); if (el && id === 'ai-key') el.value = ''; });
+    toast(t('keyCleared'), 'ok');
+    renderCurrent();
+  });
   const de = $('#d-exp'); if (de) on(de, 'click', exportJson);
   const dc = $('#d-csv'); if (dc) on(dc, 'click', exportCsv);
   const dib = $('#d-import-btn'); const dif = $('#d-import');
@@ -3504,10 +3517,13 @@ function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
 function exportPayload() {
+  // Never write a credential into a file the user may share or upload.
+  const profile = JSON.parse(JSON.stringify(S.profile || {}));
+  if (profile.ai) { profile.ai.key = ''; profile.ai.enabled = false; }
   return {
     app: 'AmigoPT', version: APP.version, schema: APP.schema, exportedAt: new Date().toISOString(),
     user: { email: S.user.email, name: S.user.name, createdAt: S.user.createdAt },
-    profile: S.profile, days: S.days, log: S.log, srs: S.srs, drafts: S.drafts, talks: S.talks,
+    profile, days: S.days, log: S.log, srs: S.srs, drafts: S.drafts, talks: S.talks,
   };
 }
 function exportJson() {

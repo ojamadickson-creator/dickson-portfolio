@@ -729,7 +729,7 @@ table.data td.r,table.data th.r{text-align:right}
    Single file. No network calls except an optional LLM endpoint
    that the user configures themselves. No analytics, no telemetry.
    ============================================================ */
-const APP = { version: '4.3.0', schema: 4 };
+const APP = { version: '4.3.1', schema: 4 };
 
 /* ---------------- utilities ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -820,8 +820,8 @@ const T = {
     cloudNever: 'Ainda sem sincronização', cloudOk: 'Sincronizado. {n} itens novos recebidos.',
     cloudFail: 'Falhou: {e}', cloudNoSession: 'Sem conta na nuvem ligada.',
     cloudCheckEmail: 'Conta criada. Confirma o email e depois entra.',
-    cloudConfirmTitle: 'Se a conta for nova',
-    cloudConfirmBody: 'O projeto pede confirmação por email. Confirma a mensagem que receberes e volta aqui para entrar.',
+    cloudConfirmTitle: 'Conta nova?',
+    cloudConfirmBody: 'Entra imediatamente, sem email. Usa um endereço que controles, para poderes recuperar a palavra-passe mais tarde.',
     subTalk: 'Fala em voz alta. Ouves, corriges, repetes.', subWrite: 'Escreve e recebe correções marcadas no texto.',
     subReview: 'Revisão espaçada com datas reais.', subProgress: 'Seis meses de prática, dia a dia.',
     subSettings: 'Conta, inteligência artificial e dados.',
@@ -941,8 +941,8 @@ const T = {
     cloudNever: 'Not synced yet', cloudOk: 'Synced. {n} new items received.',
     cloudFail: 'Failed: {e}', cloudNoSession: 'No cloud account connected.',
     cloudCheckEmail: 'Account created. Confirm the email, then sign in.',
-    cloudConfirmTitle: 'If the account is new',
-    cloudConfirmBody: 'This project asks for email confirmation. Confirm the message you receive, then come back and sign in.',
+    cloudConfirmTitle: 'New account?',
+    cloudConfirmBody: 'You are signed in immediately, with no email step. Use an address you control so you can recover the password later.',
     subTalk: 'Speak out loud. You hear it, you fix it, you repeat.', subWrite: 'Write and get corrections marked in your text.',
     subReview: 'Spaced repetition with real dates.', subProgress: 'Six months of practice, day by day.',
     subSettings: 'Account, AI provider and data.',

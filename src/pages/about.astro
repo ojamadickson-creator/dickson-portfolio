@@ -159,7 +159,7 @@ const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "n
       <h3 class="group-title">Training and courses</h3>
       <ul class="training" role="list">
         {training.map((c) => (
-          <li>
+          <li id={c.anchor}>
             {c.badge ? <img src={c.badge} alt={`${c.name} badge`} width="48" height="48" loading="lazy" /> : <span class="cert__tile" aria-hidden="true">{c.mono ?? initials(c.issuer)}</span>}
             <div>
               <strong>{c.name}</strong>

@@ -734,7 +734,7 @@ table.data td.r,table.data th.r{text-align:right}
    Single file. No network calls except an optional LLM endpoint
    that the user configures themselves. No analytics, no telemetry.
    ============================================================ */
-const APP = { version: '5.2.0', schema: 4 };
+const APP = { version: '5.3.0', schema: 4 };
 
 /* ---------------- utilities ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -973,7 +973,10 @@ const T = {
     writeLocalDone: 'Análise local concluída: {e} assinalado(s) em {w} palavras.',
     setLevelHelp: 'Filtro de dificuldade para a IA, a escrita e a revisão.',
     setGoalHelp: 'Meta diária de fala.', setAccountHelp: 'A conta e os dados ficam neste dispositivo.',
-    ptVoices: '{n} vozes portuguesas encontradas', voiceAutoHelp: 'Depois de a resposta terminar, o microfone abre outra vez.',
+    ptVoices: '{n} vozes portuguesas encontradas',
+    voiceNatural: 'natural', voiceOnline: 'online', voiceSystem: 'sistema',
+    voiceBetterTitle: 'Queres uma voz mais clara?',
+    voiceBetterBody: 'Esta versão do Windows só tem uma voz portuguesa, a mais antiga. Instala vozes melhores em Definições do Windows > Hora e idioma > Idioma e região > Português (Portugal) > Opções de idioma > Fala. Ou abre a app no Microsoft Edge, que traz vozes naturais em português.', voiceAutoHelp: 'Depois de a resposta terminar, o microfone abre outra vez.',
     dataHelp: 'Tudo: perfil, dias, eventos, revisões, textos e conversas.',
     aiToggleHelp: 'Sem IA, os cenários funcionam em modo guiado.',
     aboutPrivacy: 'Dados guardados apenas neste dispositivo. Sem contas na nuvem, sem telemetria.',
@@ -1120,7 +1123,10 @@ const T = {
     writeLocalDone: 'Local analysis done: {e} flagged in {w} words.',
     setLevelHelp: 'Difficulty filter for AI, writing and review.',
     setGoalHelp: 'Daily speaking goal.', setAccountHelp: 'The account and data stay on this device.',
-    ptVoices: '{n} Portuguese voices found', voiceAutoHelp: 'After the reply ends, the microphone reopens.',
+    ptVoices: '{n} Portuguese voices found',
+    voiceNatural: 'natural', voiceOnline: 'online', voiceSystem: 'system',
+    voiceBetterTitle: 'Want a clearer voice?',
+    voiceBetterBody: 'This Windows install has only one Portuguese voice, the oldest one. Add better voices in Windows Settings > Time and language > Language and region > Portuguese (Portugal) > Language options > Speech. Or open the app in Microsoft Edge, which ships natural Portuguese voices.', voiceAutoHelp: 'After the reply ends, the microphone reopens.',
     dataHelp: 'Everything: profile, days, events, reviews, texts and conversations.',
     aiToggleHelp: 'Without AI the scenarios run in guided mode.',
     aboutPrivacy: 'Data stored only on this device. No cloud accounts, no telemetry.',
@@ -2883,7 +2889,12 @@ const Voice = {
     this.voice = pt || this.voices.find(v => (v.lang || '').toLowerCase().startsWith('pt')) || null;
     if (!this.voice && !this.warnedNoVoice) { this.warnedNoVoice = true; toast(t('noVoicePt'), 'warn'); }
   },
-  ptVoices() { return this.voices.filter(v => (v.lang || '').toLowerCase().startsWith('pt')); },
+  ptVoices() {
+    const all = this.voices || [];
+    const eu = all.filter(v => String(v.lang || '').toLowerCase().replace('_', '-') === 'pt-pt');
+    const pool = eu.length ? eu : all.filter(v => String(v.lang || '').toLowerCase().startsWith('pt'));
+    return pool.slice().sort((a, b) => voiceScore(b) - voiceScore(a));
+  },
   stopSpeak() {
     try { window.speechSynthesis.cancel(); } catch (e) { /* noop */ }
   },
@@ -3608,11 +3619,35 @@ function ensurePartnerFits() {
 }
 
 /** European Portuguese voices only; pt-BR is a last resort, never a character choice. */
+/**
+ * How good a voice is likely to sound. Neural/online voices are far clearer
+ * than the classic desktop ones, so they are ranked first everywhere.
+ */
+function voiceScore(v) {
+  const n = String((v && v.name) || '').toLowerCase();
+  let s = 0;
+  if (/natural/.test(n)) s += 60;
+  if (/online/.test(n)) s += 40;
+  if (/neural/.test(n)) s += 35;
+  if (/enhanced|premium/.test(n)) s += 25;
+  if (/google/.test(n)) s += 20;          // Chrome's network voices
+  if (/microsoft/.test(n)) s += 5;
+  if (/desktop|sapi/.test(n)) s -= 30;    // the oldest, most robotic set
+  if (/pt-pt/.test(String(v && v.lang || '').toLowerCase().replace('_', '-'))) s += 10;
+  return s;
+}
+function voiceLabel(v) {
+  const n = String((v && v.name) || '');
+  if (/natural|neural|enhanced|premium/i.test(n)) return t('voiceNatural');
+  if (/online|google/i.test(n)) return t('voiceOnline');
+  return t('voiceSystem');
+}
+
 function ptPtVoices() {
   const all = (Voice.voices || []);
   const eu = all.filter(v => String(v.lang || '').toLowerCase().replace('_', '-') === 'pt-pt');
-  if (eu.length) return eu;
-  return all.filter(v => String(v.lang || '').toLowerCase().startsWith('pt'));
+  const pool = eu.length ? eu : all.filter(v => String(v.lang || '').toLowerCase().startsWith('pt'));
+  return pool.slice().sort((a, b) => voiceScore(b) - voiceScore(a));
 }
 
 /**
@@ -4753,8 +4788,11 @@ function renderSettings(view) {
       '<div class="set-row"><div class="set-lab"><b>' + esc(t('voicePick')) + '</b><span>' + esc(t('ptVoices', { n: ptv.length })) + '</span></div>' +
       '<div class="set-ctl"><select class="select" id="set-voice" style="width:240px" aria-label="' + esc(t('voicePick')) + '">' +
       '<option value="">' + esc(t('voiceAuto')) + '</option>' +
-      ptv.map(v => '<option value="' + esc(v.voiceURI) + '"' + (S.profile.voiceURI === v.voiceURI ? ' selected' : '') + '>' + esc(v.name + ' (' + v.lang + ')') + '</option>').join('') +
+      ptv.map(v => '<option value="' + esc(v.voiceURI) + '"' + (S.profile.voiceURI === v.voiceURI ? ' selected' : '') + '>' + esc(v.name + ' — ' + voiceLabel(v)) + '</option>').join('') +
       '</select><button class="btn btn-ghost btn-sm" type="button" id="test-voice">' + esc(t('speak')) + '</button></div></div>' +
+      (ptv.length < 2 || voiceScore(ptv[0]) < 35
+        ? '<div class="reveal" style="margin:2px 0 14px"><b>' + esc(t('voiceBetterTitle')) + '</b><br>' + esc(t('voiceBetterBody')) + '</div>'
+        : '') +
       '<div class="set-row"><div class="set-lab"><b>' + esc(t('voiceRate')) + '</b><span>' + esc('0.7x a 1.15x') + '</span></div>' +
       '<div class="set-ctl"><input type="range" id="set-rate" min="0.7" max="1.15" step="0.05" value="' + S.profile.voiceRate + '" style="width:180px" aria-label="' + esc(t('voiceRate')) + '" />' +
       '<span class="mono small" id="rate-val">' + Number(S.profile.voiceRate).toFixed(2) + 'x</span></div></div>' +

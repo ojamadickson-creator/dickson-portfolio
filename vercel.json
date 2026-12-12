@@ -1,5 +1,19 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/apps/amigopt/",
+      "has": [{ "type": "query", "key": "token_hash" }],
+      "destination": "/apps/amigopt/app.html",
+      "permanent": false
+    },
+    {
+      "source": "/apps/amigopt/",
+      "has": [{ "type": "query", "key": "access_token" }],
+      "destination": "/apps/amigopt/app.html",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

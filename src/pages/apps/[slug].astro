@@ -53,24 +53,6 @@ const appLd = {
     <p class="wrap">This app needs JavaScript.{app.repo && <> The source is on
       <a href={app.repo}>GitHub</a>.</>}</p>
   </noscript>
-
-  <script is:inline>
-    // Auth links (password recovery) can land on this wrapper page with a
-    // token in the URL. The app lives in an iframe, so hand the token over
-    // instead of dropping it, then clear it from the address bar.
-    (function () {
-      var extra = location.search + location.hash;
-      if (!extra) return;
-      var hasToken = extra.indexOf('token_hash') >= 0 || extra.indexOf('access_token') >= 0 ||
-                     extra.indexOf('type=recovery') >= 0 || extra.indexOf('error_description') >= 0;
-      if (!hasToken) return;
-      var frame = document.querySelector('.appframe iframe');
-      if (!frame) return;
-      var base = frame.getAttribute('src') || '';
-      frame.setAttribute('src', base + (base.indexOf('?') >= 0 ? '&' : '?') + extra.replace(/^[?#]/, ''));
-      history.replaceState(null, '', location.pathname);
-    })();
-  </script>
 </Base>
 
 <style>

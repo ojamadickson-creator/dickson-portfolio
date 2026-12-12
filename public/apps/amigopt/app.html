@@ -186,6 +186,11 @@ svg{display:block}
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23788496' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 11px center;}
 .help{font-size:11.5px;color:var(--ink-3);line-height:1.5}
+.pw-rules{list-style:none;margin:7px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:var(--ink-3);line-height:1.6}
+.pw-rules li{position:relative;padding-left:12px}
+.pw-rules li::before{content:'·';position:absolute;left:2px;top:-1px;font-size:14px}
+.pw-rules li.ok{color:var(--ok, #22c55e)}
+.pw-rules li.ok::before{content:'✓';font-size:10px;top:1px;left:0}
 .err{font-size:12px;color:var(--danger);font-weight:600}
 .seg{display:inline-flex;padding:3px;gap:2px;background:var(--surface-2);border:1px solid var(--line);border-radius:11px}
 .seg button{
@@ -729,7 +734,7 @@ table.data td.r,table.data th.r{text-align:right}
    Single file. No network calls except an optional LLM endpoint
    that the user configures themselves. No analytics, no telemetry.
    ============================================================ */
-const APP = { version: '5.1.0', schema: 4 };
+const APP = { version: '5.2.0', schema: 4 };
 
 /* ---------------- utilities ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -866,6 +871,9 @@ const T = {
     cloudWeakPass: 'A palavra-passe é curta demais (mínimo 6 caracteres).',
     cloudNotConfirmed: 'Confirma o teu email antes de entrar.',
     importTooBig: 'Ficheiro demasiado grande (máximo 8 MB).', importBad: 'Ficheiro inválido ou corrompido.',
+    pwRule_len: '8 caracteres', pwRule_lower: 'uma minúscula', pwRule_upper: 'uma maiúscula',
+    pwRule_digit: 'um número', pwRule_symbol: 'um símbolo',
+    pwWeakList: 'A palavra-passe ainda precisa de:',
     devAccounts: 'Contas neste dispositivo', devAccountsBody: 'Perfis guardados neste browser. Cada um tem o seu PIN.',
     devCurrent: 'ativa', devDup: 'duplicada', devLinked: 'ligada à nuvem', devNotLinked: 'sem nuvem',
     devDupWarn: 'Há dois perfis com o mesmo email neste dispositivo. Usa o que tem os teus dados e apaga o outro.',
@@ -1010,6 +1018,9 @@ const T = {
     cloudWeakPass: 'That password is too short (minimum 6 characters).',
     cloudNotConfirmed: 'Confirm your email before signing in.',
     importTooBig: 'File is too large (8 MB maximum).', importBad: 'Invalid or corrupted file.',
+    pwRule_len: '8 characters', pwRule_lower: 'a lowercase letter', pwRule_upper: 'an uppercase letter',
+    pwRule_digit: 'a number', pwRule_symbol: 'a symbol',
+    pwWeakList: 'The password still needs:',
     devAccounts: 'Accounts on this device', devAccountsBody: 'Profiles stored in this browser. Each has its own PIN.',
     devCurrent: 'current', devDup: 'duplicate', devLinked: 'cloud linked', devNotLinked: 'no cloud',
     devDupWarn: 'Two profiles share the same email on this device. Use the one holding your data and delete the other.',
@@ -2771,20 +2782,21 @@ const CLOUD = {
 let syncTimer = 0;
 /** Set a new cloud password, from a recovery link or from a signed-in session. */
 function openResetPasswordModal() {
-  modal({
+  const m = modal({
     title: t('resetPwTitle'),
     body: '<div class="field" style="margin-bottom:10px"><label for="rp-pass">' + esc(t('cloudPassword')) + '</label>' +
       '<input class="input" id="rp-pass" type="password" autocomplete="new-password" /></div>' +
-      '<div class="field"><label for="rp-pass2">' + esc(t('resetPwConfirm')) + '</label>' +
-      '<input class="input" id="rp-pass2" type="password" autocomplete="new-password" /></div>' +
-      '<p class="tiny faint" style="margin-top:8px">' + esc(t('resetPwHint')) + '</p>',
+      pwRulesHtml() +
+      '<div class="field" style="margin-top:12px"><label for="rp-pass2">' + esc(t('resetPwConfirm')) + '</label>' +
+      '<input class="input" id="rp-pass2" type="password" autocomplete="new-password" /></div>',
     actions: [
       { label: t('cancel'), kind: 'ghost' },
       {
         label: t('resetPwSave'), kind: 'primary', keep: true, onClick: async () => {
           const p1 = (($('#rp-pass') || {}).value || '');
           const p2 = (($('#rp-pass2') || {}).value || '');
-          if (p1.length < 8) { toast(t('resetPwShort'), 'warn'); return; }
+          const policy = pwPolicyError(p1);
+          if (policy) { toast(policy, 'warn'); return; }
           if (p1 !== p2) { toast(t('resetPwMismatch'), 'warn'); return; }
           try {
             await CLOUD.updatePassword(p1);
@@ -2807,6 +2819,11 @@ function openResetPasswordModal() {
       },
     ],
   });
+  const first = m && m.box ? m.box.querySelector('#rp-pass') : null;
+  if (first) {
+    on(first, 'input', () => paintPwRules(m.box, first.value));
+    paintPwRules(m.box, '');
+  }
 }
 /** A recovery link lands with tokens in the URL: use them once, then scrub them. */
 function handleRecoveryLanding() {
@@ -3171,7 +3188,8 @@ function renderAuth() {
       '<div class="field"><label for="a-email">' + esc(t('email')) + '</label>' +
       '<input class="input" id="a-email" name="email" type="email" autocomplete="username" spellcheck="false" inputmode="email" placeholder="' + esc(t('emailPh')) + '" value="' + esc(AUTH.email) + '" required /></div>' +
       '<div class="field"><label for="a-pass">' + esc(t('cloudPassword')) + '</label>' +
-      '<input class="input" id="a-pass" name="password" type="password" autocomplete="current-password" minlength="6" required /></div>' +
+      '<input class="input" id="a-pass" name="password" type="password" autocomplete="current-password" minlength="8" required />' +
+      pwRulesHtml() + '</div>' +
       (AUTH.err ? '<p class="err" role="alert">' + esc(AUTH.err) + '</p>' : '') +
       '<button class="btn btn-primary btn-block btn-lg" type="submit" name="action" value="in"' + (AUTH.busy ? ' disabled' : '') + '>' + esc(t('signInBtn')) + '</button>' +
       '<button class="btn btn-ghost btn-block" type="submit" name="action" value="up"' + (AUTH.busy ? ' disabled' : '') + '>' + esc(t('cloudCreate')) + '</button>' +
@@ -3260,7 +3278,10 @@ function renderAuth() {
           const pass = String(data.get('password') || '');
           const wantsSignup = mode === 'cloud-up' || (e.submitter && e.submitter.value === 'up');
           if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw new Error(t('errEmail'));
-          if (pass.length < 6) throw new Error(t('cloudWeakPass'));
+          if (wantsSignup) {
+            const policy = pwPolicyError(pass);
+            if (policy) throw new Error(policy);
+          } else if (pass.length < 1) throw new Error(t('cloudWeakPass'));
           if (wantsSignup) {
             const r = await CLOUD.signUp(email, pass);
             if (!r || !r.confirmed) throw new Error(t('cloudNotConfirmed'));
@@ -3281,8 +3302,12 @@ function renderAuth() {
       }
     });
   }
-  const forgotAuth = $('#cloud-forgot-auth');
-  if (forgotAuth) on(forgotAuth, 'click', async () => {
+  const passField = $('#a-pass');
+  if (passField) {
+    on(passField, 'input', () => paintPwRules(form, passField.value));
+    paintPwRules(form, passField.value);
+  }
+  const forgotAuth = $('#cloud-forgot-auth');  if (forgotAuth) on(forgotAuth, 'click', async () => {
     const email = (($('#a-email') || {}).value || (AUTH.email || '')).trim();
     if (!email) { AUTH.err = t('resetPwNeedEmail'); renderAuth(); return; }
     try {
@@ -3293,6 +3318,37 @@ function renderAuth() {
   });
   const firstInput = $('input', box);
   if (firstInput && mode === 'up' && !firstInput.value) firstInput.focus();
+}
+/* ---------------- password policy ---------------- */
+const PW_RULES = ['len', 'lower', 'upper', 'digit', 'symbol'];
+/** Returns the rules the password still fails. Empty array means it passes. */
+function passwordIssues(pw) {
+  const s = String(pw || '');
+  const bad = [];
+  if (s.length < 8) bad.push('len');
+  if (!/[a-z]/.test(s)) bad.push('lower');
+  if (!/[A-Z]/.test(s)) bad.push('upper');
+  if (!/[0-9]/.test(s)) bad.push('digit');
+  if (!/[^A-Za-z0-9]/.test(s)) bad.push('symbol');
+  return bad;
+}
+function pwRulesHtml() {
+  return '<ul class="pw-rules" data-pw-rules>' + PW_RULES.map(k =>
+    '<li data-rule="' + k + '">' + esc(t('pwRule_' + k)) + '</li>').join('') + '</ul>';
+}
+function paintPwRules(root, value) {
+  const list = root && root.querySelector ? root.querySelector('[data-pw-rules]') : null;
+  if (!list) return;
+  const bad = passwordIssues(value);
+  PW_RULES.forEach(k => {
+    const li = list.querySelector('[data-rule="' + k + '"]');
+    if (li) li.classList.toggle('ok', bad.indexOf(k) < 0);
+  });
+}
+function pwPolicyError(pw) {
+  const bad = passwordIssues(pw);
+  if (!bad.length) return '';
+  return t('pwWeakList') + ' ' + bad.map(k => t('pwRule_' + k)).join(', ') + '.';
 }
 /** Server auth errors, in words a learner can act on. */
 function cloudError(raw) {

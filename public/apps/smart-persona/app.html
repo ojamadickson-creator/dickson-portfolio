@@ -2077,10 +2077,10 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
         "Approving an out-of-policy return is outside your authority. The best answer is honest and offers a real alternative."),
       sj("You see a job applicant's personal email in a shared folder. A colleague asks you to send it to them.",
         ["Send it because the colleague asked.",
-          "Refuse, explain that personal data must be handled through the official process, and point them to it.",
+          "Refuse, explain that personal data must be handled through the proper process, and point them to it.",
           "Forward the whole folder.",
           "Ignore the message."],
-        "Refuse, explain that personal data must be handled through the official process, and point them to it.",
+        "Refuse, explain that personal data must be handled through the proper process, and point them to it.",
         "Send it because the colleague asked.",
         "Personal data should only be shared through the proper process. A friendly colleague does not override that."),
       sj("A customer asks about a known outage. There is no confirmed fix time yet.",
@@ -2273,12 +2273,12 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
         "Long tenure does not remove security checks. The best reply is polite and firm."),
       sj("After work, a customer messages your personal social account for help.",
         ["Help them there because it is quicker.",
-          "Tell them to use official support, and report the contact through the proper channel.",
+          "Tell them to use customer support, and report the contact through the proper channel.",
           "Block them and say nothing else.",
           "Share your personal phone number."],
-        "Tell them to use official support, and report the contact through the proper channel.",
+        "Tell them to use customer support, and report the contact through the proper channel.",
         "Help them there because it is quicker.",
-        "Official channels protect the customer's data and yours. Helping on a personal account is not appropriate."),
+        "Company channels protect the customer's data and yours. Helping on a personal account is not appropriate."),
       sj("You promised a customer something you have just discovered you cannot deliver.",
         ["Contact them, apologise, explain the change, and offer a realistic alternative.",
           "Avoid contacting them and hope they forget.",
@@ -4210,7 +4210,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
       '<button class="btn btn--primary btn--block btn--large" type="button" data-action="start-full">Start full assessment ' + A.icon("arrow") + '</button>' +
       '<div class="key-line">' + A.icon("lock") + '<span>No account needed. Your answers and scores stay in this browser, or sync with a free account. The interview and call sections work without an AI key; the AI studios are separate.</span></div>' +
       '</div></aside></div>' +
-      '<p class="small muted" style="margin:22px 0 0;line-height:1.55">Smart Persona is independent practice, not an official assessment. Question formats are our own and reflect publicly described assessment families; they are not leaked live items.</p>' +
+      '<p class="small muted" style="margin:22px 0 0;line-height:1.55">Smart Persona is independent practice. Question formats are our own and reflect commonly described assessment styles.</p>' +
       '</div>';
   };
 
@@ -4256,7 +4256,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
       '<div><strong>Numerical Reasoning</strong><br><span class="muted">15 of 20 correct</span></div><div class="ok">around 40s each</div>' +
       '<div><strong>Spatial Ability</strong><br><span class="muted">7 of 10 correct</span></div><div class="ok">learn the rule families</div>' +
       '<div><strong>Typing</strong><br><span class="muted">40 WPM at 95% accuracy</span></div><div class="ok">comfortably above 35 WPM</div>' +
-      '</div><p class="testday-note">These are training targets, not official thresholds. Typing speed in particular varies by account.</p></div>' +
+      '</div><p class="testday-note">These are training targets, not employer thresholds. Typing speed in particular varies by account.</p></div>' +
       '<div class="card"><div class="card-title">' + A.icon("clock") + ' If the test is tomorrow</div><ul class="rule-list">' +
       '<li>Skim the rule lists. Do not start new practice sets now; they will only make you anxious.</li>' +
       '<li>Do 15 minutes of typing and one page of perceptual pairs.</li>' +
@@ -4282,7 +4282,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
       '<div class="field"><label for="spKey">API key</label><input id="spKey" name="apikey" type="password" value="" placeholder="' + (key ? "Key connected — leave blank to keep it" : "Paste your provider API key") + '" autocomplete="new-password" spellcheck="false"><small>The key is stored only in this browser and sent directly to your provider. It is never sent to this site.</small></div>' +
       '<label class="checkbox-row"><input type="checkbox" name="remember"' + (prefs.rememberKey ? " checked" : "") + '> Remember the key on this device (otherwise it lasts only for this browser session)</label>' +
       '<div class="key-state' + (key ? " is-on" : "") + '"><span class="dot"></span><span>' + (key ? "A key is connected for this browser." : "No key is connected.") + '</span></div>' +
-      '<div class="provider-note">Calls go straight from this page to your provider, and your provider\'s pricing and limits apply. Some providers block browser requests; if a call fails, try OpenRouter. AI responses can be wrong: use them as practice feedback, not as official assessment advice.</div>' +
+      '<div class="provider-note">Calls go straight from this page to your provider, and your provider\'s pricing and limits apply. Some providers block browser requests; if a call fails, try OpenRouter. AI responses can be wrong: use them as practice feedback, not as professional advice.</div>' +
       '<label class="checkbox-row"><input type="checkbox" name="timed"' + (prefs.timed ? " checked" : "") + '> Timed practice: count down on each question and submit at zero</label>' +
       '<div class="btn-row" style="margin-top:14px"><button class="btn btn--primary" type="button" data-action="save-settings">Save settings</button><button class="btn btn--ghost" type="button" data-action="test-ai">Test connection</button><button class="btn btn--text" type="button" data-action="remove-key">Remove key</button></div>' +
       '<div class="ai-test-result small" role="status" style="margin-top:10px"></div>' +
@@ -4385,7 +4385,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     }).join("");
     var aiCard;
     if (result.aiReport) {
-      aiCard = '<div class="coach-card"><div class="coach-card__icon">' + A.icon("spark") + '</div><div class="coach-card__copy"><h3>Focus coach</h3><p>Written by the AI provider you connected. Treat it as a practice note, not an official result.</p></div></div><div class="ai-report"><h4>Your focus report</h4><div class="ai-text">' + esc(result.aiReport) + '</div></div>';
+      aiCard = '<div class="coach-card"><div class="coach-card__icon">' + A.icon("spark") + '</div><div class="coach-card__copy"><h3>Focus coach</h3><p>Written by the AI provider you connected. Treat it as a practice note only.</p></div></div><div class="ai-report"><h4>Your focus report</h4><div class="ai-text">' + esc(result.aiReport) + '</div></div>';
     } else {
       var busy = A.state.focus.busyId === result.id;
       var err = A.state.focus.errorId === result.id ? A.state.focus.error : "";

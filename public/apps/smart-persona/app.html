@@ -1485,8 +1485,10 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     if (v === 2) return oddItem(P,
       [segments("E4"), segments("W4"), segments("M4"), segments("G4")], segments("A3"),
       "Four figures are drawn with exactly four straight line segments. The triangle uses three.", "strokes-2", "Count the line segments");
+    /* Z3 is open like the other three normal shapes. The old closed triangle
+       (A3) would have been a second valid odd-one-out under "open or closed". */
     return oddItem(P,
-      [segments("H3"), segments("N3"), segments("K3"), segments("A3")], segments("W4"),
+      [segments("H3"), segments("N3"), segments("K3"), segments("Z3")], segments("W4"),
       "Four figures are drawn with exactly three straight line segments. W needs four.", "strokes-3", "Count the line segments");
   }
 
@@ -1507,14 +1509,16 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
 
   var L_BASE = [[0, 0], [0, 1], [0, 2], [1, 2]];
   var J_BASE = [[0, 0], [0, 1], [0, 2], [1, 0]];
-  var S_BASE = [[0, 1], [0, 2], [1, 0], [1, 1]];
+  var P_BASE = [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0]];
 
   function rotationSet(v) {
-    var base = v === 1 ? L_BASE : (v === 2 ? J_BASE : S_BASE);
+    /* S/Z has 180-degree symmetry, so four turns would produce only two
+       distinct pictures. Use a chiral shape with four distinct rotations. */
+    var base = v === 1 ? L_BASE : (v === 2 ? J_BASE : P_BASE);
     var normals = [0, 90, 180, 270].map(function (r) { return polyomino(base, r, false); });
     var oddFig = polyomino(base, v === 1 ? 0 : (v === 2 ? 90 : 0), true);
     return oddItem(P, normals, oddFig,
-      "All five figures are built from four squares. Four are rotations of the same shape. The odd one is its mirror image, flipped over, so no amount of turning can make it match the others.",
+      "All five figures are built from " + base.length + " squares. Four are rotations of the same shape. The odd one is its mirror image, flipped over, so no amount of turning can make it match the others.",
       "rotation-" + v, "Rotation, not reflection");
   }
 

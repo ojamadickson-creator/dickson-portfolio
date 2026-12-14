@@ -18,8 +18,8 @@ const listLd = {
 
 <Base
     ogImage="/og/apps.jpg"
-  title="Practice apps · CompTIA and AWS exam simulators · Dickson Ojama"
-  description="Free practice apps that run in the browser: CompTIA A+ and CySA+ exam simulators, a CySA+ study tracker and an AWS Cloud Practitioner practice test. No signup, no data collected."
+  title="Practice apps · exam simulators and study tools · Dickson Ojama"
+  description="Free practice apps that run in the browser: CompTIA A+ and CySA+ exam simulators, a CySA+ study tracker, an AWS Cloud Practitioner practice test, a European Portuguese fluency studio and Smart Persona assessment practice. No account required; progress stays on your device."
   path="/apps/"
   jsonLd={listLd}
 >
@@ -28,8 +28,9 @@ const listLd = {
       <p class="eyebrow">Apps</p>
       <h1>Practice apps, straight from the browser.</h1>
       <p class="apps-hero__lede">
-        Exam simulators and study tools I built while preparing for CompTIA and AWS certifications.
-        They run entirely on your device — no account, nothing uploaded, and your progress stays in this browser.
+        Exam simulators, a language studio and an assessment rehearsal space. They run in your browser
+        with no account, and your progress stays on this device. Smart Persona's optional AI features
+        talk directly to the provider whose key you connect.
       </p>
     </div>
   </section>
@@ -47,14 +48,15 @@ const listLd = {
             <p class="app__features mono">{app.features.join(" · ")}</p>
             <div class="app__actions">
               <a class="btn btn--primary" href={`/apps/${app.slug}/`}>Open app <Icon name="arrow" /></a>
-              <a class="app__repo" href={app.repo} target="_blank" rel="noopener">Source on GitHub</a>
+              {app.repo && <a class="app__repo" href={app.repo} target="_blank" rel="noopener">Source on GitHub</a>}
             </div>
           </li>
         ))}
       </ul>
       <p class="apps-note">
-        Built as plain HTML, CSS and JavaScript. Progress is stored with localStorage on your own device;
-        nothing is sent to a server.
+        Built as plain HTML, CSS and JavaScript. Progress is stored with localStorage on your own device.
+        Smart Persona's optional AI features send your answers directly to the provider whose key you connect;
+        no server relays it.
       </p>
     </div>
   </section>

@@ -41,7 +41,7 @@
       ]
     },
     {
-      "source": "/((?!apps/amigopt/).*)",
+      "source": "/((?!apps/amigopt/|apps/smart-persona/).*)",
       "headers": [
         {
           "key": "Permissions-Policy",
@@ -51,6 +51,15 @@
     },
     {
       "source": "/apps/amigopt/(.*)",
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(self), geolocation=(), payment=(), usb=()"
+        }
+      ]
+    },
+    {
+      "source": "/apps/smart-persona/(.*)",
       "headers": [
         {
           "key": "Permissions-Policy",
@@ -116,7 +125,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.openai.com https://api.groq.com https://openrouter.ai https://api.mistral.ai https://aawpyokgspytdnevwutx.supabase.co; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.openai.com https://api.groq.com https://openrouter.ai https://api.mistral.ai https://api.deepseek.com https://aawpyokgspytdnevwutx.supabase.co; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
         }
       ],
       "source": "/apps/(.*)"

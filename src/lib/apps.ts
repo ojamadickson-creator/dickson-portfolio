@@ -70,4 +70,13 @@ export const apps: AppEntry[] = [
       "Speak European Portuguese out loud and get every sentence corrected, practise writing against CEFR-tagged prompts, then read six months of your own progress. Runs on your device; the account and all data stay in your browser.",
     features: ["Voice conversation", "Corrections", "6-month progress"],
   },
+  {
+    slug: "smart-persona",
+    name: "Smart Persona — assessment practice studio",
+    shortName: "Smart Persona",
+    exam: "Assessment practice · 12 areas",
+    description:
+      "Practise the reasoning, perception, chat, typing, spoken and interview skills used in customer-service assessments. Each section is timed, scored and reviewed after every run, with fresh questions on each retake. Optional AI interview and mock-call practice uses your own provider key.",
+    features: ["12 areas", "Timed and scored", "Answer-by-answer review", "Bring your own AI key"],
+  },
 ];

@@ -3423,7 +3423,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     focusReport: async function (cfg, context) {
       var system = "You are a concise assessment coach for customer-service and contact-centre job applicants. " +
         "Use plain English, short sentences, no jargon, no motivational filler. " +
-        "Do not claim to know official Harver or Concentrix questions, cut-offs or scores. " +
+        "Do not claim to know real test questions, employer cut-offs or scores. " +
         "You will receive practice scores and the questions the person got wrong. " +
         "Focus only on the areas that need work. For each weak area, give: (1) the pattern to recognise, (2) one correction to make next time, (3) one 10-minute drill. " +
         "Then give a simple 3-day practice plan. Keep the whole answer under 380 words. " +
@@ -3443,7 +3443,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     interviewEvaluate: async function (cfg, qa) {
       var system = "You are an interview assessor for a customer-service role. Score the candidate's practice interview from 0 to 100. " +
         "Return ONLY valid JSON, no markdown: {\"score\": number, \"headline\": string, \"strengths\": [3 short strings], \"improvements\": [3 short strings], \"next\": [2 short strings]}. " +
-        "Be specific and practical. Do not invent experience for the candidate. Do not penalise a lack of salary figures. Do not mention Harver or Concentrix pass marks.";
+        "Be specific and practical. Do not invent experience for the candidate. Do not penalise a lack of salary figures. Do not mention pass marks or employer cut-offs.";
       var user = "INTERVIEW ANSWERS\n" + qa.map(function (x, i) {
         return (i + 1) + ". Q: " + x.question + "\nA: " + x.answer;
       }).join("\n\n");
@@ -3465,7 +3465,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     mockEvaluate: async function (cfg, scenario, transcript) {
       var system = "You are assessing a customer-service practice call. Score the agent from 0 to 100 on empathy, ownership, accuracy, clarity and closing. " +
         "Return ONLY valid JSON, no markdown: {\"score\": number, \"headline\": string, \"strengths\": [3 short strings], \"improvements\": [3 short strings], \"next\": [2 short strings]}. " +
-        "Use the scenario facts to judge accuracy. Be specific and practical. Do not mention Harver or Concentrix pass marks.";
+        "Use the scenario facts to judge accuracy. Be specific and practical. Do not mention pass marks or employer cut-offs.";
       var user = "SCENARIO\n" + scenario.brief + "\n\nCALL TRANSCRIPT\n" + transcript.map(function (m) {
         return (m.role === "agent" ? "Agent" : "Customer") + ": " + m.text;
       }).join("\n");
@@ -4050,7 +4050,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
       sections: sections,
       weakest_areas: weak.map(function (s) { return SP.sectionById[s.id].name; }),
       missed_items: misses.slice(0, 20),
-      note: "Scores are practice calculations, not official Harver or Concentrix results."
+      note: "Scores are practice calculations for your own preparation."
     };
   };
 })();
@@ -4155,7 +4155,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
       '<li class="check-item">' + A.icon("check") + '<span>Take the practice round seriously. In the card game it teaches you which button means what.</span></li>' +
       '<li class="check-item">' + A.icon("check") + '<span>Do not start a timed module unless you can finish it. The clock starts when you open it.</span></li>' +
       '</ul><div class="btn-row" style="margin-top:15px"><a class="btn btn--ghost btn--small" href="#/testday">Open the test-day checklist</a></div></div>' +
-      '<p class="small muted" style="margin:24px 0 0;line-height:1.55">Smart Persona is an independent practice tool. It is not affiliated with, endorsed by, or connected to Concentrix or Harver. Practice scores are for your own preparation.</p>' +
+      '<p class="small muted" style="margin:24px 0 0;line-height:1.55">Smart Persona is an independent practice studio with original questions and its own scoring. Practice scores are for your own preparation.</p>' +
       '</div>';
   };
 
@@ -4163,7 +4163,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     return '<div class="page">' +
       '<div class="page-head"><div><p class="eyebrow">Skill practice</p><h1 class="h1">Pick one thing to sharpen.</h1><p class="lede">Every area has ten questions and an explanation for each one. Finish a practice run and the same area will load a fresh set when you come back.</p></div></div>' +
       '<div class="area-grid">' + SP.sections.map(A.areaCardHTML).join("") + '</div>' +
-      '<div class="card" style="margin-top:18px"><div class="card-title">' + A.icon("spark") + ' What the score means</div><p class="small muted" style="margin:0;line-height:1.6">Each area is scored from 0 to 100 as the average of its question scores. A full assessment average gives equal weight to all sections. These are our own practice scores, not official Harver results.</p></div>' +
+      '<div class="card" style="margin-top:18px"><div class="card-title">' + A.icon("spark") + ' What the score means</div><p class="small muted" style="margin:0;line-height:1.6">Each area is scored from 0 to 100 as the average of its question scores. A full assessment average gives equal weight to all sections. These are our own practice scores for your preparation.</p></div>' +
       '</div>';
   };
 
@@ -4199,8 +4199,8 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
       '<div class="card"><div class="card-title">' + A.icon("info") + ' How the score works</div><ul class="rule-list">' +
       '<li>Each section is scored from 0 to 100 as the average of its items.</li>' +
       '<li>Your overall score is the average of the twelve section scores. No section is hidden and none counts twice.</li>' +
-      '<li>Harver\'s published scale has 50 as the average and most people between 30 and 70. Treat 70+ as a useful practice target, not an official cut-off.</li>' +
-      '<li>Smart Persona\'s 0–100 scores are our own practice percentages, not normed Harver scores.</li>' +
+      '<li>A score of 70+ overall is a useful practice target. This app does not know any employer\'s cut-off, so use it only to track your own preparation.</li>' +
+      '<li>Smart Persona\'s 0–100 scores are our own practice percentages. They are not normed against other candidates.</li>' +
       '<li>Scores and the question-by-question review appear only after you finish.</li></ul></div>' +
       '<div class="card"><div class="card-title">' + A.icon("clock") + ' Timing</div><p class="small muted" style="margin:0 0 10px;line-height:1.6">Each item has a practice budget from the study guide, shown on screen. When the timer hits zero the answer is submitted automatically. A section clock only starts when you press Begin. You can leave and resume, but the clock keeps running while you are away.</p><p class="small muted" style="margin:0;line-height:1.6"><strong>' + (A.state.store.prefs.timed ? "Timed mode is on." : "Untimed mode is on.") + '</strong> You can change this in Settings.</p></div>' +
       '</div><aside class="side-sticky"><div class="card start-panel">' +
@@ -4249,7 +4249,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     return '<div class="page">' +
       '<div class="page-head"><div><p class="eyebrow">Test day</p><h1 class="h1">Sort the room before the clock.</h1><p class="lede">Most lost marks on these tests come from setup, not from the questions. Work through this list before you open the first module.</p></div><span class="pill pill--brand check-progress">' + done + ' of ' + total + ' checked</span></div>' +
       '<div class="testday-columns"><div class="stack">' + groups + '</div><div class="stack">' +
-      '<div class="card"><div class="card-title">' + A.icon("target") + ' How the scores work</div><p class="small muted" style="margin:0 0 10px;line-height:1.6">Harver shows results on a 0–100 scale where 50 is the average and most people score between 30 and 70. There is no published cut-off. Applicants are ranked against others and the employer\'s benchmark.</p><p class="small muted" style="margin:0 0 10px;line-height:1.6">Smart Persona\'s 0–100 scores are our own practice percentages: the average of your item scores. One weak module in a real run is one data point, not a rejection. Use 70+ here as a practical training target, not an official result.</p><p class="small muted" style="margin:0;line-height:1.6">This is how you grow the score: perceptual accuracy first, then pace; logical and numerical rules before speed; spatial on paper if allowed; and typing at 95% accuracy before chasing words per minute.</p></div>' +
+      '<div class="card"><div class="card-title">' + A.icon("target") + ' How the scores work</div><p class="small muted" style="margin:0 0 10px;line-height:1.6">Assessment results are often shown on a 0–100 scale, but this app has no employer benchmark and no cut-off. Its scores are for tracking your own practice.</p><p class="small muted" style="margin:0 0 10px;line-height:1.6">Smart Persona\'s 0–100 scores are our own practice percentages: the average of your item scores. Use 70+ here as a personal training target, not a prediction of any employer\'s decision.</p><p class="small muted" style="margin:0;line-height:1.6">This is how you grow the score: perceptual accuracy first, then pace; logical and numerical rules before speed; spatial on paper if allowed; and typing at 95% accuracy before chasing words per minute.</p></div>' +
       '<div class="card"><div class="card-title">' + A.icon("trend") + ' What to aim for</div><div class="target-table">' +
       '<div><strong>Perceptual Speed</strong><br><span class="muted">90%+ accuracy, holding pace</span></div><div class="ok">penalty for wrong answers</div>' +
       '<div><strong>Logical Reasoning</strong><br><span class="muted">7 of 10 correct</span></div><div class="ok">around 30s each</div>' +
@@ -4262,9 +4262,9 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
       '<li>Do 15 minutes of typing and one page of perceptual pairs.</li>' +
       '<li>Rehearse your interview answers out loud, once each.</li>' +
       '<li>Set up the laptop and room tonight, then sleep. Tiredness costs more on the speed sections than any last-minute practice would gain.</li></ul></div>' +
-      '<div class="card"><div class="card-title">' + A.icon("shield") + ' One safety note</div><p class="small muted" style="margin:0;line-height:1.6">Concentrix says its team contacts candidates by phone first, then by email or text, and never interviews over Telegram, Facebook Messenger or Google Hangouts. If someone claiming to be Concentrix asks you to interview on those platforms, it is not Concentrix.</p></div>' +
+      '<div class="card"><div class="card-title">' + A.icon("shield") + ' One safety note</div><p class="small muted" style="margin:0;line-height:1.6">Be cautious if an invitation moves unexpectedly to a random chat app, or if someone asks for payment, ID documents or a one-time code before you have verified them. Check the invitation through the employer\'s own website.</p></div>' +
       '</div></div>' +
-      '<p class="small muted" style="margin:22px 0 0;line-height:1.55">Independent study tool. Not affiliated with, endorsed by, or connected to Concentrix or Harver. Formats reflect public documentation and may change.</p>' +
+      '<p class="small muted" style="margin:22px 0 0;line-height:1.55">Independent study tool. All practice questions are original and the scoring is our own. Formats reflect commonly described assessment styles and may change.</p>' +
       '</div>';
   };
 
@@ -4307,7 +4307,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
       '</div><div class="stack">' +
       '<div class="card"><div class="card-title">' + A.icon("book") + ' Your data</div><p class="small muted" style="margin:0 0 10px;line-height:1.6">' + stats.sessions + ' saved practice run' + (stats.sessions === 1 ? "" : "s") + '. Progress is local to this browser' + (A.state.account ? ' and synced to your account' : ' unless you sign in') + '. Clearing site data removes the local copy' + (A.state.account ? '; the account copy remains.' : '.') + '</p><div class="btn-row"><a class="btn btn--soft btn--small" href="#/account">Account & sync</a><button class="btn btn--danger btn--small" type="button" data-action="reset-progress">Reset progress</button></div></div>' +
       (historyRows ? '<div class="card"><div class="card-title">' + A.icon("clock") + ' History</div><div class="history-list">' + historyRows + '</div></div>' : '<div class="empty-state">No saved runs yet. Finish a practice run and it will appear here.</div>') +
-      '<div class="card"><div class="card-title">' + A.icon("info") + ' About</div><p class="small muted" style="margin:0;line-height:1.6">Smart Persona is an independent study tool. It is not affiliated with, endorsed by or connected to Concentrix or Harver. Practice questions are original and formats reflect publicly described assessments.</p></div>' +
+      '<div class="card"><div class="card-title">' + A.icon("info") + ' About</div><p class="small muted" style="margin:0;line-height:1.6">Smart Persona is an independent study tool. Practice questions are original and formats reflect commonly described assessment styles.</p></div>' +
       '</div></div></div>';
   };
 
@@ -4408,7 +4408,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
       '<div class="result-side"><div class="result-mini"><h3>Focus next</h3><p>' + (weak3.length ? "Your lowest sections in this run. Start with the first one, then retake this run with new questions." : "No sections to show.") + '</p>' +
       weak3.map(function (s) { var sec = SP.sectionById[s.id]; return '<div class="score-row" style="grid-template-columns:minmax(0,1fr) 52px;border-top:1px solid var(--line);padding:8px 0"><div class="score-row__name"><span class="score-row__dot" style="background:' + sec.color + '"></span>' + esc(sec.short) + '</div><div class="score-row__val">' + s.score + '</div></div>'; }).join("") +
       '<a class="link-arrow small" style="font-weight:700;text-decoration:none;display:inline-block;margin-top:8px" href="#/intro/' + weakestId + '">Open ' + esc(SP.sectionById[weakestId].name) + ' ' + A.icon("arrow") + '</a></div>' +
-      '<div class="result-mini"><h3>The honest label</h3><p>' + esc(band.note) + '</p><p class="small muted" style="margin:0">Practice score, not an official Harver or Concentrix result. Target band: 70+.</p></div></div></div>' +
+      '<div class="result-mini"><h3>The honest label</h3><p>' + esc(band.note) + '</p><p class="small muted" style="margin:0">Your own practice score. Target band: 70+.</p></div></div></div>' +
       '<div class="section-scores"><h2>Section scores</h2>' + sectionRows + '</div>' +
       aiCard +
       '<div class="review-intro"><div><h2 class="h2" style="font-size:28px">Review every answer</h2><p class="small muted" style="margin:5px 0 0">Open a section to see your answer, the model answer and why. The weakest section starts open.</p></div><button class="btn btn--ghost btn--small" type="button" data-action="toggle-all-reviews" data-id="' + result.id + '">' + (result.sections.length === 1 ? "Close all sections" : "Open all sections") + '</button></div>' +
@@ -4761,7 +4761,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
       (lab.error ? '<div class="retry-inline">' + esc(lab.error) + '</div>' : "") +
       '<div class="report-cols"><div class="report-col"><h4>What worked</h4>' + listHTML(r.strengths) + '</div><div class="report-col"><h4>What to improve</h4>' + listHTML(r.improvements) + '</div></div>' +
       (r.next && r.next.length ? '<div class="report-next"><h4 style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:0 0 5px">Do this next</h4>' + listHTML(r.next) + '</div>' : "") +
-      '<p class="small muted" style="margin:15px 0 0;line-height:1.55">' + (lab.mode === "ai" ? "Written by the AI provider you connected. AI feedback can be wrong; use it as practice, not as an official assessment." : "This is a practice score, not an official Harver or Concentrix result.") + '</p></div>';
+      '<p class="small muted" style="margin:15px 0 0;line-height:1.55">' + (lab.mode === "ai" ? "Written by the AI provider you connected. AI feedback can be wrong; use it as practice only." : "This is a practice score for your own preparation.") + '</p></div>';
   };
 
   /* ---------------- interview lab ---------------- */

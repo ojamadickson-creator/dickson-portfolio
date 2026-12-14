@@ -759,6 +759,109 @@ h1,h2,h3,h4{margin:0;line-height:1.15}
 .matrix-option{padding:10px 8px}
 
 .review-figure.is-wrong{border-color:rgba(186,60,49,.4);background:var(--bad-soft)}
+
+/* ============================================================
+   Account, auth and progress
+   ============================================================ */
+.account-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px 4px 4px;text-decoration:none;color:var(--ink-2);font-size:12px;font-weight:700;line-height:1.2;transition:border-color .15s,background .15s}
+.account-chip:hover{text-decoration:none;border-color:var(--line-2);background:var(--surface-2);color:var(--ink)}
+.account-chip.is-on{border-color:rgba(14,107,99,.25);background:var(--brand-pale);color:var(--brand-2)}
+.account-chip__avatar{width:27px;height:27px;flex:0 0 27px;border-radius:50%;display:grid;place-items:center;background:var(--surface-3);color:var(--ink-2);font-size:11px;font-weight:800;line-height:1}
+.account-chip__avatar svg{width:15px;height:15px}
+.account-chip.is-on .account-chip__avatar{background:var(--brand);color:#fff}
+.account-banner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0 0;padding:14px 17px;border:1px solid #eddfbd;border-radius:18px;background:linear-gradient(135deg,#fff8e8,#fffdf8);box-shadow:var(--shadow-sm)}
+.account-banner__icon{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;background:#fff;border:1px solid #efd795;color:#8d5c00}
+.account-banner__icon svg{width:19px;height:19px}
+.account-banner__copy{flex:1;min-width:230px;display:flex;flex-direction:column;gap:3px}
+.account-banner__copy strong{font-size:14px}
+.account-banner__copy span{font-size:12.5px;color:var(--ink-2);line-height:1.5}
+.account-banner__actions{display:flex;gap:8px;flex-wrap:wrap}
+.progress-panel{position:relative;overflow:hidden;margin:16px 0 0;padding:18px 20px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,#fffdf8 0%,#f7f1e4 100%);box-shadow:var(--shadow-sm)}
+.progress-panel::after{content:"";position:absolute;right:-70px;top:-110px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(232,166,58,.17),transparent 68%);pointer-events:none}
+.progress-panel__head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;position:relative;z-index:1}
+.progress-panel .eyebrow{margin:0 0 4px;font-size:10px}
+.progress-panel__head h2{margin:0}
+.progress-value{font-family:var(--font-display);font-size:44px;font-weight:700;line-height:.95;letter-spacing:-.04em;color:var(--ink)}
+.progress-value span{font-size:19px;font-weight:500;color:var(--ink-3);margin-left:2px}
+.progress-track{height:12px;border-radius:99px;background:#e7dfd2;overflow:hidden;margin-top:14px;position:relative;z-index:1}
+.progress-track>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--brand) 0%,#2d9c8e 62%,var(--amber) 100%);transition:width .5s var(--ease);min-width:0}
+.progress-track--small{height:7px;margin-top:8px}
+.progress-panel__meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:12px;font-size:12px;color:var(--ink-3);position:relative;z-index:1}
+.progress-panel__meta strong{color:var(--ink);font-size:13px}
+.progress-panel__meta .sync-status{margin-left:auto}
+.progress-panel__cta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:13px;padding-top:11px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);position:relative;z-index:1}
+.progress-panel__cta a{font-weight:700;text-decoration:none;white-space:nowrap}
+.progress-active{margin-top:14px;padding-top:13px;border-top:1px solid var(--line);position:relative;z-index:1}
+.progress-active__head{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12.5px;color:var(--ink-2)}
+.progress-active__head>div{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.progress-active__head a{font-weight:700;text-decoration:none;white-space:nowrap}
+.progress-active__kind{font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;background:var(--amber-soft);color:#7a5000;border:1px solid #ecd9ad;border-radius:999px;padding:3px 7px}
+.sync-status{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sync-status::before{content:"";width:7px;height:7px;border-radius:50%;background:#b8b1a3;flex:0 0 7px}
+.sync-status.is-ok{color:var(--ok)}.sync-status.is-ok::before{background:var(--ok)}
+.sync-status.is-local{color:var(--ink-3)}.sync-status.is-local::before{background:#b8b1a3}
+.sync-status.is-working{color:#8a5a00}.sync-status.is-working::before{background:var(--amber)}
+.sync-status.is-error{color:var(--bad)}.sync-status.is-error::before{background:var(--bad)}
+.sync-status.is-offline{color:#8a5a00}.sync-status.is-offline::before{background:var(--amber)}
+.account-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);gap:16px;align-items:start}
+.account-layout>.stack{min-width:0}
+.auth-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:24px}
+.auth-tabs{display:inline-flex;gap:4px;background:var(--surface-3);border-radius:12px;padding:4px;margin-bottom:18px}
+.auth-tab{display:inline-block;padding:7px 12px;border-radius:9px;text-decoration:none;font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.auth-tab:hover{color:var(--ink);text-decoration:none}
+.auth-tab.is-active{background:var(--surface);color:var(--ink);box-shadow:0 2px 7px rgba(20,32,46,.07)}
+.auth-card h2{font-size:28px}
+.auth-form{margin-top:4px}
+.auth-note{border:1px solid #cde4df;background:var(--brand-pale);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--brand-2);line-height:1.5;margin-bottom:14px}
+.pw-rules{list-style:none;margin:-3px 0 13px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:11.5px;color:var(--ink-3)}
+.pw-rules li{position:relative;padding-left:15px;line-height:1.35}
+.pw-rules li::before{content:"";position:absolute;left:0;top:.42em;width:7px;height:7px;border-radius:50%;background:#c9c1b2}
+.pw-rules li.ok{color:var(--ok)}
+.pw-rules li.ok::before{background:var(--ok)}
+.form-message{min-height:19px;font-size:12.5px;line-height:1.45;color:var(--ink-3);margin:2px 0 10px}
+.form-message.is-error{color:var(--bad)}
+.form-message.is-info{color:var(--brand-2)}
+.auth-help{margin:14px 0 0;font-size:12.5px;color:var(--ink-3)}
+.account-card{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow-sm);min-width:0}
+.account-avatar{width:54px;height:54px;flex:0 0 54px;border-radius:50%;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand-2);font-family:var(--font-display);font-size:25px;font-weight:700;border:1px solid #c5e1da}
+.account-card__copy{min-width:0}
+.account-card__copy h2{overflow-wrap:anywhere}
+.area-progress-list{display:grid;gap:9px}
+.area-progress-row{display:grid;grid-template-columns:minmax(145px,1.25fr) minmax(80px,2fr) 36px;align-items:center;gap:11px;font-size:12.5px}
+.area-progress-name{display:flex;align-items:center;gap:8px;min-width:0;color:var(--ink-2);font-weight:600}
+.area-progress-name .dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+.area-progress-bar{height:7px;border-radius:99px;background:var(--surface-3);overflow:hidden}
+.area-progress-bar span{display:block;height:100%;border-radius:99px}
+.area-progress-score{text-align:right;font-weight:800;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.topbar .account-chip{flex:0 0 auto}
+.topbar .ai-chip{flex:0 0 auto}
+@media (max-width:1120px){
+  .account-layout{grid-template-columns:1fr}
+}
+@media (max-width:700px){
+  .ai-chip{padding:7px 9px}
+  .account-chip{padding:3px 4px}
+  .account-chip__text{display:none}
+  .account-chip__avatar{width:28px;height:28px;flex-basis:28px}
+  .progress-panel{padding:16px 15px;border-radius:18px}
+  .progress-value{font-size:38px}
+  .progress-panel__meta .sync-status{margin-left:0}
+  .account-banner{padding:13px 14px}
+  .account-banner__actions{width:100%}
+  .account-banner__actions .btn{flex:1 1 140px}
+  .auth-card{padding:18px 15px}
+  .account-card__copy h2{font-size:20px}
+  .area-progress-row{grid-template-columns:minmax(115px,1fr) minmax(70px,1.4fr) 28px;gap:8px;font-size:11.5px}
+  .pw-rules{grid-template-columns:1fr}
+}
+@media (max-width:430px){
+  .topbar{gap:7px}
+  .account-chip__avatar{width:25px;height:25px;flex-basis:25px}
+  .account-chip{padding:3px}
+  .topbar .ai-chip{padding:7px 9px}
+  .progress-panel__head{align-items:flex-start}
+  .progress-value{font-size:34px}
+}
 </style>
 </head>
 <body>
@@ -783,6 +886,7 @@ h1,h2,h3,h4{margin:0;line-height:1.15}
       <a class="nav-link" data-route="home" href="#/home"><span class="nav-icon" data-icon="home"></span>Home</a>
       <a class="nav-link" data-route="assessment" href="#/assessment"><span class="nav-icon" data-icon="clipboard"></span>Assessment</a>
       <a class="nav-link" data-route="practice" href="#/practice"><span class="nav-icon" data-icon="grid"></span>Practice</a>
+      <a class="nav-link" data-route="account" href="#/account"><span class="nav-icon" data-icon="account"></span>Account</a>
       <a class="nav-link" data-route="interview" href="#/interview"><span class="nav-icon" data-icon="user"></span>AI Interview</a>
       <a class="nav-link" data-route="mockcall" href="#/mockcall"><span class="nav-icon" data-icon="phone"></span>Mock Call</a>
       <div class="nav-section-label" style="margin-top:11px">Prepare</div>
@@ -795,7 +899,7 @@ h1,h2,h3,h4{margin:0;line-height:1.15}
       <p id="sideAiText">Connect your own API key for focused feedback, a live AI interviewer and a role-play customer.</p>
       <button class="btn btn--soft btn--small" type="button" data-action="open-settings">Connect AI key</button>
     </div>
-    <div class="side-foot">Progress and history stay in this browser. No account needed.</div>
+    <div class="side-foot">Progress stays in this browser, or sync it to your free account.</div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <div class="workspace">
@@ -803,6 +907,7 @@ h1,h2,h3,h4{margin:0;line-height:1.15}
       <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><span data-icon="menu"></span></button>
       <div class="topbar-title" id="pageTitle">Home</div>
       <div class="topbar-spacer"></div>
+      <a class="account-chip" id="accountChip" href="#/account/login" aria-label="Account"><span class="account-chip__avatar" id="accountChipAvatar"></span><span class="account-chip__text" id="accountChipText">Sign in</span></a>
       <button class="ai-chip" id="aiChip" type="button" data-action="open-settings" aria-label="Open AI settings"><span class="dot"></span><span id="aiChipText">AI not connected</span></button>
     </header>
     <main id="view" tabindex="-1"></main>
@@ -3416,7 +3521,8 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     keyboard: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M19 10h.01M7 14h10"/>',
     bulb: '<path d="M9 18h6M10 21h4"/><path d="M8.5 14.5a6 6 0 1 1 7 0c-.8.8-1.5 1.8-1.5 2.5H10c0-.7-.7-1.7-1.5-2.5Z"/>',
     book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5H6.5"/>',
-    shield: '<path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>'
+    shield: '<path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+    account: '<circle cx="12" cy="9" r="3.5"/><path d="M5 20.5c.6-4 3.2-6.3 7-6.3s6.4 2.3 7 6.3"/><circle cx="12" cy="12" r="10" opacity=".22"/>'
   };
   A.icon = function (name) {
     var p = A.icons[name] || A.icons.info;
@@ -3432,11 +3538,13 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     var areas = {};
     SP.sections.forEach(function (s) { areas[s.id] = 0; });
     return {
-      version: 1,
+      version: 2,
       history: [],
       cursors: { full: 0, areas: areas },
       checklist: {},
-      prefs: { provider: "openai", model: "gpt-4.1-mini", rememberKey: false, timed: true }
+      prefs: { provider: "openai", model: "gpt-4.1-mini", rememberKey: false, timed: true },
+      dirty: false,
+      attemptDirty: false
     };
   };
   A.loadStore = function () {
@@ -3455,6 +3563,8 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
         }
         if (parsed.checklist) data.checklist = parsed.checklist;
         if (parsed.prefs) Object.keys(data.prefs).forEach(function (k) { if (parsed.prefs[k] != null) data.prefs[k] = parsed.prefs[k]; });
+        data.dirty = !!parsed.dirty;
+        data.attemptDirty = !!parsed.attemptDirty;
       } catch (e) { data = A.emptyStore(); }
     }
     A.state.store = data;
@@ -3797,7 +3907,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
         if (!answers[i]) answers[i] = SP.scoring.grade(id, items[i], null, 0);
       }
       var score = Math.round(answers.reduce(function (n, r) { return n + r.score; }, 0) / items.length);
-      var entries = items.map(function (item, idx) { return { item: item, result: answers[idx] }; });
+      var entries = items.map(function (item, idx) { return { index: idx, result: answers[idx] }; });
       sections.push({
         id: id,
         score: score,
@@ -3829,7 +3939,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     if (a.mode === "full") store.cursors.full = (store.cursors.full + 1) % 4;
     else store.cursors.areas[a.areaId] = ((store.cursors.areas[a.areaId] || 0) + 1) % 4;
     store.history.unshift(result);
-    if (store.history.length > 8) store.history.length = 8;
+    if (store.history.length > 20) store.history.length = 20;
     A.saveStore();
     A.state.attempt = null;
     A.saveAttempt();
@@ -3896,6 +4006,15 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     return "";
   };
 
+  A.itemForEntry = function (entry, areaId, variant, fallbackIndex) {
+    if (entry && entry.item) return entry.item;
+    var bank = SP.banks[areaId];
+    if (!bank) return null;
+    var idx = entry && entry.index != null ? entry.index : fallbackIndex;
+    var items = bank[variant % 4];
+    return items && items[idx] ? items[idx] : null;
+  };
+
   A.focusContext = function (result) {
     if (!result) return {};
     var sections = result.sections.map(function (s) {
@@ -3907,9 +4026,11 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
       (s.items || []).forEach(function (entry, idx) {
         var r = entry.result;
         if (r.score >= 100) return;
+        var entryItem = A.itemForEntry(entry, s.id, result.variant, idx);
+        if (!entryItem) return;
         misses.push({
           area: SP.sectionById[s.id].name,
-          question: A.questionText(entry.item, s.id, result.variant).slice(0, 260),
+          question: A.questionText(entryItem, s.id, result.variant).slice(0, 260),
           your_answer: String(r.user || "").slice(0, 240),
           correct_answer: String(r.correctText || "").slice(0, 240),
           explanation: String(r.explain || "").slice(0, 240),
@@ -3994,7 +4115,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
       '<h1 class="hero__title">Walk in <em>ready.</em></h1>' +
       '<p class="hero__text">A complete rehearsal for cognitive, communication and customer-service assessments. Twelve areas, plain-English scoring, and corrections that tell you what to change next time.</p>' +
       '<div class="hero__actions"><a class="btn btn--amber btn--large" href="#/assessment">Start full assessment ' + A.icon("arrow") + '</a><a class="btn btn--ghost btn--large" href="#/practice">Practice a skill</a></div>' +
-      '<div class="hero__meta"><span class="chip">12 areas</span><span class="chip">' + A.fullCount() + ' questions in a full run</span><span class="chip">Original question sets</span><span class="chip">No account needed</span></div></div>' +
+      '<div class="hero__meta"><span class="chip">12 areas</span><span class="chip">' + A.fullCount() + ' questions in a full run</span><span class="chip">Original question sets</span><span class="chip">Free account for sync</span></div></div>' +
       '<div class="hero__panel">' + A.heroPanelHTML() + '</div></section>';
   };
 
@@ -4008,10 +4129,11 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     return '<div class="page">' +
       A.heroHTML() +
       '<div class="stats-grid">' +
-      '<div class="stat-card"><div class="stat-value">' + (stats.sessions || "0") + '</div><div class="stat-label">Practice runs</div><div class="tiny muted">Saved in this browser</div></div>' +
+      '<div class="stat-card"><div class="stat-value">' + (stats.sessions || "0") + '</div><div class="stat-label">Practice runs</div><div class="tiny muted">' + (A.state.account ? "Synced to your account" : "Saved in this browser") + '</div></div>' +
       '<div class="stat-card"><div class="stat-value">' + (stats.avg == null ? "—" : stats.avg) + '</div><div class="stat-label">Average score</div><div class="tiny muted">Equal weight per section</div></div>' +
       '<div class="stat-card"><div class="stat-value">' + (stats.best == null ? "—" : stats.best) + '</div><div class="stat-label">Best run</div><div class="tiny muted">Your personal best</div></div>' +
       '<div class="stat-card"><div class="stat-value">' + stats.at70 + '</div><div class="stat-label">Areas at 70+</div><div class="tiny muted">At least once</div></div></div>' +
+      A.progressPanelHTML() + A.accountBannerHTML() +
       '<div class="section-heading"><div><h2 class="h2">Your practice map</h2><p>Choose an area to work on. Every retake brings a fresh set of questions for the same skill.</p></div><a class="link link-arrow" href="#/practice">All areas ' + A.icon("arrow") + '</a></div>' +
       '<div class="area-grid">' + SP.sections.map(A.areaCardHTML).join("") + '</div>' +
       '<div class="section-heading"><div><h2 class="h2">Practice beyond the paper test</h2><p>The interview and call sections are here too — with an optional live AI role-play.</p></div></div>' +
@@ -4079,7 +4201,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
       '<p>' + SP.sections.length + ' sections · around ' + A.fullMinutes() + ' minutes. Short breaks between sections, then a full score and review.</p>' +
       '<div class="info-grid" style="grid-template-columns:1fr 1fr;margin-bottom:15px"><div class="info-tile"><div class="info-tile__label">Sections</div><div class="info-tile__value">' + SP.sections.length + '</div></div><div class="info-tile"><div class="info-tile__label">Questions</div><div class="info-tile__value">' + A.fullCount() + '</div></div></div>' +
       '<button class="btn btn--primary btn--block btn--large" type="button" data-action="start-full">Start full assessment ' + A.icon("arrow") + '</button>' +
-      '<div class="key-line">' + A.icon("lock") + '<span>No account. Your answers and scores stay in this browser. The interview and call sections work without an AI key; the AI studios are separate.</span></div>' +
+      '<div class="key-line">' + A.icon("lock") + '<span>No account needed. Your answers and scores stay in this browser, or sync with a free account. The interview and call sections work without an AI key; the AI studios are separate.</span></div>' +
       '</div></aside></div>' +
       '<p class="small muted" style="margin:22px 0 0;line-height:1.55">Smart Persona is independent practice, not an official assessment. Question formats are our own and reflect publicly described assessment families; they are not leaked live items.</p>' +
       '</div>';
@@ -4170,12 +4292,13 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
       '<div class="intro-grid"><div class="stack">' +
       '<div class="card card--pad"><div class="card-title">' + A.icon("key") + ' AI provider</div>' + A.settingsFormHTML() + '</div>' +
       '<div class="card"><div class="card-title">' + A.icon("lock") + ' Privacy, in plain words</div><ul class="rule-list">' +
-      '<li>No account and no analytics script are loaded.</li>' +
-      '<li>Practice answers, scores and your checklist are stored in this browser\'s local storage.</li>' +
-      '<li>Your API key is used only to call the provider you select. It is never written into a practice result.</li>' +
+      '<li>No analytics script is loaded. You can use the app without an account; creating one is optional.</li>' +
+      '<li>Without an account, practice answers, scores and checklist stay in this browser\'s local storage.</li>' +
+      '<li>With an account, your practice data syncs to your account so it can follow you to another device. Sign-in is handled by Supabase Auth.</li>' +
+      '<li>Your API key is used only to call the provider you select. It is never written into a practice result and is not part of the synced account data.</li>' +
       '<li>When you ask for AI feedback, the relevant scores, questions and your answers are sent to that provider so it can write the response.</li></ul></div>' +
       '</div><div class="stack">' +
-      '<div class="card"><div class="card-title">' + A.icon("book") + ' Your data</div><p class="small muted" style="margin:0 0 10px;line-height:1.6">' + stats.sessions + ' saved practice run' + (stats.sessions === 1 ? "" : "s") + '. Progress is local to this browser and will disappear if you clear site data.</p><div class="btn-row"><button class="btn btn--danger btn--small" type="button" data-action="reset-progress">Reset progress</button></div></div>' +
+      '<div class="card"><div class="card-title">' + A.icon("book") + ' Your data</div><p class="small muted" style="margin:0 0 10px;line-height:1.6">' + stats.sessions + ' saved practice run' + (stats.sessions === 1 ? "" : "s") + '. Progress is local to this browser' + (A.state.account ? ' and synced to your account' : ' unless you sign in') + '. Clearing site data removes the local copy' + (A.state.account ? '; the account copy remains.' : '.') + '</p><div class="btn-row"><a class="btn btn--soft btn--small" href="#/account">Account & sync</a><button class="btn btn--danger btn--small" type="button" data-action="reset-progress">Reset progress</button></div></div>' +
       (historyRows ? '<div class="card"><div class="card-title">' + A.icon("clock") + ' History</div><div class="history-list">' + historyRows + '</div></div>' : '<div class="empty-state">No saved runs yet. Finish a practice run and it will appear here.</div>') +
       '<div class="card"><div class="card-title">' + A.icon("info") + ' About</div><p class="small muted" style="margin:0;line-height:1.6">Smart Persona is an independent study tool. It is not affiliated with, endorsed by or connected to Concentrix or Harver. Practice questions are original and formats reflect publicly described assessments.</p></div>' +
       '</div></div></div>';
@@ -4218,8 +4341,11 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
   };
 
   A.reviewItemHTML = function (entry, idx, areaId, result) {
-    var item = entry.item;
+    var item = A.itemForEntry(entry, areaId, result.variant, idx);
     var r = entry.result;
+    if (!item) {
+      return '<div class="review-item"><div class="review-item__head"><span class="review-item__num">' + (idx + 1) + '</span><span class="review-item__prompt">Question details are no longer available in this browser.</span>' + A.tagFor(r) + '</div></div>';
+    }
     var correctVis = A.reviewVisualsHTML(item, r);
     var user = r.user || "No answer";
     var correctText = r.correctText || "";
@@ -4969,6 +5095,860 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
   };
 })();
 
+/* ===== 95-account.js ===== */
+/* Account + cloud progress (Supabase Auth + PostgREST, no SDK) */
+(function () {
+  var A = SP.app;
+  var U = SP.util;
+
+  var CLOUD_URL = "https://aawpyokgspytdnevwutx.supabase.co";
+  var CLOUD_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFhd3B5b2tnc3B5dGRuZXZ3dXR4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwNTAyMDgsImV4cCI6MjExMDYyNjIwOH0.gAJ3irxUJXHy03tFoYJ4buqon3pNmG7FN0Vzq-7cJtM";
+  var SESSION_KEY = "sp_smartpersona_cloud_v1";
+  var HISTORY_LIMIT = 20;
+
+  var baseSaveStore = A.saveStore;
+  var baseSaveAttempt = A.saveAttempt;
+  A.saveStoreLocal = baseSaveStore;
+  A.saveAttemptLocal = baseSaveAttempt;
+
+  A.state.session = null;
+  A.state.account = null;
+  A.state.suppressCloud = false;
+  A.state.authBusy = false;
+  A.state.cloud = { rowExists: false, status: "idle", error: "", lastSyncAt: 0 };
+  var dataRev = 0;
+  var attemptRev = 0;
+  var syncTimer = 0;
+  var syncChain = Promise.resolve();
+
+  function cloudError(message, status) {
+    var e = new Error(message || "Account service error.");
+    e.status = status || 0;
+    return e;
+  }
+  function isAuthFailure(e) {
+    return !!(e && (e.auth || e.status === 400 || e.status === 401) && /refresh|session|jwt|token|auth/i.test(String(e.message || "")));
+  }
+
+  function readSession() {
+    try {
+      var raw = localStorage.getItem(SESSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function writeSession(s) {
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function removeSession() {
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+
+  A.loadSession = function () {
+    var s = readSession();
+    if (s && s.access_token && s.uid) {
+      A.state.session = s;
+      A.state.account = { id: s.uid, email: s.email || "" };
+    } else {
+      A.state.session = null;
+      A.state.account = null;
+    }
+    A.state.cloud = { rowExists: false, status: "idle", error: "", lastSyncAt: 0 };
+  };
+  A.clearSession = function () {
+    removeSession();
+    A.state.session = null;
+    A.state.account = null;
+    A.state.cloud = { rowExists: false, status: "idle", error: "", lastSyncAt: 0 };
+    if (A.updateAccountChrome) A.updateAccountChrome();
+    if (A.updateSyncUI) A.updateSyncUI();
+  };
+
+  async function cloudCall(path, opts) {
+    opts = opts || {};
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 25000) : 0;
+    var res, text;
+    try {
+      res = await fetch(CLOUD_URL + path, {
+        method: opts.method || "GET",
+        headers: Object.assign({
+          apikey: CLOUD_KEY,
+          authorization: "Bearer " + (opts.token || CLOUD_KEY),
+          "content-type": "application/json"
+        }, opts.headers || {}),
+        body: opts.body ? JSON.stringify(opts.body) : undefined,
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      text = await res.text();
+    } catch (e) {
+      throw cloudError("Could not reach the account service. Check your connection and try again.", 0);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+    var data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { data = { raw: String(text || "").slice(0, 160) }; }
+    if (!res.ok) {
+      var msg = (data && (data.msg || data.error_description || data.message || data.error)) || ("Account service returned " + res.status + ".");
+      var err = cloudError(String(msg), res.status);
+      if (res.status === 401 && opts.token) err.auth = true;
+      throw err;
+    }
+    return data;
+  }
+
+  function storeToken(d, email, fallback) {
+    var cur = fallback || A.state.session || {};
+    var token = d.access_token || (cur && cur.access_token);
+    var refresh = d.refresh_token || (cur && cur.refresh_token) || "";
+    var user = d.user || {};
+    var s = {
+      access_token: token,
+      refresh_token: refresh,
+      expires_at: Date.now() + ((d.expires_in || 3600) * 1000),
+      uid: user.id || (cur && cur.uid) || "",
+      email: email || user.email || (cur && cur.email) || ""
+    };
+    if (!s.access_token || !s.uid) throw cloudError("The account service returned an incomplete session.", 0);
+    A.state.session = s;
+    A.state.account = { id: s.uid, email: s.email };
+    writeSession(s);
+    return s;
+  }
+
+  async function ensureToken() {
+    var s = A.state.session;
+    if (!s) throw cloudError("No account is signed in.", 401);
+    if (s.access_token && s.expires_at && Date.now() < s.expires_at - 60000) return s.access_token;
+    if (!s.refresh_token) {
+      var noRefresh = cloudError("Your session needs a fresh sign-in.", 401);
+      noRefresh.auth = true;
+      throw noRefresh;
+    }
+    var d;
+    try {
+      d = await cloudCall("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: { refresh_token: s.refresh_token } });
+    } catch (e) {
+      if (e.status === 400 || e.status === 401) {
+        var bad = cloudError("Your session has ended. Sign in again to load your saved progress.", 401);
+        bad.auth = true;
+        throw bad;
+      }
+      throw e;
+    }
+    return storeToken(d, s.email, s).access_token;
+  }
+
+  async function authSignUp(email, password) {
+    var d = await cloudCall("/auth/v1/signup", { method: "POST", body: { email: email, password: password } });
+    if (d && d.access_token) {
+      storeToken(d, email);
+      return { confirmed: true };
+    }
+    return { confirmed: false, existing: !!(d && d.user && Array.isArray(d.user.identities) && d.user.identities.length === 0) };
+  }
+  async function authSignIn(email, password) {
+    var d = await cloudCall("/auth/v1/token?grant_type=password", { method: "POST", body: { email: email, password: password } });
+    storeToken(d, email);
+    return d;
+  }
+  async function authSignOutRemote() {
+    if (!A.state.session) return;
+    try {
+      var token = await ensureToken();
+      await cloudCall("/auth/v1/logout", { method: "POST", token: token });
+    } catch (e) { /* local sign-out still proceeds */ }
+  }
+
+  /* ---------- cloud progress shapes ---------- */
+  A.compactHistory = function (history) {
+    if (!Array.isArray(history)) return [];
+    return history.slice(0, HISTORY_LIMIT).map(function (r) {
+      if (!r || typeof r !== "object" || !Array.isArray(r.sections)) return null;
+      return {
+        id: r.id,
+        mode: r.mode,
+        areaId: r.areaId,
+        variant: r.variant,
+        overall: r.overall,
+        date: r.date,
+        durationSec: r.durationSec,
+        aiReport: r.aiReport || null,
+        sections: r.sections.map(function (s) {
+          return {
+            id: s.id, score: s.score, correct: s.correct, total: s.total,
+            items: (s.items || []).map(function (e, i) {
+              return { index: e && e.index != null ? e.index : i, result: e && e.result };
+            })
+          };
+        })
+      };
+    }).filter(Boolean);
+  };
+  A.cloudData = function () {
+    var st = A.state.store;
+    return {
+      version: 2,
+      history: A.compactHistory(st.history),
+      cursors: st.cursors,
+      checklist: st.checklist,
+      prefs: { timed: !!st.prefs.timed }
+    };
+  };
+  function cloudAttempt() { return A.state.attempt || null; }
+
+  function cleanCursors(c) {
+    var out = { full: 0, areas: {} };
+    var src = c && typeof c === "object" ? c : {};
+    out.full = ((Number(src.full) || 0) % 4 + 4) % 4;
+    SP.sections.forEach(function (s) {
+      var v = src.areas && Number(src.areas[s.id]);
+      out.areas[s.id] = ((isFinite(v) ? v : 0) % 4 + 4) % 4;
+    });
+    return out;
+  }
+  function cleanChecklist(c) {
+    var out = {};
+    if (c && typeof c === "object") {
+      Object.keys(c).forEach(function (k) { if (c[k]) out[k] = true; });
+    }
+    return out;
+  }
+  function sanitizeAttempt(att) {
+    if (!att || typeof att !== "object" || !att.id || !Array.isArray(att.sections)) return null;
+    if (!att.answers || typeof att.answers !== "object") return null;
+    return att;
+  }
+  function applyData(data) {
+    if (!data || typeof data !== "object") return false;
+    var st = A.state.store;
+    st.history = A.compactHistory(data.history || []);
+    st.cursors = cleanCursors(data.cursors);
+    st.checklist = cleanChecklist(data.checklist);
+    if (data.prefs && typeof data.prefs.timed === "boolean") st.prefs.timed = data.prefs.timed;
+    st.dirty = false;
+    baseSaveStore();
+    return true;
+  }
+  function applyAttempt(attempt) {
+    var next = sanitizeAttempt(attempt);
+    var current = A.state.attempt ? sanitizeAttempt(A.state.attempt) : null;
+    if (JSON.stringify(next) === JSON.stringify(current)) {
+      if (A.state.store.attemptDirty) {
+        A.state.store.attemptDirty = false;
+        baseSaveStore();
+      }
+      return false;
+    }
+    A.stopClock();
+    A.stopSpeech();
+    A.state.attempt = next;
+    A.state.store.attemptDirty = false;
+    baseSaveStore();
+    baseSaveAttempt();
+    return true;
+  }
+
+  A.hasLocalProgress = function () {
+    var st = A.state.store;
+    if (st.history && st.history.length) return true;
+    if (A.state.attempt) return true;
+    if (st.checklist) { for (var k in st.checklist) if (st.checklist[k]) return true; }
+    return false;
+  };
+
+  A.clearLocalProgress = function () {
+    A.stopClock();
+    A.stopSpeech();
+    if (A._draftTimer) { clearTimeout(A._draftTimer); A._draftTimer = 0; }
+    A.state.suppressCloud = true;
+    var st = A.state.store;
+    st.history = [];
+    st.cursors = { full: 0, areas: {} };
+    SP.sections.forEach(function (s) { st.cursors.areas[s.id] = 0; });
+    st.checklist = {};
+    st.dirty = false;
+    st.attemptDirty = false;
+    A.state.attempt = null;
+    A.state.labs = { interview: null, mockcall: null };
+    A.state.focus = { busyId: null, errorId: null, error: "" };
+    baseSaveStore();
+    baseSaveAttempt();
+    A.state.suppressCloud = false;
+  };
+
+  function mergeData(localData, remoteData) {
+    var l = localData || {};
+    var r = remoteData || {};
+    var lh = A.compactHistory(l.history || []);
+    var rh = A.compactHistory(r.history || []);
+    var byId = {};
+    var order = [];
+    rh.forEach(function (x) { if (x && x.id) { byId[x.id] = x; order.push(x.id); } });
+    lh.forEach(function (x) {
+      if (!x || !x.id) return;
+      if (!byId[x.id]) { byId[x.id] = x; order.push(x.id); }
+    });
+    var history = order.map(function (id) { return byId[id]; }).sort(function (a, b) {
+      return new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime();
+    }).slice(0, HISTORY_LIMIT);
+    var lc = cleanCursors(l.cursors), rc = cleanCursors(r.cursors);
+    var cursors = { full: Math.max(lc.full, rc.full), areas: {} };
+    SP.sections.forEach(function (s) { cursors.areas[s.id] = Math.max(lc.areas[s.id] || 0, rc.areas[s.id] || 0); });
+    var checklist = cleanChecklist(r.checklist);
+    Object.keys(cleanChecklist(l.checklist)).forEach(function (k) { checklist[k] = true; });
+    return {
+      version: 2,
+      history: history,
+      cursors: cursors,
+      checklist: checklist,
+      prefs: { timed: l.prefs && typeof l.prefs.timed === "boolean" ? l.prefs.timed : !!(r.prefs && r.prefs.timed) }
+    };
+  }
+  function pickAttempt(localAttempt, remoteAttempt) {
+    var l = sanitizeAttempt(localAttempt), r = sanitizeAttempt(remoteAttempt);
+    if (!l) return r;
+    if (!r) return l;
+    var lt = Number(l.updatedAt) || Number(l.startedAt) || 0;
+    var rt = Number(r.updatedAt) || Number(r.startedAt) || 0;
+    return lt >= rt ? l : r;
+  }
+
+  async function fetchRow(token) {
+    var s = A.state.session;
+    if (!s) return null;
+    var rows = await cloudCall("/rest/v1/smart_persona_progress?select=user_id,data,attempt,updated_at&user_id=eq." + encodeURIComponent(s.uid), { token: token });
+    return Array.isArray(rows) && rows[0] ? rows[0] : null;
+  }
+
+  async function pushDirtyOnce(token) {
+    var st = A.state.store;
+    if (!st.dirty && !st.attemptDirty) return;
+    if (!token) token = await ensureToken();
+    var dataDirty = !!st.dirty;
+    var attDirty = !!st.attemptDirty;
+    var startData = dataRev;
+    var startAtt = attemptRev;
+    var body = {};
+    if (dataDirty) body.data = A.cloudData();
+    if (attDirty) body.attempt = cloudAttempt();
+    body.client_stamp = new Date().toISOString();
+    var rows = [];
+    if (A.state.cloud.rowExists) {
+      rows = await cloudCall("/rest/v1/smart_persona_progress?user_id=eq." + encodeURIComponent(A.state.session.uid), {
+        method: "PATCH", token: token, headers: { Prefer: "return=representation" }, body: body
+      });
+      if (!Array.isArray(rows) || !rows.length) A.state.cloud.rowExists = false;
+    }
+    if (!A.state.cloud.rowExists) {
+      rows = await cloudCall("/rest/v1/smart_persona_progress?on_conflict=user_id", {
+        method: "POST", token: token,
+        headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+        body: [{ user_id: A.state.session.uid, data: A.cloudData(), attempt: cloudAttempt(), client_stamp: body.client_stamp }]
+      });
+      A.state.cloud.rowExists = true;
+    }
+    if (dataDirty && dataRev === startData) st.dirty = false;
+    if (attDirty && attemptRev === startAtt) st.attemptDirty = false;
+    baseSaveStore();
+  }
+
+  function scheduleCloudSync(delay) {
+    if (!A.state.session) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(function () {
+      if (!A.state.session) return;
+      A.pushLocalChanges().catch(function () {});
+    }, delay == null ? 900 : delay);
+  }
+  function handleSyncError(e) {
+    if (isAuthFailure(e)) {
+      A.handleAuthLost();
+      return;
+    }
+    A.state.cloud.status = (typeof navigator !== "undefined" && navigator.onLine === false) ? "offline" : "error";
+    A.state.cloud.error = e && e.message ? e.message : "Could not sync progress.";
+    if (A.updateSyncUI) A.updateSyncUI();
+    if (A.state.session && (!navigator || navigator.onLine !== false)) scheduleCloudSync(12000);
+  }
+
+  A.pushLocalChanges = function () {
+    var p = syncChain.then(async function () {
+      if (!A.state.session) return;
+      if (!A.state.store.dirty && !A.state.store.attemptDirty) return;
+      A.state.cloud.status = "saving";
+      if (A.updateSyncUI) A.updateSyncUI();
+      try {
+        var token = await ensureToken();
+        await pushDirtyOnce(token);
+        A.state.cloud.status = "saved";
+        A.state.cloud.error = "";
+        A.state.cloud.lastSyncAt = Date.now();
+        if (A.updateSyncUI) A.updateSyncUI();
+        if (A.state.store.dirty || A.state.store.attemptDirty) scheduleCloudSync(400);
+      } catch (e) {
+        handleSyncError(e);
+        throw e;
+      }
+    });
+    syncChain = p.catch(function () {});
+    return p;
+  };
+
+  A.reconcileCloud = function (opts) {
+    opts = opts || {};
+    var p = syncChain.then(async function () {
+      if (!A.state.session) return;
+      A.state.cloud.status = "saving";
+      if (A.updateSyncUI) A.updateSyncUI();
+      try {
+        var token = await ensureToken();
+        var row = await fetchRow(token);
+        A.state.cloud.rowExists = !!row;
+        var changedData = false, changedAttempt = false;
+        if (row) {
+          if (!A.state.store.dirty && row.data) changedData = applyData(row.data);
+          if (!A.state.store.attemptDirty) changedAttempt = applyAttempt(row.attempt || null);
+        } else {
+          if (!A.state.store.dirty && A.hasLocalProgress()) {
+            A.state.store.dirty = true; dataRev++;
+          }
+          if (!A.state.store.attemptDirty && A.state.attempt) {
+            A.state.store.attemptDirty = true; attemptRev++;
+          }
+        }
+        if (A.state.store.dirty || A.state.store.attemptDirty) await pushDirtyOnce(token);
+        A.state.cloud.status = "saved";
+        A.state.cloud.error = "";
+        A.state.cloud.lastSyncAt = Date.now();
+        if (A.updateSyncUI) A.updateSyncUI();
+        if (changedAttempt || (changedData && A.state.page !== "test")) A.renderRoute({ keepScroll: true });
+        if (A.state.store.dirty || A.state.store.attemptDirty) scheduleCloudSync(400);
+        if (!opts.quiet) A.toast("Progress synced.");
+      } catch (e) {
+        handleSyncError(e);
+        throw e;
+      }
+    });
+    syncChain = p.catch(function () {});
+    return p;
+  };
+
+  /* ---------- wrappers: every local save marks the right cloud slice dirty ---------- */
+  A.saveStore = function () {
+    if (A.state.session && !A.state.suppressCloud) {
+      A.state.store.dirty = true;
+      dataRev++;
+    }
+    baseSaveStore();
+    if (A.state.session && !A.state.suppressCloud) scheduleCloudSync(900);
+  };
+  A.saveAttempt = function () {
+    if (A.state.attempt) A.state.attempt.updatedAt = Date.now();
+    if (A.state.session && !A.state.suppressCloud) {
+      A.state.store.attemptDirty = true;
+      attemptRev++;
+      baseSaveStore();
+    }
+    baseSaveAttempt();
+    if (A.state.session && !A.state.suppressCloud) scheduleCloudSync(900);
+  };
+
+  /* ---------- auth helpers used by the UI layer ---------- */
+  A.authSignUpRemote = authSignUp;
+  A.authSignInRemote = authSignIn;
+  A.authSignOutRemote = authSignOutRemote;
+  A.authEnsureToken = ensureToken;
+  A.authFetchRow = fetchRow;
+  A.authMergeData = mergeData;
+  A.authPickAttempt = pickAttempt;
+  A.authApplyData = applyData;
+  A.authApplyAttempt = applyAttempt;
+  A.authUpdateAccount = function () { /* UI layer fills this in */ };
+
+  A.handleAuthLost = function () {
+    if (A.closeModal) A.closeModal();
+    A.clearSession();
+    A.clearLocalProgress();
+    if (A.updateAccountChrome) A.updateAccountChrome();
+    if (A.updateSyncUI) A.updateSyncUI();
+    if (A.renderRoute) A.renderRoute({ keepScroll: true });
+    A.toast("Your sign-in expired. Sign in again to load your saved progress.");
+  };
+
+  A.finishAuthState = function () {
+    /* Called after session tokens are stored or removed. */
+    if (A.updateAccountChrome) A.updateAccountChrome();
+    if (A.updateSyncUI) A.updateSyncUI();
+  };
+})();
+
+/* ===== 96-account-ui.js ===== */
+/* Account page, auth forms, progress panel, account chrome */
+(function () {
+  var A = SP.app;
+  var U = SP.util;
+  var esc = U.esc;
+
+  var AUTH_RULES = [
+    { key: "len", label: "At least 8 characters", test: function (s) { return s.length >= 8; } },
+    { key: "lower", label: "One lowercase letter", test: function (s) { return /[a-z]/.test(s); } },
+    { key: "upper", label: "One uppercase letter", test: function (s) { return /[A-Z]/.test(s); } },
+    { key: "digit", label: "One number", test: function (s) { return /[0-9]/.test(s); } },
+    { key: "symbol", label: "One symbol", test: function (s) { return /[^A-Za-z0-9]/.test(s); } }
+  ];
+  function authIssues(pw) {
+    return AUTH_RULES.filter(function (r) { return !r.test(String(pw || "")); }).map(function (r) { return r.key; });
+  }
+  A.authPasswordIssues = authIssues;
+  A.authPolicyError = function (pw) {
+    var bad = authIssues(pw);
+    if (!bad.length) return "";
+    return "Password needs: " + AUTH_RULES.filter(function (r) { return bad.indexOf(r.key) >= 0; }).map(function (r) { return r.label.toLowerCase(); }).join(", ") + ".";
+  };
+  A.updateAuthRules = function (value) {
+    var ul = document.getElementById("signupRules");
+    if (!ul) return;
+    var bad = authIssues(value);
+    Array.prototype.forEach.call(ul.querySelectorAll("li[data-rule]"), function (li) {
+      var key = li.getAttribute("data-rule");
+      li.classList.toggle("ok", bad.indexOf(key) < 0);
+    });
+  };
+
+  A.authErrorText = function (e) {
+    var raw = String((e && e.message) || e || "");
+    var msg = raw.toLowerCase();
+    if (/invalid login credentials|invalid_credentials/.test(msg)) return "Email or password is incorrect.";
+    if (/user already registered|already been registered|already exists|email_exists/.test(msg)) return "An account with that email already exists. Sign in instead.";
+    if (/not confirmed|email_not_confirmed/.test(msg)) return "Check your email for a confirmation link, then sign in.";
+    if (/rate limit|too many/.test(msg)) return "Too many attempts. Wait a few minutes, then try again.";
+    if (/password should be at least|weak.?password/.test(msg)) return A.authPolicyError("") || "Use a stronger password that meets the rules.";
+    if (/invalid email|email address .*invalid|unable to validate email/.test(msg)) return "Enter a valid email address.";
+    if (/could not reach|network|failed to fetch/.test(msg)) return "Could not reach the account service. Check your connection and try again.";
+    return raw || "Something went wrong. Try again.";
+  };
+
+  function val(id) {
+    var el = document.getElementById(id);
+    return el ? String(el.value || "") : "";
+  }
+  function setMsg(text, kind) {
+    var el = document.getElementById("authMsg");
+    if (el) {
+      el.textContent = text || "";
+      el.className = "form-message" + (kind ? " is-" + kind : "");
+    } else if (text) {
+      A.toast(text);
+    }
+  }
+  function setBusyButton(action, busy, text) {
+    var el = document.querySelector('[data-action="' + action + '"]');
+    if (el) el.disabled = !!busy;
+    if (el && text) el.textContent = text;
+  }
+
+  /* ---------------- progress ---------------- */
+  A.progressStats = function () {
+    var best = SP.sections.map(function (s) { return A.bestArea(s.id); });
+    var attempted = best.filter(function (v) { return v != null; }).length;
+    var at70 = best.filter(function (v) { return v != null && v >= 70; }).length;
+    var readiness = Math.round(best.reduce(function (n, v) { return n + (v || 0); }, 0) / SP.sections.length);
+    return { readiness: readiness, attempted: attempted, at70: at70, runs: A.state.store.history.length };
+  };
+  function activeAttemptInfo() {
+    var a = A.state.attempt;
+    if (!a) return null;
+    var s = A.currentSection ? A.currentSection() : null;
+    if (!s) return null;
+    var total = a.sections.length;
+    var done = a.phase === "break" ? a.si + 1 : (a.phase === "test" ? a.si + (a.mode === "full" ? a.ii / s.count : 0) : a.si);
+    var pct = Math.max(0, Math.min(100, Math.round((a.mode === "full" ? done / total : (a.phase === "test" ? a.ii / s.count : (a.phase === "break" ? 1 : 0))) * 100)));
+    var text = a.mode === "full"
+      ? (a.phase === "test" ? "Section " + (a.si + 1) + " of " + total + " · question " + (a.ii + 1) + " of " + s.count : (a.phase === "break" ? s.name + " complete" : "Ready for " + s.name))
+      : (a.phase === "test" ? s.name + " · question " + (a.ii + 1) + " of " + s.count : (a.phase === "break" ? s.name + " complete" : "Ready for " + s.name));
+    return { pct: pct, text: text, kind: a.mode === "full" ? "Full assessment" : "Skill practice" };
+  }
+
+  A.syncStatusText = function () {
+    if (!A.state.session) return "Saved on this device only";
+    var st = A.state.cloud;
+    if (st.status === "saving") return "Saving to your account…";
+    if (st.status === "error") return "Not synced yet — retrying";
+    if (st.status === "offline" || (typeof navigator !== "undefined" && navigator.onLine === false)) return "Offline — saved on this device";
+    return "Synced to your account";
+  };
+  A.updateSyncUI = function () {
+    var txt = A.syncStatusText();
+    var state = !A.state.session ? "local" : (A.state.cloud.status === "saving" ? "working" : (A.state.cloud.status === "error" ? "error" : (A.state.cloud.status === "offline" ? "offline" : "ok")));
+    Array.prototype.forEach.call(document.querySelectorAll(".sync-status"), function (el) {
+      el.textContent = txt;
+      el.classList.remove("is-local", "is-ok", "is-working", "is-error", "is-offline");
+      el.classList.add("is-" + state);
+      el.setAttribute("data-state", state);
+    });
+    var syncBtn = document.querySelector('[data-action="cloud-sync"]');
+    if (syncBtn) syncBtn.disabled = !A.state.session || A.state.cloud.status === "saving";
+  };
+
+  A.progressPanelHTML = function (opts) {
+    opts = opts || {};
+    var st = A.progressStats();
+    var active = activeAttemptInfo();
+    var session = A.state.session;
+    var status = A.syncStatusText();
+    var statusState = !session ? "local" : (A.state.cloud.status === "saving" ? "working" : (A.state.cloud.status === "error" ? "error" : (A.state.cloud.status === "offline" ? "offline" : "ok")));
+    return '<section class="progress-panel" aria-label="Your progress">' +
+      '<div class="progress-panel__head"><div><p class="eyebrow">Your progress</p><h2 class="h3">Overall readiness</h2></div><div class="progress-value">' + st.readiness + '<span>%</span></div></div>' +
+      '<div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + st.readiness + '" aria-label="Overall readiness"><span style="width:' + st.readiness + '%"></span></div>' +
+      '<div class="progress-panel__meta"><span><strong>' + st.attempted + '</strong> of 12 areas tried</span><span><strong>' + st.at70 + '</strong> at 70+</span><span><strong>' + st.runs + '</strong> runs saved</span><span class="sync-status is-' + statusState + '" data-state="' + statusState + '">' + esc(status) + '</span></div>' +
+      (active ? '<div class="progress-active"><div class="progress-active__head"><div><span class="progress-active__kind">' + esc(active.kind) + '</span><span>' + esc(active.text) + '</span></div><a href="#/test">Resume →</a></div><div class="progress-track progress-track--small"><span style="width:' + active.pct + '%"></span></div></div>' : "") +
+      (!session && !opts.hideCta ? '<div class="progress-panel__cta"><span>This progress is on this browser only.</span><a href="#/account/signup">Create a free account to keep it on every device →</a></div>' : "") +
+      '</section>';
+  };
+
+  A.accountBannerHTML = function () {
+    if (A.state.session) return "";
+    return '<div class="account-banner"><span class="account-banner__icon">' + A.icon("account") + '</span>' +
+      '<div class="account-banner__copy"><strong>Keep this progress on every device.</strong><span>Create a free account and your scores, history and unfinished runs follow you. It is optional — the app still works without one.</span></div>' +
+      '<div class="account-banner__actions"><a class="btn btn--primary btn--small" href="#/account/signup">Create account</a><a class="btn btn--ghost btn--small" href="#/account/login">Sign in</a></div></div>';
+  };
+
+  A.areaProgressListHTML = function () {
+    return '<div class="area-progress-list">' + SP.sections.map(function (s) {
+      var best = A.bestArea(s.id);
+      var v = best == null ? 0 : best;
+      return '<div class="area-progress-row"><div class="area-progress-name"><span class="dot" style="background:' + s.color + '"></span>' + esc(s.name) + '</div><div class="area-progress-bar"><span style="width:' + v + '%;background:' + s.color + '"></span></div><div class="area-progress-score">' + (best == null ? "—" : best) + '</div></div>';
+    }).join("") + '</div>';
+  };
+
+  /* ---------------- auth forms ---------------- */
+  A.authFormHTML = function (mode) {
+    var signup = mode !== "login";
+    var localProgress = A.hasLocalProgress();
+    var tabs = '<div class="auth-tabs" role="tablist"><a class="auth-tab' + (signup ? " is-active" : "") + '" href="#/account/signup" role="tab" aria-selected="' + signup + '">Create account</a><a class="auth-tab' + (!signup ? " is-active" : "") + '" href="#/account/login" role="tab" aria-selected="' + !signup + '">Sign in</a></div>';
+    if (signup) {
+      return '<div class="auth-card">' + tabs +
+        '<h2 class="h3">Create your free account</h2><p class="small muted" style="margin:5px 0 18px">Save your scores, history and unfinished runs so you can pick up where you left off.</p>' +
+        (localProgress ? '<div class="auth-note">Your current progress on this device will be added to your new account.</div>' : "") +
+        '<form class="auth-form" id="signupForm" novalidate autocomplete="on">' +
+        '<div class="field"><label for="signupEmail">Email</label><input id="signupEmail" name="email" type="email" autocomplete="email" spellcheck="false" placeholder="you@example.com" maxlength="254"></div>' +
+        '<div class="field"><label for="signupPassword">Password</label><input id="signupPassword" name="password" type="password" autocomplete="new-password" placeholder="Choose a strong password"></div>' +
+        '<ul class="pw-rules" id="signupRules" aria-label="Password requirements">' + AUTH_RULES.map(function (r) { return '<li data-rule="' + r.key + '">' + esc(r.label) + '</li>'; }).join("") + '</ul>' +
+        '<div class="field"><label for="signupPassword2">Confirm password</label><input id="signupPassword2" name="password2" type="password" autocomplete="new-password" placeholder="Type it again"></div>' +
+        '<div class="form-message" id="authMsg" role="status" aria-live="polite"></div>' +
+        '<button class="btn btn--primary btn--block btn--large" type="button" data-action="auth-signup">Create account</button>' +
+        '</form>' +
+        '<p class="auth-help">Already have an account? <a href="#/account/login">Sign in</a>.</p></div>';
+    }
+    return '<div class="auth-card">' + tabs +
+      '<h2 class="h3">Welcome back</h2><p class="small muted" style="margin:5px 0 18px">Sign in to load your saved progress.</p>' +
+      '<form class="auth-form" id="loginForm" novalidate autocomplete="on">' +
+      '<div class="field"><label for="loginEmail">Email</label><input id="loginEmail" name="email" type="email" autocomplete="email" spellcheck="false" placeholder="you@example.com" maxlength="254"></div>' +
+      '<div class="field"><label for="loginPassword">Password</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Your password"></div>' +
+      (localProgress ? '<label class="checkbox-row"><input type="checkbox" id="loginMerge" checked> Merge this browser\'s local practice progress into this account</label><p class="small muted" style="margin:-4px 0 10px;line-height:1.45">Leave this unticked to replace this browser\'s local progress with the account\'s progress.</p>' : "") +
+      '<div class="form-message" id="authMsg" role="status" aria-live="polite"></div>' +
+      '<button class="btn btn--primary btn--block btn--large" type="button" data-action="auth-login">Sign in</button>' +
+      '</form><p class="auth-help">New to Smart Persona? <a href="#/account/signup">Create an account</a>.</p></div>';
+  };
+
+  A.accountPageHTML = function (param) {
+    var session = A.state.session;
+    if (session) {
+      var email = session.email || "";
+      var initial = (email.charAt(0) || "A").toUpperCase();
+      var status = A.syncStatusText();
+      var statusState = A.state.cloud.status === "saving" ? "working" : (A.state.cloud.status === "error" ? "error" : (A.state.cloud.status === "offline" ? "offline" : "ok"));
+      return '<div class="page account-page">' +
+        '<div class="page-head"><div><p class="eyebrow">Account</p><h1 class="h1">Your progress follows you.</h1><p class="lede">Your scores, history and unfinished runs are saved to this account. Sign in on another device to pick them up.</p></div>' +
+        '<div class="btn-row"><button class="btn btn--soft btn--small" type="button" data-action="cloud-sync"' + (A.state.cloud.status === "saving" ? " disabled" : "") + '>' + A.icon("refresh") + ' Sync now</button><button class="btn btn--ghost btn--small" type="button" data-action="auth-logout">Sign out</button></div></div>' +
+        '<div class="account-layout"><div class="stack">' +
+        '<div class="account-card"><span class="account-avatar" aria-hidden="true">' + esc(initial) + '</span><div class="account-card__copy"><p class="eyebrow" style="margin:0 0 4px">Signed in</p><h2 class="h3" style="margin:0">' + esc(email) + '</h2><p class="small muted" style="margin:4px 0 0">Your practice progress is synced to this account. <span class="sync-status is-' + statusState + '" data-state="' + statusState + '">' + esc(status) + '</span></p></div></div>' +
+        A.progressPanelHTML() +
+        '<div class="card"><div class="card-title">' + A.icon("trend") + ' Progress by area</div>' + A.areaProgressListHTML() + '</div>' +
+        '</div><aside class="stack">' +
+        '<div class="card"><div class="card-title">' + A.icon("lock") + ' What syncs</div><ul class="rule-list">' +
+        '<li>Your scores and saved practice runs.</li><li>Your practice map, checklist and unfinished test.</li><li>The timed-mode setting.</li></ul><p class="small muted" style="margin:12px 0 0;line-height:1.55">Your AI provider key and model choice stay on this device and are never uploaded.</p></div>' +
+        '<div class="card"><div class="card-title">' + A.icon("info") + ' Signing out</div><p class="small muted" style="margin:0;line-height:1.6">Signing out clears the local copy on this browser. Your progress stays on the server until you sign back in.</p></div>' +
+        '<div class="key-promo"><h3>Keep the momentum</h3><p>Progress is saved automatically as you practise. The Sync now button checks the account right away.</p><a class="btn btn--amber btn--small" href="#/home">Back to home</a></div>' +
+        '</aside></div></div>';
+    }
+    var mode = param === "login" ? "login" : "signup";
+    return '<div class="page account-page">' +
+      '<div class="page-head"><div><p class="eyebrow">Account</p><h1 class="h1">Keep your progress.</h1><p class="lede">Create a free account and keep your scores, history and unfinished runs when you switch device. The app still works without one.</p></div></div>' +
+      '<div class="account-layout"><div class="stack">' + A.authFormHTML(mode) + '</div><aside class="stack">' + A.progressPanelHTML({ hideCta: true }) +
+      '<div class="card"><div class="card-title">' + A.icon("lock") + ' What an account keeps</div><ul class="rule-list">' +
+      '<li>Your scores and practice runs, so you can review them later.</li><li>Your unfinished run, so you can resume on another device.</li><li>Your checklist and timed-mode setting.</li></ul><p class="small muted" style="margin:12px 0 0;line-height:1.55">Your AI provider key is never uploaded or stored in your account.</p></div>' +
+      '<div class="card"><div class="card-title">' + A.icon("info") + ' A simple account</div><p class="small muted" style="margin:0;line-height:1.6">Sign-in uses Supabase Auth. You need an email address and password; your progress is stored behind row-level security so only your account can read it.</p></div>' +
+      '</aside></div></div>';
+  };
+
+  /* ---------------- auth actions ---------------- */
+  A.authSignUp = async function () {
+    if (A.state.authBusy) return;
+    var email = val("signupEmail").trim().toLowerCase();
+    var p1 = val("signupPassword");
+    var p2 = val("signupPassword2");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254) { setMsg("Enter a valid email address.", "error"); return; }
+    var policy = A.authPolicyError(p1);
+    if (policy) { setMsg(policy, "error"); return; }
+    if (p1 !== p2) { setMsg("The two passwords do not match.", "error"); return; }
+    A.state.authBusy = true;
+    setBusyButton("auth-signup", true, "Creating account…");
+    setMsg("Creating your account…", "info");
+    var signed = false;
+    try {
+      var res = await A.authSignUpRemote(email, p1);
+      if (!res.confirmed) {
+        setMsg(res.existing ? "An account with that email may already exist. Try signing in instead." : "Check your email for a confirmation link, then sign in.", "info");
+        setBusyButton("auth-signup", false, "Create account");
+        A.state.authBusy = false;
+        return;
+      }
+      signed = true;
+      A.state.store.dirty = true;
+      if (A.state.attempt) A.state.store.attemptDirty = true;
+      A.saveStoreLocal();
+      A.state.cloud.rowExists = false;
+      A.finishAuthState();
+      var synced = true;
+      try {
+        await A.reconcileCloud({ quiet: true });
+      } catch (e) { synced = false; }
+      A.toast(synced ? "Account created. Your progress is saved." : "Account created. Your progress will sync when the connection returns.");
+      A.state.authBusy = false;
+      A.renderRoute({ keepScroll: true });
+    } catch (e) {
+      A.state.authBusy = false;
+      if (signed) {
+        A.toast("Account created, but progress could not sync yet. Use Sync now on the account page.");
+        A.renderRoute({ keepScroll: true });
+      } else {
+        setMsg(A.authErrorText(e), "error");
+        setBusyButton("auth-signup", false, "Create account");
+      }
+    }
+  };
+
+  A.authSignIn = async function () {
+    if (A.state.authBusy) return;
+    var email = val("loginEmail").trim().toLowerCase();
+    var pass = val("loginPassword");
+    if (!email || !pass) { setMsg("Enter your email and password.", "error"); return; }
+    var mergeEl = document.getElementById("loginMerge");
+    var merge = !!(mergeEl && mergeEl.checked);
+    var localProgress = A.hasLocalProgress();
+    A.state.authBusy = true;
+    setBusyButton("auth-login", true, "Signing in…");
+    setMsg("Signing in…", "info");
+    var signed = false;
+    var syncPending = false;
+    try {
+      await A.authSignInRemote(email, pass);
+      signed = true;
+      var token = await A.authEnsureToken();
+      var row;
+      try { row = await A.authFetchRow(token); }
+      catch (fetchErr) {
+        A.clearSession();
+        signed = false;
+        throw fetchErr;
+      }
+      A.state.cloud.rowExists = !!row;
+      if (merge && localProgress) {
+        var mergedData = row ? A.authMergeData(A.cloudData(), row.data) : A.cloudData();
+        var mergedAttempt = row ? A.authPickAttempt(A.state.attempt, row.attempt) : A.state.attempt;
+        A.authApplyData(mergedData);
+        A.authApplyAttempt(mergedAttempt);
+        A.state.store.dirty = true;
+        A.state.store.attemptDirty = true;
+        A.saveStoreLocal();
+        try { await A.pushLocalChanges(); } catch (e) { syncPending = true; }
+      } else {
+        if (row) {
+          A.authApplyData(row.data);
+          A.authApplyAttempt(row.attempt || null);
+        } else {
+          A.clearLocalProgress();
+        }
+        A.state.store.dirty = false;
+        A.state.store.attemptDirty = false;
+        A.saveStoreLocal();
+        A.state.cloud.status = "saved";
+      }
+      A.finishAuthState();
+      A.toast(syncPending ? "Signed in. The merged progress will finish syncing automatically." : "Signed in. Your progress is ready.");
+      A.state.authBusy = false;
+      A.renderRoute({ keepScroll: true });
+    } catch (e) {
+      A.state.authBusy = false;
+      if (signed) {
+        A.toast("Signed in, but progress could not load yet. Use Sync now on the account page.");
+        A.finishAuthState();
+        A.renderRoute({ keepScroll: true });
+      } else {
+        setMsg(A.authErrorText(e), "error");
+        setBusyButton("auth-login", false, "Sign in");
+      }
+    }
+  };
+
+  A.authSignOut = async function () {
+    if (!A.state.session) return;
+    if (A.state.store.dirty || A.state.store.attemptDirty) {
+      try { await A.pushLocalChanges(); } catch (e) {}
+      if (A.state.store.dirty || A.state.store.attemptDirty) {
+        if (!window.confirm("Some of your latest progress could not be saved. Sign out and lose those changes on this device? Your account's last saved copy stays.")) return;
+      }
+    }
+    await A.authSignOutRemote();
+    A.clearSession();
+    A.clearLocalProgress();
+    A.finishAuthState();
+    A.toast("Signed out. Your progress stays in your account.");
+    A.go("#/account/login");
+  };
+
+  A.authSyncNow = async function () {
+    if (!A.state.session) return;
+    try {
+      await A.reconcileCloud({ quiet: false });
+    } catch (e) {
+      A.toast("Could not sync yet: " + A.authErrorText(e));
+    }
+  };
+
+  A.handleAccountAction = function (action) {
+    if (action === "auth-signup") { A.authSignUp(); return true; }
+    if (action === "auth-login") { A.authSignIn(); return true; }
+    if (action === "auth-logout") { A.authSignOut(); return true; }
+    if (action === "cloud-sync") { A.authSyncNow(); return true; }
+    return false;
+  };
+
+  /* ---------------- topbar / chrome ---------------- */
+  A.updateAccountChrome = function () {
+    var chip = document.getElementById("accountChip");
+    if (!chip) return;
+    var session = A.state.session;
+    var email = session && session.email ? session.email : "";
+    var avatar = document.getElementById("accountChipAvatar");
+    var text = document.getElementById("accountChipText");
+    chip.setAttribute("href", session ? "#/account" : "#/account/login");
+    chip.classList.toggle("is-on", !!session);
+    if (session) {
+      chip.title = email;
+      chip.setAttribute("aria-label", "Account: " + email);
+      if (avatar) { avatar.textContent = (email.charAt(0) || "A").toUpperCase(); }
+      if (text) text.textContent = "Account";
+    } else {
+      chip.title = "Sign in or create an account";
+      chip.setAttribute("aria-label", "Sign in or create an account");
+      if (avatar) avatar.innerHTML = A.icon("user");
+      if (text) text.textContent = "Sign in";
+    }
+  };
+})();
+
 /* ===== 95-main.js ===== */
 /* Router, settings modal, event handling and boot */
 (function () {
@@ -4983,6 +5963,8 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
   };
 
   A.syncChrome = function () {
+    if (A.updateAccountChrome) A.updateAccountChrome();
+    if (A.updateSyncUI) A.updateSyncUI();
     var key = A.hasAI();
     var chip = document.getElementById("aiChip");
     var chipText = document.getElementById("aiChipText");
@@ -5002,6 +5984,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     if (page === "home") return "Home";
     if (page === "assessment") return "Full assessment";
     if (page === "practice") return "Practice";
+    if (page === "account") return "Account";
     if (page === "intro") return SP.sectionById[param] ? SP.sectionById[param].name : "Practice";
     if (page === "test") {
       if (A.state.attempt) return A.currentSection().name;
@@ -5019,7 +6002,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     opts = opts || {};
     var r = A.parseHash();
     var page = r.page;
-    if (!["home", "assessment", "practice", "intro", "test", "results", "interview", "mockcall", "testday", "settings"].includes(page)) page = "home";
+    if (!["home", "assessment", "practice", "account", "intro", "test", "results", "interview", "mockcall", "testday", "settings"].includes(page)) page = "home";
     var prevPage = A.state.page;
     if (page !== prevPage) {
       A.stopSpeech();
@@ -5033,6 +6016,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     if (page === "home") html = A.homeHTML();
     else if (page === "assessment") html = A.assessmentHTML();
     else if (page === "practice") html = A.practiceHTML();
+    else if (page === "account") html = A.accountPageHTML(r.param);
     else if (page === "intro") {
       var s = SP.sectionById[r.param];
       if (s) html = A.introHTML(s);
@@ -5209,6 +6193,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     if (action === "reset-progress") { A.resetProgress(); return; }
     if (action === "discard-attempt") { A.discardAttempt(); return; }
     if (action === "quit-test") { A.leaveTest(); return; }
+    if (A.handleAccountAction && A.handleAccountAction(action, el)) return;
     if (action === "start-full") { A.startAttempt("full"); return; }
     if (action === "start-area") { A.startAttempt("area", area); return; }
     if (action === "retake-full") { A.startAttempt("full"); return; }
@@ -5291,6 +6276,10 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
   A.handleInput = function (e) {
     var t = e.target;
     if (!t || !t.id) return;
+    if (t.id === "signupPassword") {
+      if (A.updateAuthRules) A.updateAuthRules(t.value);
+      return;
+    }
     if (t.id === "typingInput" || t.id === "answerInput") {
       if (!A.state.attempt || !A.state.attempt.current) return;
       A.state.attempt.current.draft = t.value;
@@ -5329,6 +6318,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
   A.boot = function () {
     A.loadStore();
     A.loadAttempt();
+    if (A.loadSession) A.loadSession();
     A.hydrateIcons(document);
     A.syncChrome();
     document.addEventListener("click", A.handleClick);
@@ -5342,7 +6332,17 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
       if (e.target && e.target.id === "typingInput") { e.preventDefault(); }
     });
     document.addEventListener("submit", function (e) {
-      if (e.target && e.target.closest && e.target.closest(".settings-form")) e.preventDefault();
+      var form = e.target;
+      if (!form) return;
+      if (form.closest && form.closest(".settings-form")) { e.preventDefault(); return; }
+      if (form.classList && form.classList.contains("auth-form")) {
+        e.preventDefault();
+        if (form.id === "signupForm") A.authSignUp();
+        else if (form.id === "loginForm") A.authSignIn();
+      }
+    });
+    window.addEventListener("online", function () {
+      if (A.state.session) A.reconcileCloud({ quiet: true }).catch(function () {});
     });
     var menu = document.getElementById("menuBtn");
     var scrim = document.getElementById("scrim");
@@ -5358,6 +6358,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     } else {
       A.renderRoute();
     }
+    if (A.state.session) A.reconcileCloud({ quiet: true }).catch(function () {});
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", A.boot);

@@ -76,7 +76,7 @@ export const apps: AppEntry[] = [
     shortName: "Smart Persona",
     exam: "Assessment practice · 12 areas",
     description:
-      "Practise the reasoning, perception, chat, typing, spoken and interview skills used in customer-service assessments. Each section is timed, scored and reviewed after every run, with fresh questions on each retake. Optional AI interview and mock-call practice uses your own provider key.",
-    features: ["12 areas", "Timed and scored", "Answer-by-answer review", "Bring your own AI key"],
+      "Practise the reasoning, perception, chat, typing, spoken and interview skills used in customer-service assessments. Each section is timed, scored and reviewed after every run, with fresh questions on each retake. A free account keeps your progress across devices. Optional AI interview and mock-call practice uses your own provider key.",
+    features: ["12 areas", "Timed and scored", "Answer-by-answer review", "Free account sync", "Bring your own AI key"],
   },
 ];

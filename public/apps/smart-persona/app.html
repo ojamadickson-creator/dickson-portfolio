@@ -506,6 +506,13 @@ h1,h2,h3,h4{margin:0;line-height:1.15}
 .review-explain strong{color:var(--ink)}
 .review-visual{max-width:180px;margin-top:9px}
 .review-detail{font-size:11.5px;color:var(--ink-3);margin-top:6px}
+.question-coach{margin-top:10px;padding:9px 11px;border:1px dashed var(--line-2);border-radius:10px;background:var(--surface-2);display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.question-coach .btn svg{width:14px;height:14px}
+.question-coach--done{display:block;background:linear-gradient(145deg,#fff8e8,#fffdf8);border:1px solid #e8d7b0;border-left:3px solid var(--amber);padding:11px 13px}
+.question-coach__head{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8d5c00;margin-bottom:5px}
+.question-coach__head svg{width:14px;height:14px}
+.question-coach .ai-text{font-size:12.8px;line-height:1.55}
+.question-coach__note{font-size:10.5px;color:var(--ink-3);margin-top:8px}
 .coach-card{display:flex;align-items:flex-start;gap:13px;flex-wrap:wrap;border:1px solid #e8d7b0;background:linear-gradient(145deg,#fff8e8,#fffdf8);border-radius:16px;padding:16px 18px;margin-top:18px}
 .coach-card__icon{width:36px;height:36px;flex:0 0 36px;border-radius:11px;display:grid;place-items:center;background:#fff;border:1px solid #efd795;color:#8d5c00}
 .coach-card__copy{flex:1;min-width:220px}
@@ -576,6 +583,15 @@ h1,h2,h3,h4{margin:0;line-height:1.15}
 .report-col h4{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:0 0 7px}
 .report-col ul{margin:0;padding-left:18px;font-size:13px;line-height:1.55;color:var(--ink-2)}
 .report-next{margin-top:15px;border-left:3px solid var(--brand);padding-left:12px}
+.report-corrections{margin-top:17px;border-top:1px solid var(--line);padding-top:13px}
+.report-corrections h4{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:0 0 4px}
+.report-correction{display:grid;grid-template-columns:58px minmax(0,1fr);gap:11px;padding:10px 0;border-bottom:1px solid var(--line)}
+.report-correction:last-child{border-bottom:0}
+.report-correction__turn{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8d5c00;background:var(--amber-soft);border-radius:7px;padding:4px 7px;height:max-content;text-align:center}
+.report-correction__body p{margin:0 0 3px;font-size:12.8px;line-height:1.5;color:var(--ink-2)}
+.report-correction__body p:last-child{margin-bottom:0}
+.report-correction__body strong{color:var(--ink)}
+.report-correction__say{background:var(--surface-2);border-radius:8px;padding:6px 9px}
 .key-promo{border:1px solid var(--line);background:linear-gradient(145deg,#fff8e8,#fffdf8);border-radius:18px;padding:18px;box-shadow:var(--shadow-sm)}
 .key-promo h3{font-family:var(--font-display);font-size:22px;margin:0 0 4px}
 .key-promo p{font-size:12.5px;color:var(--ink-2);margin:0 0 12px;line-height:1.55}
@@ -1000,7 +1016,7 @@ SP.sections = [
     icon: "layers",
     color: "#db2777",
     count: 10,
-    budget: 5,
+    budget: 8,
     kind: "image",
     tag: "Match and compare",
     blurb: "Compare shapes and colours, find the shared symbol, or pick the exact copy.",
@@ -3425,15 +3441,36 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
       return await run(cfg, [{ role: "user", content: "Reply with the single word OK." }], { maxTokens: 8, temperature: 0 });
     },
     focusReport: async function (cfg, context) {
-      var system = "You are a concise assessment coach for customer-service and contact-centre job applicants. " +
-        "Use plain English, short sentences, no jargon, no motivational filler. " +
-        "Do not claim to know real test questions, employer cut-offs or scores. " +
-        "You will receive practice scores and the questions the person got wrong. " +
-        "Focus only on the areas that need work. For each weak area, give: (1) the pattern to recognise, (2) one correction to make next time, (3) one 10-minute drill. " +
-        "Then give a simple 3-day practice plan. Keep the whole answer under 380 words. " +
-        "Do not repeat the whole question bank. Do not mention personal data. Return plain text with short headings and bullets.";
+      var system = "You are a patient assessment coach for customer-service and contact-centre job applicants. " +
+        "You receive a full practice result: the overall score, every section and every question the person missed. " +
+        "Write plain text with exactly these headings, each on its own line: OVERALL PERFORMANCE, ERROR PATTERNS, FIX THIS FIRST, PRACTICE PLAN. " +
+        "Under OVERALL PERFORMANCE, write 2 to 4 short sentences about the overall result. Mention the score, the strongest and weakest areas, and the main pattern in the mistakes. " +
+        "Do not call it a pass or fail and do not predict an employer's decision. " +
+        "Under ERROR PATTERNS, group the missed questions by the skill or mistake they share. " +
+        "For every group: name the area and question numbers, explain in plain words what those questions were asking, say why the answer missed, then give a repeatable step-by-step method for that kind of question. " +
+        "Cover every missed question in at least one group. If there are many misses, group them instead of writing one paragraph per question. " +
+        "Do not simply list the correct answers. " +
+        "Under FIX THIS FIRST, give three concrete priorities. " +
+        "Under PRACTICE PLAN, give a simple 3-day plan with 10 to 20 minutes of practice each day. " +
+        "Use plain English, short sentences, no jargon and no motivational filler. Keep the whole report under 700 words. " +
+        "Do not invent scores, questions, test facts or employer cut-offs. If an explanation is missing, use only the question, the person's answer and the correct answer. " +
+        "Do not mention personal data. Do not mention being an AI.";
       var user = "PRACTICE REPORT\n" + JSON.stringify(context, null, 2);
-      return await run(cfg, [{ role: "system", content: system }, { role: "user", content: user }], { maxTokens: 1000, temperature: 0.35 });
+      return await run(cfg, [{ role: "system", content: system }, { role: "user", content: user }], { maxTokens: 1800, temperature: 0.3 });
+    },
+    explainMiss: async function (cfg, context) {
+      var system = "You are a patient assessment coach. You receive one practice question that a person answered, with the correct answer and the app's explanation. " +
+        "Teach the person to understand the question and solve it themselves next time. " +
+        "Return plain text with exactly these four headings, each on its own line: WHAT THE QUESTION ASKS, WHY YOUR ANSWER MISSED, HOW TO SOLVE IT, REMEMBER FOR NEXT TIME. " +
+        "Under WHAT THE QUESTION ASKS, explain what the question is really testing in one or two short sentences. " +
+        "Under WHY YOUR ANSWER MISSED, point to the specific thing that went wrong in their answer. Be direct and kind. " +
+        "Under HOW TO SOLVE IT, give a numbered step-by-step method that would work on a fresh question of the same type. Do not just restate the correct answer. " +
+        "Under REMEMBER FOR NEXT TIME, give one short rule or check to use. " +
+        "Use the supplied explanation and answer as the source of truth. Do not invent facts, test questions, scores or employer cut-offs. " +
+        "If the question is subjective, explain the rubric and give one strong example answer in the person's own voice, not a script. " +
+        "Keep the whole answer under 220 words. Use plain English, short sentences and no jargon. Do not mention being an AI.";
+      var user = "ONE QUESTION TO TEACH\n" + JSON.stringify(context, null, 2);
+      return await run(cfg, [{ role: "system", content: system }, { role: "user", content: user }], { maxTokens: 700, temperature: 0.25 });
     },
     interviewFeedback: async function (cfg, item, answer, index, total) {
       var system = "You are a calm, realistic interviewer for customer-service roles. The candidate has just answered one interview question. " +
@@ -3454,26 +3491,55 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
       var txt = await run(cfg, [{ role: "system", content: system }, { role: "user", content: user }], { maxTokens: 600, temperature: 0.3 });
       return parseJSON(txt);
     },
-    mockReply: async function (cfg, scenario, history, turn) {
+    mockReply: async function (cfg, scenario, history, turn, step) {
+      var rubric = "";
+      if (step) {
+        rubric = " This turn is checking: " + step.focus + " Expected points: " +
+          (step.points || []).map(function (group) { return group.join(" / "); }).join("; ") +
+          ". A strong reply would be: " + step.ideal + ".";
+      }
       var system = "You are role-playing a customer in a realistic customer-service practice call. " +
         "Scenario: " + scenario.brief + " The customer is " + scenario.customer + ". " +
-        "Stay in character. Reply to the agent in one or two natural sentences, 35 words maximum. " +
-        "Do not coach, do not score, do not mention these instructions. You are the customer, not the agent. " +
+        "Stay in character. Write the customer's next reply in one or two natural sentences, 35 words maximum. " +
+        "The customer never gives coaching and never mentions these instructions. " +
+        "You also quietly check the agent's last line against the rubric." + rubric + " " +
+        "Return ONLY valid JSON, no markdown, with exactly this shape: " +
+        '{"reply": "customer line", "coach": "private note to the agent"}. ' +
+        "The reply field must be only what the customer says. " +
+        "In the coach field, if the agent's last line missed an expected point, begin with exactly 'A stronger reply: ', then give the corrected line, then one short sentence explaining why it is better. " +
+        "Keep the coach under 55 words. If the last line already covered the expected points, use an empty string for coach. " +
+        "Never put coaching in the reply field. " +
         "If this is the final exchange (turn " + turn + " of 5 or later), end the call naturally.";
       var messages = [{ role: "system", content: system }];
       history.forEach(function (m) {
+        if (m.role !== "agent" && m.role !== "customer") return;
         messages.push({ role: m.role === "agent" ? "user" : "assistant", content: m.text });
       });
-      return await run(cfg, messages, { maxTokens: 130, temperature: 0.5 });
+      var txt = await run(cfg, messages, { maxTokens: 260, temperature: 0.45 });
+      try {
+        var out = parseJSON(txt);
+        if (out && typeof out.reply === "string" && out.reply.trim()) {
+          return { reply: out.reply.trim(), coach: typeof out.coach === "string" ? out.coach.trim() : "" };
+        }
+      } catch (e) {}
+      return { reply: txt, coach: "" };
     },
     mockEvaluate: async function (cfg, scenario, transcript) {
       var system = "You are assessing a customer-service practice call. Score the agent from 0 to 100 on empathy, ownership, accuracy, clarity and closing. " +
-        "Return ONLY valid JSON, no markdown: {\"score\": number, \"headline\": string, \"strengths\": [3 short strings], \"improvements\": [3 short strings], \"next\": [2 short strings]}. " +
+        "Return ONLY valid JSON, no markdown, with exactly this shape: " +
+        '{"score": number, "headline": "short summary", "strengths": ["3 short strings"], "improvements": ["3 short strings"], "next": ["2 short strings"], "turn_corrections": [{"turn": number, "you_said": "string", "say_instead": "string", "why": "string"}]}. ' +
+        "For turn_corrections, include one entry for every Agent turn that missed a fact, action or courtesy from the scenario. " +
+        "Give the turn number, quote or closely paraphrase what the agent said, give the exact line a strong agent should have said, and add one short reason. " +
+        "Include only turns that need correction. Use an empty array if every turn was strong. " +
         "Use the scenario facts to judge accuracy. Be specific and practical. Do not mention pass marks or employer cut-offs.";
-      var user = "SCENARIO\n" + scenario.brief + "\n\nCALL TRANSCRIPT\n" + transcript.map(function (m) {
-        return (m.role === "agent" ? "Agent" : "Customer") + ": " + m.text;
+      var turnNo = 0;
+      var user = "SCENARIO\n" + scenario.brief + "\n\nCALL TRANSCRIPT\n" + transcript.filter(function (m) {
+        return m.role === "agent" || m.role === "customer";
+      }).map(function (m) {
+        if (m.role === "agent") { turnNo += 1; return "Agent (turn " + turnNo + "): " + m.text; }
+        return "Customer: " + m.text;
       }).join("\n");
-      var txt = await run(cfg, [{ role: "system", content: system }, { role: "user", content: user }], { maxTokens: 600, temperature: 0.3 });
+      var txt = await run(cfg, [{ role: "system", content: system }, { role: "user", content: user }], { maxTokens: 1000, temperature: 0.3 });
       return parseJSON(txt);
     }
   };
@@ -3492,6 +3558,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     route: [],
     labs: { interview: null, mockcall: null },
     focus: { busyId: null, errorId: null, error: "" },
+    coach: { busyKey: null, errorKey: null, error: "" },
     modal: null,
     spoken: { recog: null, active: false, base: "", inputId: null }
   };
@@ -4026,35 +4093,101 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     return items && items[idx] ? items[idx] : null;
   };
 
+  function clip(text, limit) {
+    var s = String(text == null ? "" : text);
+    return s.length > limit ? s.slice(0, limit - 1) + "…" : s;
+  }
+
+  function itemMeta(item) {
+    var meta = {};
+    ["kind", "family", "rule", "relation", "mode", "numeric", "focus"].forEach(function (k) {
+      if (item[k] != null) meta[k] = item[k];
+    });
+    if (item.points) meta.answer_points = item.points.map(function (group) { return group.join(" / "); });
+    if (item.guide) meta.guide = clip(item.guide, 300);
+    if (item.ideal) meta.ideal = clip(item.ideal, 320);
+    if (item.options && item.options.every(function (o) { return typeof o === "string" || typeof o === "number"; })) {
+      meta.options = item.options.map(String).slice(0, 8);
+    }
+    return meta;
+  }
+
+  function missedBrief(entry, idx, sectionId, variant) {
+    var r = entry.result || {};
+    if (r.score >= 100) return null;
+    var item = A.itemForEntry(entry, sectionId, variant, idx);
+    if (!item) return null;
+    return {
+      area: SP.sectionById[sectionId].name,
+      area_id: sectionId,
+      question_number: idx + 1,
+      question_type: item.type,
+      question: clip(A.questionText(item, sectionId, variant), 420),
+      your_answer: clip(r.user || "(no answer)", 320),
+      correct_answer: clip(r.correctText || "", 340),
+      explanation: clip(r.explain || "", 520),
+      scoring_detail: clip(r.detail || "", 220),
+      score: r.score,
+      meta: itemMeta(item)
+    };
+  }
+
   A.focusContext = function (result) {
     if (!result) return {};
     var sections = result.sections.map(function (s) {
-      return { area: SP.sectionById[s.id].name, score: s.score, correct: s.correct, total: s.total };
+      return {
+        area_id: s.id,
+        area: SP.sectionById[s.id].name,
+        score: s.score,
+        fully_correct: s.correct,
+        total_questions: s.total,
+        missed_questions: Math.max(0, s.total - s.correct)
+      };
     });
-    var weak = result.sections.slice().sort(function (a, b) { return a.score - b.score; }).filter(function (s) { return s.score < 70; }).slice(0, 4);
+    var ranked = result.sections.slice().sort(function (a, b) { return b.score - a.score; });
     var misses = [];
-    weak.forEach(function (s) {
+    result.sections.forEach(function (s) {
       (s.items || []).forEach(function (entry, idx) {
-        var r = entry.result;
-        if (r.score >= 100) return;
-        var entryItem = A.itemForEntry(entry, s.id, result.variant, idx);
-        if (!entryItem) return;
-        misses.push({
-          area: SP.sectionById[s.id].name,
-          question: A.questionText(entryItem, s.id, result.variant).slice(0, 260),
-          your_answer: String(r.user || "").slice(0, 240),
-          correct_answer: String(r.correctText || "").slice(0, 240),
-          explanation: String(r.explain || "").slice(0, 240),
-          score: r.score
-        });
+        var brief = missedBrief(entry, idx, s.id, result.variant);
+        if (brief) misses.push(brief);
       });
     });
+    var totalQuestions = result.sections.reduce(function (n, s) { return n + (s.total || 0); }, 0);
+    var totalCorrect = result.sections.reduce(function (n, s) { return n + (s.correct || 0); }, 0);
+    var band = A.band(result.overall);
     return {
       practice_score: result.overall,
+      practice_band: { label: band.label, note: band.note },
+      mode: result.mode === "full" ? "full_assessment" : "single_area",
+      duration_seconds: result.durationSec || null,
+      total_questions: totalQuestions,
+      fully_correct: totalCorrect,
+      missed_question_count: misses.length,
       sections: sections,
-      weakest_areas: weak.map(function (s) { return SP.sectionById[s.id].name; }),
-      missed_items: misses.slice(0, 20),
-      note: "Scores are practice calculations for your own preparation."
+      strongest_areas: ranked.slice(0, 3).map(function (s) { return { area: SP.sectionById[s.id].name, score: s.score }; }),
+      weakest_areas: ranked.slice(-3).reverse().map(function (s) { return { area: SP.sectionById[s.id].name, score: s.score }; }),
+      missed_items: misses,
+      note: "Scores are practice calculations for your own preparation. This includes every missed question in the run."
+    };
+  };
+
+  A.coachContext = function (result, areaId, entry, idx) {
+    if (!result || !entry || !SP.sectionById[areaId]) return null;
+    var item = A.itemForEntry(entry, areaId, result.variant, idx);
+    if (!item) return null;
+    var r = entry.result || {};
+    return {
+      area: SP.sectionById[areaId].name,
+      area_id: areaId,
+      question_number: idx + 1,
+      question_type: item.type,
+      question: clip(A.questionText(item, areaId, result.variant), 700),
+      your_answer: clip(r.user || "(no answer)", 600),
+      correct_answer: clip(r.correctText || "", 600),
+      app_explanation: clip(r.explain || "", 900),
+      scoring_detail: clip(r.detail || "", 320),
+      score: r.score,
+      meta: itemMeta(item)
     };
   };
 })();
@@ -4351,6 +4484,24 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     return "";
   };
 
+  A.reviewCoachHTML = function (entry, idx, areaId, result) {
+    var r = entry.result || {};
+    if (r.score >= 100) return "";
+    var key = result.id + ":" + areaId + ":" + idx;
+    var busy = A.state.coach.busyKey === key;
+    var anyBusy = !!A.state.coach.busyKey;
+    var err = A.state.coach.errorKey === key ? A.state.coach.error : "";
+    if (entry.aiCoach) {
+      return '<div class="question-coach question-coach--done"><div class="question-coach__head">' + A.icon("spark") + ' AI explanation</div>' +
+        '<div class="ai-text">' + A.nl2br(entry.aiCoach) + '</div>' +
+        '<div class="question-coach__note">AI practice note. It can be wrong; check it against the question.</div></div>';
+    }
+    return '<div class="question-coach"><button class="btn btn--ghost btn--small" type="button" data-action="explain-miss" data-id="' + result.id + '" data-area="' + areaId + '" data-index="' + idx + '"' + (anyBusy ? " disabled" : "") + '>' + A.icon("spark") + ' ' + (busy ? "Teaching this question…" : "Teach me this question") + '</button>' +
+      (A.hasAI() ? "" : ' <span class="small muted">Connect an AI key to use this.</span>') +
+      (busy ? '<div class="ai-pending" style="margin-top:8px">Your provider is writing a short lesson for this question.</div>' : "") +
+      (err ? '<div class="retry-inline">' + esc(err) + '</div>' : "") + '</div>';
+  };
+
   A.reviewItemHTML = function (entry, idx, areaId, result) {
     var item = A.itemForEntry(entry, areaId, result.variant, idx);
     var r = entry.result;
@@ -4368,6 +4519,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
       '<div class="review-answer"><span class="review-answer__label">' + esc(A.modelLabel(item)) + '</span><span class="review-answer__text">' + A.nl2br(correctText) + '</span></div>' +
       '</div>' +
       ((r.explain && r.explain !== r.correctText) ? '<div class="review-explain"><strong>Why:</strong> ' + A.nl2br(r.explain) + (r.detail ? ' <span class="muted">' + esc(r.detail) + '</span>' : '') + '</div>' : (r.detail ? '<div class="review-detail">' + esc(r.detail) + '</div>' : '')) +
+      A.reviewCoachHTML(entry, idx, areaId, result) +
       '</div>';
   };
 
@@ -4388,16 +4540,20 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
         '<div class="review-items">' + s.items.map(function (entry, i) { return A.reviewItemHTML(entry, i, s.id, result); }).join("") + '</div></details>';
     }).join("");
     var aiCard;
+    var aiBusy = A.state.focus.busyId === result.id;
+    var aiErr = A.state.focus.errorId === result.id ? A.state.focus.error : "";
     if (result.aiReport) {
-      aiCard = '<div class="coach-card"><div class="coach-card__icon">' + A.icon("spark") + '</div><div class="coach-card__copy"><h3>Focus coach</h3><p>Written by the AI provider you connected. Treat it as a practice note only.</p></div></div><div class="ai-report"><h4>Your focus report</h4><div class="ai-text">' + esc(result.aiReport) + '</div></div>';
+      aiCard = '<div class="coach-card"><div class="coach-card__icon">' + A.icon("spark") + '</div><div class="coach-card__copy"><h3>AI correction</h3><p>Overall performance and the method behind the missed questions. Written by the AI provider you connected; treat it as a practice note only.</p>' +
+        (A.hasAI() ? '<div class="btn-row" style="margin-top:10px"><button class="btn btn--ghost btn--small" type="button" data-action="focus-report" data-id="' + result.id + '"' + (aiBusy ? " disabled" : "") + '>' + (aiBusy ? "Writing feedback…" : "Regenerate correction") + '</button></div>' : "") +
+        (aiBusy ? '<div class="ai-pending" style="margin-top:9px">The provider is reading your report. This usually takes a few seconds.</div>' : "") +
+        (aiErr ? '<div class="retry-inline">' + esc(aiErr) + '</div>' : "") +
+        '</div></div><div class="ai-report"><h4>Overall performance and how to improve</h4><div class="ai-text">' + esc(result.aiReport) + '</div></div>';
     } else {
-      var busy = A.state.focus.busyId === result.id;
-      var err = A.state.focus.errorId === result.id ? A.state.focus.error : "";
-      aiCard = '<div class="coach-card"><div class="coach-card__icon">' + A.icon("spark") + '</div><div class="coach-card__copy"><h3>Want a focused correction?</h3><p>Connect your own AI key and Smart Persona will send this run\'s scores and misses to your provider for a short, focused plan. The key stays in your browser.</p>' +
-        '<div class="btn-row" style="margin-top:10px"><button class="btn btn--amber btn--small" type="button" data-action="focus-report" data-id="' + result.id + '"' + (busy ? " disabled" : "") + '>' + (busy ? "Writing feedback…" : "Get AI focus report") + '</button>' +
+      aiCard = '<div class="coach-card"><div class="coach-card__icon">' + A.icon("spark") + '</div><div class="coach-card__copy"><h3>Want a correction?</h3><p>Connect your own AI key. Smart Persona will send this run\'s overall performance, the questions you missed and their explanations to your provider. You get the overall picture and the method to solve each kind of missed question. The key stays in your browser.</p>' +
+        '<div class="btn-row" style="margin-top:10px"><button class="btn btn--amber btn--small" type="button" data-action="focus-report" data-id="' + result.id + '"' + (aiBusy ? " disabled" : "") + '>' + (aiBusy ? "Writing feedback…" : "Get AI correction") + '</button>' +
         (A.hasAI() ? '<span class="pill pill--ok">AI connected</span>' : '<span class="pill">No AI key</span>') + '</div>' +
-        (busy ? '<div class="ai-pending" style="margin-top:9px">The provider is reading your report. This usually takes a few seconds.</div>' : "") +
-        (err ? '<div class="retry-inline">' + esc(err) + '</div>' : "") +
+        (aiBusy ? '<div class="ai-pending" style="margin-top:9px">The provider is reading your report. This usually takes a few seconds.</div>' : "") +
+        (aiErr ? '<div class="retry-inline">' + esc(aiErr) + '</div>' : "") +
         '</div></div>';
     }
     var actions = '<div class="btn-row" style="margin-top:18px">' +
@@ -4735,6 +4891,20 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     if (typeof v === "string" && v.trim()) return [v];
     return fallback;
   }
+  function normCorrections(v) {
+    if (!Array.isArray(v)) return [];
+    return v.slice(0, 8).map(function (x, i) {
+      if (!x || typeof x !== "object") return null;
+      var say = x.say_instead != null ? x.say_instead : (x.correct_line != null ? x.correct_line : x.better_reply);
+      if (say == null) return null;
+      return {
+        turn: Number(x.turn) || (i + 1),
+        you_said: String(x.you_said != null ? x.you_said : (x.what_you_said != null ? x.what_you_said : "")),
+        say_instead: String(say),
+        why: String(x.why != null ? x.why : (x.reason != null ? x.reason : ""))
+      };
+    }).filter(Boolean);
+  }
   A.normalizeReport = function (raw, localScore, kind) {
     var band = A.band(localScore);
     raw = raw && typeof raw === "object" ? raw : {};
@@ -4747,12 +4917,23 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
       headline: String(raw.headline || fb.headline),
       strengths: normList(raw.strengths, fb.strengths),
       improvements: normList(raw.improvements, fb.improvements),
-      next: normList(raw.next, fb.next)
+      next: normList(raw.next, fb.next),
+      corrections: normCorrections(raw.turn_corrections || raw.corrections)
     };
-  };
+  }
 
   function listHTML(items) {
     return "<ul>" + (items || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+  }
+  function correctionsHTML(corrections) {
+    if (!corrections || !corrections.length) return "";
+    return '<div class="report-corrections"><h4>What to say instead</h4>' + corrections.map(function (c) {
+      return '<div class="report-correction"><div class="report-correction__turn">Turn ' + esc(c.turn) + '</div><div class="report-correction__body">' +
+        (c.you_said ? '<p class="report-correction__said"><strong>You said:</strong> ' + esc(c.you_said) + '</p>' : "") +
+        '<p class="report-correction__say"><strong>Say:</strong> ' + esc(c.say_instead) + '</p>' +
+        (c.why ? '<p class="report-correction__why"><strong>Why:</strong> ' + esc(c.why) + '</p>' : "") +
+        '</div></div>';
+    }).join("") + '</div>';
   }
 
   A.reportCardHTML = function (lab, kind) {
@@ -4764,6 +4945,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     return '<div class="lab-result"><div class="lab-result__top"><div class="score-ring" style="--p:' + score + '"><div class="score-ring__inner"><div class="score-ring__value">' + score + '</div><span class="score-ring__label">' + esc(label) + '</span></div></div><div><h3>' + esc(title) + '</h3><p>' + esc(r.headline || A.band(score).label) + '</p><div class="btn-row" style="margin-top:10px"><button class="btn btn--primary" type="button" data-action="' + retakeAction + '">Try a fresh set ' + A.icon("refresh") + '</button><a class="btn btn--ghost" href="#/home">Home</a></div></div></div>' +
       (lab.error ? '<div class="retry-inline">' + esc(lab.error) + '</div>' : "") +
       '<div class="report-cols"><div class="report-col"><h4>What worked</h4>' + listHTML(r.strengths) + '</div><div class="report-col"><h4>What to improve</h4>' + listHTML(r.improvements) + '</div></div>' +
+      correctionsHTML(r.corrections) +
       (r.next && r.next.length ? '<div class="report-next"><h4 style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:0 0 5px">Do this next</h4>' + listHTML(r.next) + '</div>' : "") +
       '<p class="small muted" style="margin:15px 0 0;line-height:1.55">' + (lab.mode === "ai" ? "Written by the AI provider you connected. AI feedback can be wrong; use it as practice only." : "This is a practice score for your own preparation.") + '</p></div>';
   };
@@ -4904,14 +5086,14 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     var hasKey = A.hasAI();
     var v = A.state.store.cursors.areas.mockcall % 4;
     var sc = SP.mockScenarios[v];
-    return '<div class="page"><div class="page-head"><div><p class="eyebrow">Mock Call</p><h1 class="h1">Take the call. Keep the customer.</h1><p class="lede">Play the support agent in a realistic customer call. In AI mode the customer answers naturally. In guided mode you follow the five-step version from the assessment. You get a score and specific next steps at the end.</p></div></div>' +
+    return '<div class="page"><div class="page-head"><div><p class="eyebrow">Mock Call</p><h1 class="h1">Take the call. Keep the customer.</h1><p class="lede">Play the support agent in a realistic customer call. In AI mode the customer answers naturally and you get a short correction after any reply that misses a key point. In guided mode you follow the five-step version from the assessment. You also get a score and specific next steps at the end.</p></div></div>' +
       '<div class="lab-grid"><div class="card card--pad" style="min-height:380px"><div class="intro-hero"><span class="area-icon" style="--area-color:#b45309;background:#fbf0d7;color:#8a5800">' + A.icon("phone") + '</span><div><div class="tagline">Next scenario</div><h2 class="h2">' + esc(sc.title) + '</h2></div></div>' +
       '<div class="ask-card" style="margin-top:18px"><div class="ask-card__label">Customer · ' + esc(sc.customer) + '</div><p class="small" style="margin:0;line-height:1.6;color:var(--ink-2)">' + esc(sc.brief) + '</p></div>' +
       '<div class="btn-row" style="margin-top:20px">' + (hasKey ? '<button class="btn btn--primary btn--large" type="button" data-action="start-mock-lab">Start AI mock call ' + A.icon("arrow") + '</button><button class="btn btn--ghost" type="button" data-action="start-mock-guided">Start guided</button>' : '<button class="btn btn--primary btn--large" type="button" data-action="start-mock-guided">Start guided call ' + A.icon("arrow") + '</button>') + '</div>' +
-      '<div class="key-line">' + A.icon("info") + '<span>' + (hasKey ? "A key is connected. The AI customer will reply in character and the final call is scored by the AI assessor." : "No key is connected. Guided mode walks you through the five steps with a score at the end.") + '</span></div></div>' +
+      '<div class="key-line">' + A.icon("info") + '<span>' + (hasKey ? "A key is connected. The AI customer replies in character, a coach shows a stronger line when yours misses a point, and the final call is scored by the AI assessor." : "No key is connected. Guided mode walks you through the five steps with a score at the end.") + '</span></div></div>' +
       '<div class="lab-side"><div class="key-promo"><h3>' + (hasKey ? "AI is connected" : "Want a live customer?") + '</h3><p>' + (hasKey ? "The customer reacts to what you actually say, not a fixed script." : "Connect your own provider key and the customer will answer naturally.") + '</p><button class="btn btn--amber btn--small" type="button" data-action="open-settings">' + (hasKey ? "AI settings" : "Connect AI key") + '</button></div>' +
       '<div class="card"><h3>A good call</h3><ul><li>Greet with your name and the company.</li><li>Let the customer finish, then repeat the problem back.</li><li>Act within your authority.</li><li>Close with a reference and a check-in.</li></ul></div>' +
-      '<div class="card"><h3>Good to know</h3><p>The call runs for five exchanges. A fresh scenario loads after each completed call. There is no clock in this studio. AI mode makes one provider call per reply plus a final assessment; your provider bills those to your key.</p></div></div></div></div>';
+      '<div class="card"><h3>Good to know</h3><p>The call runs for five exchanges. A fresh scenario loads after each completed call. There is no clock in this studio. AI mode makes one provider call per reply plus a final assessment; your provider bills those to your key. The final report lists every turn that needs a better line.</p></div></div></div></div>';
   };
 
   A.startMockLab = function (forceGuided) {
@@ -4943,17 +5125,29 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     A.stopSpeech();
     if (lab.mode === "guided") { A.submitMockGuided(text); return; }
     var scenario = SP.mockScenarios[lab.variant];
-    var turn = lab.messages.filter(function (m) { return m.role === "agent"; }).length + 1;
+    var steps = SP.banks.mockcall[lab.variant];
+    var stepIndex = lab.messages.filter(function (m) { return m.role === "agent"; }).length;
+    var step = steps[stepIndex] || steps[steps.length - 1];
+    var turn = stepIndex + 1;
+    var localGraded = SP.scoring.grade("mockcall", step, text, 0);
     lab.pendingAgent = text;
     lab.busy = true;
     lab.error = "";
     lab.restoreDraft = "";
     A.renderRoute({ keepScroll: true });
-    var history = lab.messages.concat([{ role: "agent", text: text }]);
+    var history = lab.messages.filter(function (m) { return m.role === "agent" || m.role === "customer"; })
+      .concat([{ role: "agent", text: text }]);
     try {
-      var reply = await SP.ai.mockReply(A.getAIConfig(), scenario, history, turn);
+      var raw = await SP.ai.mockReply(A.getAIConfig(), scenario, history, turn, step);
+      var reply = raw && typeof raw === "object" ? String(raw.reply || "") : String(raw || "");
+      if (!reply.trim()) throw new Error("The customer reply was empty. Try sending your line again.");
+      var coach = raw && typeof raw === "object" && raw.coach ? String(raw.coach).trim() : "";
+      if (!coach && localGraded.score < 100) {
+        coach = "A stronger reply: " + step.ideal + " Next time, aim to: " + String(step.focus || "").replace(/\.$/, "") + ".";
+      }
       lab.messages.push({ role: "agent", text: text });
-      lab.messages.push({ role: "customer", text: reply });
+      lab.messages.push({ role: "customer", text: reply.trim() });
+      if (coach) lab.messages.push({ role: "coach", text: coach });
       lab.pendingAgent = null;
       if (turn >= 5) { A.finalizeMockLab(); return; }
       lab.busy = false;
@@ -4988,6 +5182,37 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     A.renderRoute({ keepScroll: true });
   };
 
+  A.localMockCorrections = function (lab) {
+    var steps = SP.banks.mockcall[lab.variant] || [];
+    var agents = (lab.messages || []).filter(function (m) { return m.role === "agent"; });
+    var out = [];
+    agents.forEach(function (m, i) {
+      var item = steps[i] || steps[steps.length - 1];
+      if (!item) return;
+      var g = SP.scoring.grade("mockcall", item, m.text, 0);
+      if (g.score < 100) {
+        out.push({
+          turn: i + 1,
+          you_said: m.text,
+          say_instead: item.ideal,
+          why: "This turn was checking: " + String(item.focus || "").replace(/\.$/, "") + "."
+        });
+      }
+    });
+    return out;
+  };
+
+  A.ensureMockCorrections = function (report, lab) {
+    if (!report) return report;
+    report.corrections = report.corrections || [];
+    var local = A.localMockCorrections(lab);
+    var seen = {};
+    report.corrections.forEach(function (c) { seen[c.turn] = true; });
+    local.forEach(function (c) { if (!seen[c.turn]) report.corrections.push(c); });
+    report.corrections.sort(function (a, b) { return a.turn - b.turn; });
+    return report;
+  };
+
   A.fallbackMockReport = function (lab, localScore) {
     var steps = SP.banks.mockcall[lab.variant];
     var scores = lab.answers ? lab.answers.map(function (r) { return r.score; }) : [];
@@ -5005,7 +5230,8 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
       headline: A.band(localScore).label + " call",
       strengths: strengths,
       improvements: improvements,
-      next: ["Retry the call with a fresh scenario.", "Try the AI Mock Call for a customer who responds to what you say."]
+      next: ["Retry the call with a fresh scenario.", "Try the AI Mock Call for a customer who responds to what you say."],
+      corrections: A.localMockCorrections(lab)
     }, localScore, "mockcall");
   };
 
@@ -5021,8 +5247,9 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
     var report = null;
     if (lab.mode === "ai" && A.hasAI()) {
       try {
-        var raw = await SP.ai.mockEvaluate(A.getAIConfig(), SP.mockScenarios[lab.variant], lab.messages);
-        report = A.normalizeReport(raw, localScore, "mockcall");
+        var transcript = lab.messages.filter(function (m) { return m.role === "agent" || m.role === "customer"; });
+        var raw = await SP.ai.mockEvaluate(A.getAIConfig(), SP.mockScenarios[lab.variant], transcript);
+        report = A.ensureMockCorrections(A.normalizeReport(raw, localScore, "mockcall"), lab);
       } catch (e) {
         lab.error = e && e.message ? e.message : String(e);
         lab.answers = localScores.map(function (s) { return { score: s }; });
@@ -5044,6 +5271,10 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
   A.mockThreadHTML = function (lab) {
     var html = "";
     lab.messages.forEach(function (m) {
+      if (m.role === "coach") {
+        html += '<div class="lab-msg lab-msg--note lab-msg--coach"><span class="lab-msg__who">Coach · what to say instead</span>' + esc(m.text) + '</div>';
+        return;
+      }
       html += '<div class="lab-msg ' + (m.role === "agent" ? "lab-msg--user" : "lab-msg--ai") + '"><span class="lab-msg__who">' + (m.role === "agent" ? "You" : "Customer · " + esc(SP.mockScenarios[lab.variant].customer)) + '</span>' + esc(m.text) + '</div>';
     });
     if (lab.pendingAgent) {
@@ -5098,9 +5329,40 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
       A.saveStore();
       A.state.focus = { busyId: null, errorId: null, error: "" };
       A.renderRoute({ keepScroll: true });
-      A.toast("Focus report saved to this run.");
+      A.toast("AI correction saved to this run.");
     } catch (e) {
       A.state.focus = { busyId: null, errorId: id, error: e && e.message ? e.message : String(e) };
+      A.renderRoute({ keepScroll: true });
+    }
+  };
+
+  A.requestQuestionCoach = async function (id, areaId, index) {
+    var result = A.historyResult(id);
+    if (!result) return;
+    if (!A.hasAI()) {
+      A.toast("Connect your own AI key first.");
+      A.openSettings();
+      return;
+    }
+    var section = (result.sections || []).find(function (s) { return s.id === areaId; });
+    var entry = section && section.items ? section.items[index] : null;
+    if (!entry) { A.toast("That question is no longer available."); return; }
+    var key = id + ":" + areaId + ":" + index;
+    if (A.state.coach.busyKey) return;
+    A.state.coach = { busyKey: key, errorKey: null, error: "" };
+    A.renderRoute({ keepScroll: true });
+    try {
+      var context = A.coachContext(result, areaId, entry, index);
+      if (!context) throw new Error("That question is no longer available.");
+      var text = await SP.ai.explainMiss(A.getAIConfig(), context);
+      if (!text) throw new Error("The AI returned an empty explanation.");
+      entry.aiCoach = text;
+      entry.aiCoachAt = new Date().toISOString();
+      A.saveStore();
+      A.state.coach = { busyKey: null, errorKey: null, error: "" };
+      A.renderRoute({ keepScroll: true });
+    } catch (e) {
+      A.state.coach = { busyKey: null, errorKey: key, error: e && e.message ? e.message : String(e) };
       A.renderRoute({ keepScroll: true });
     }
   };
@@ -6275,6 +6537,7 @@ SP.targets = { 70: "Strong target", 50: "Building", 0: "Foundation" };
       return;
     }
     if (action === "focus-report") { await A.requestFocusReport(el.getAttribute("data-id")); return; }
+    if (action === "explain-miss") { await A.requestQuestionCoach(el.getAttribute("data-id"), el.getAttribute("data-area"), idx); return; }
     if (action === "toggle-all-reviews") {
       var details = Array.prototype.slice.call(document.querySelectorAll(".review-section"));
       var allOpen = details.length && details.every(function (d) { return d.open; });

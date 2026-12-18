@@ -79,4 +79,13 @@ export const apps: AppEntry[] = [
       "Practise the reasoning, perception, chat, typing, spoken and interview skills used in customer-service assessments. Each section is timed, scored and reviewed after every run, with fresh questions on each retake. A free account keeps your progress across devices. Optional AI interview and mock-call practice uses your own provider key.",
     features: ["12 areas", "Timed and scored", "Answer-by-answer review", "Free account sync", "Bring your own AI key"],
   },
+  {
+    slug: "sc-200-lab-tracker",
+    name: "SC-200 Lab Tracker — Microsoft Sentinel labs",
+    shortName: "SC-200 Lab Tracker",
+    exam: "SC-200",
+    description:
+      "16 hands-on Microsoft Sentinel labs over 8 weeks at 5 hours per week, beyond Security+ and starting from Splunk detection experience. Simulated data throughout; progress, notes, evidence checklists and portfolio writeup drafts save on your device, with an optional free account to sync across devices.",
+    features: ["16 labs", "8-week plan", "Saves progress", "Writeup drafts", "Optional account sync"],
+  },
 ];

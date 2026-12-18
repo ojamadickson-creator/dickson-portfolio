@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MD-102 Lab Tracker — Microsoft Intune endpoint labs</title>
+<meta name="description" content="12 hands-on MD-102 Microsoft Intune endpoint labs over 6 weeks at 5 hours per week, using free trial tenant or simulated data, labelled as such. Progress, notes, evidence and writeup drafts save on your device.">
+<style>
+:root{--bg:#0b1020;--panel:#121a30;--panel2:#0f1730;--line:#24304f;--text:#e8edf7;--muted:#a7b3c9;--accent:#38bdf8;--accent2:#34d399;--warn:#fbbf24;--bad:#f87171;--radius:14px}
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.55;overflow-x:hidden}
+a{color:var(--accent)}button,input,select,textarea{font:inherit;max-width:100%}
+.wrap{max-width:1060px;margin:0 auto;padding:20px 16px 64px}
+header.hero{border:1px solid var(--line);background:linear-gradient(135deg,#101c3a,#0b1020 60%);border-radius:18px;padding:26px 22px;margin-bottom:16px}
+.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--accent);margin:0 0 8px}
+h1{margin:0 0 10px;font-size:clamp(26px,4.5vw,40px);line-height:1.12}
+.lede{color:var(--muted);max-width:72ch;margin:0 0 16px}
+.pacing{display:flex;flex-wrap:wrap;gap:10px}
+.pill{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 12px;font-size:13.5px}
+.pill strong{color:#fff}
+.note{border:1px solid #3a2f10;background:#1d1808;color:#fde68a;border-radius:12px;padding:12px 14px;font-size:14px;margin:16px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:18px;min-width:0}
+.card h2{margin:0 0 12px;font-size:18px}
+.bar{height:12px;background:#0a0f1f;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%}
+.muted{color:var(--muted);font-size:14px}
+.domain{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+.domain:last-child{border-bottom:0}
+.domain span{min-width:0;overflow-wrap:break-word}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:18px 0}
+@media(max-width:760px){.filters{grid-template-columns:1fr 1fr}}
+.filters input,.filters select{width:100%;min-width:0;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px}
+.week{margin:26px 0 10px;font-size:20px}
+.week span{color:var(--muted);font-size:14px;font-weight:400}
+.lab{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:18px;margin-bottom:12px;min-width:0}
+.lab__head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:12.5px}
+.lab h3{margin:0;font-size:18px;flex:1 1 200px;min-width:0;overflow-wrap:break-word}
+.meta{color:var(--muted);font-size:13.5px;margin:8px 0}
+.skills{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.skills span{font-size:12px;background:#0a1226;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--muted)}
+.statusline{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+select.status,select.wstatus{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:8px 10px}
+.badge{font-size:12.5px;border-radius:999px;padding:3px 10px;border:1px solid var(--line)}
+.badge.completed{color:#052e1b;background:var(--accent2);border-color:var(--accent2);font-weight:600}
+.badge.in_progress{color:#111827;background:var(--warn);border-color:var(--warn);font-weight:600}
+.toggle{margin-left:auto;background:transparent;border:1px solid var(--accent);color:var(--accent);border-radius:9px;padding:8px 14px;cursor:pointer}
+.toggle:hover{background:rgba(56,189,248,.12)}
+.detail{display:none;margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+.lab.open .detail{display:block}
+.detail h4{margin:16px 0 6px;font-size:15px;color:#fff}
+.detail h4:first-child{margin-top:0}
+.detail p,.detail li{color:#d6deee;font-size:14.5px;overflow-wrap:break-word}
+.detail ol,.detail ul{margin:6px 0;padding-left:22px}
+.datalabel{border:1px dashed #4b3a12;background:#171204;color:#fde68a;border-radius:10px;padding:10px 12px;font-size:13.5px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14.5px;color:#d6deee}
+.check input{margin-top:4px;width:17px;height:17px;flex:0 0 auto;accent-color:var(--accent2)}
+label.field{display:block;margin:14px 0 6px;font-size:14px;font-weight:600}
+textarea{width:100%;min-height:88px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;resize:vertical}
+.saved{color:var(--accent2);font-size:13px;min-height:18px}
+.gaps ul{margin:6px 0;padding-left:20px;color:#d6deee;font-size:14.5px}
+.empty{border:1px dashed var(--line);border-radius:var(--radius);padding:22px;text-align:center;color:var(--muted)}
+footer{color:var(--muted);font-size:13.5px;margin-top:28px}
+.account,.coach{display:grid;gap:10px;margin-bottom:16px}
+[hidden]{display:none!important}
+.account .row,.coach .row{display:flex;flex-wrap:wrap;gap:10px}
+.account input,.coach input,.coach select{flex:1 1 160px;min-width:0;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px}
+.account button,.coach button,.labcoach button{background:var(--accent);border:0;color:#06202f;font-weight:600;border-radius:10px;padding:10px 16px;cursor:pointer}
+.account button.ghost,.coach button.ghost,.labcoach button.ghost{background:transparent;border:1px solid var(--accent);color:var(--accent)}
+.syncstatus,.coachstatus{font-size:14px;color:var(--muted);margin:0;overflow-wrap:break-word}
+.quiz{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:14px;margin:12px 0}
+.quiz p.q{margin:0 0 10px;font-weight:600;color:#fff}
+.quiz .opt{display:block;width:100%;text-align:left;background:#0a1226;border:1px solid var(--line);color:#d6deee;border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer;overflow-wrap:break-word}
+.quiz .opt:hover{border-color:var(--accent)}
+.quiz .opt.correct{border-color:var(--accent2);background:rgba(52,211,153,.14);color:#fff}
+.quiz .opt.wrong{border-color:var(--bad);background:rgba(248,113,113,.12);color:#fff}
+.feedback{font-size:14px;margin:10px 0 0;color:#d6deee;overflow-wrap:break-word}
+.feedback strong.ok{color:var(--accent2)}
+.feedback strong.no{color:var(--bad)}
+.attempts{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.labcoach{border:1px solid var(--line);background:#0c1834;border-radius:12px;padding:14px;margin-top:16px}
+.labcoach h4{margin-top:0}
+.labcoach .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.labcoach button{padding:8px 13px;font-size:14px}
+.labcoach button:disabled{opacity:.55;cursor:wait}
+.coachout{white-space:pre-wrap;overflow-wrap:break-word;background:#0a0f1f;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14.5px;color:#d6deee;margin-top:10px}
+.coachout:empty{display:none}
+.chatrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chatrow input{flex:1 1 200px;min-width:0;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<p class="eyebrow">MD-102 · Microsoft Endpoint Administrator</p>
+<h1>MD-102 Lab Tracker — Microsoft Intune endpoint labs</h1>
+<p class="lede">12 hands-on Intune labs for managing and securing Microsoft 365 endpoints, pitched at Level 2 support level — identity and enrolment, configuration and compliance, updates, app management and protection, Conditional Access, and endpoint operations. Every lab uses a free/trial tenant or simulated data, labelled as such; nothing here is production experience, and completing labs is evidence of work done, not a claim of exam readiness.</p>
+<div class="pacing">
+<span class="pill"><strong>6 weeks</strong></span>
+<span class="pill"><strong>5 hours / week</strong></span>
+<span class="pill"><strong>30 hours total</strong> · two 2.5-hour labs weekly</span>
+<span class="pill"><strong>12 labs</strong></span>
+</div>
+</header>
+
+<div class="note"><strong>Saved on this device:</strong> without an account, your progress, notes, evidence checklists, scenario attempts, explanations and writeup drafts are stored only in this browser on this device, and clearing browser site data will erase them. With the optional free account below, the same progress also syncs to your account so it follows you across devices. Nothing is published either way.</div>
+<section class="card account" aria-label="Optional account sync">
+<h2>Optional account sync</h2>
+<p class="muted" style="margin:0">No account needed — everything works and saves on this device. Sign in with the same free account as Smart Persona / the SC-200 tracker only if you want progress, notes, evidence and drafts synced across devices.</p>
+<p class="syncstatus" id="syncStatus" role="status">Signed out — saving on this device only.</p>
+<div class="row" id="authForm">
+<input id="authEmail" type="email" autocomplete="email" placeholder="Email" aria-label="Email">
+<input id="authPassword" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">
+<button type="button" id="signInBtn">Sign in</button>
+<button type="button" id="signUpBtn" class="ghost">Create free account</button>
+</div>
+<div class="row" id="authSignedIn" hidden>
+<button type="button" id="syncNowBtn">Sync now</button>
+<button type="button" id="signOutBtn" class="ghost">Sign out</button>
+</div>
+</section>
+
+<section class="card coach" aria-label="AI Coach">
+<h2>AI Coach <span class="muted" style="font-weight:400">(optional, bring your own key)</span></h2>
+<p class="muted" style="margin:0">Connect your own OpenRouter or OpenAI key, Smart Persona style. Open a lab and use <strong>Guide me</strong>, <strong>Hint</strong>, <strong>Check my work</strong>, <strong>Mark my explanation</strong> or free chat scoped to that lab. Everything in this tracker works without a key.</p>
+<p class="coachstatus" id="coachStatus" role="status">No AI key connected — the coach is off, everything else works.</p>
+<div class="row">
+<select id="aiProvider" aria-label="AI provider">
+<option value="openrouter">OpenRouter</option>
+<option value="openai">OpenAI</option>
+</select>
+<input id="aiModel" type="text" placeholder="Model" aria-label="AI model" autocomplete="off" spellcheck="false">
+</div>
+<div class="row">
+<input id="aiKey" type="password" placeholder="Paste your API key" aria-label="API key" autocomplete="off" spellcheck="false">
+<button type="button" id="aiSaveBtn">Connect key</button>
+<button type="button" id="aiTestBtn" class="ghost">Test connection</button>
+<button type="button" id="aiRemoveBtn" class="ghost">Remove key</button>
+</div>
+<p class="muted" style="margin:0">Privacy: your key is stored only in this browser (localStorage, separate from your synced progress — it is never synced to your account) and is sent only to the provider you chose, directly from your browser, when you ask the coach something. Remove it any time with “Remove key”; clearing browser site data also erases it. Usage is billed by your provider account, not by this site.</p>
+</section>
+
+<div class="grid">
+<section class="card" aria-label="Overall progress">
+<h2>Overall progress</h2>
+<div class="bar"><i id="progressBar"></i></div>
+<p class="muted" id="progressText">0 of 12 labs completed</p>
+<p class="saved" id="savedIndicator" role="status"></p>
+</section>
+<section class="card" aria-label="Domain balance">
+<h2>Domain balance (official weights)</h2>
+<div id="domainBalance"></div>
+</section>
+</div>
+
+<section class="card gaps" aria-label="Remaining gaps">
+<h2>Remaining gaps</h2>
+<div id="gaps"></div>
+<p class="muted">A plain list of labs not yet completed — not an exam-readiness claim.</p>
+</section>
+
+<div class="filters">
+<input id="search" type="search" placeholder="Search labs, skills, topics…" aria-label="Search labs">
+<select id="domainFilter" aria-label="Filter by domain"><option value="">All domains</option><option value="prepare">Prepare infrastructure (20–25%)</option><option value="manage">Manage and maintain devices (25–30%)</option><option value="protect">Protect devices (15–20%)</option><option value="apps">Manage and secure applications (15–20%)</option><option value="optimize">Optimize endpoint operations (10–15%)</option></select>
+<select id="weekFilter" aria-label="Filter by week"><option value="">All weeks</option></select>
+<select id="statusFilter" aria-label="Filter by status"><option value="">All statuses</option><option value="not_started">Not started</option><option value="in_progress">In progress</option><option value="completed">Completed</option></select>
+</div>
+
+<main id="labs"></main>
+<footer>Curriculum aligned to the official MD-102 study guide (skills measured as of October 27, 2026). Source links are in each lab. Labs run on a free/trial tenant or simulated data, labelled per lab — not production experience. Progress, notes, evidence and drafts stay in your browser on this device, and sync to your account only if you sign in; nothing is published.</footer>
+</div>
+<script>
+"use strict";
+const LABS = [{"id":"lab-01","code":"MD102-L01","week":1,"hours":2.5,"title":"Identity, groups and enrollment guardrails","domain":"prepare","domainLabel":"Prepare infrastructure for devices","domainWeight":"20–25%","objective":"Design the tenant foundation: choose Entra ID join vs hybrid join vs registration per device scenario, build dynamic device groups, set enrollment restrictions, and scope admin access with Intune roles, scope tags and multi-admin approval.","steps":["Write a join-type decision table for five scenarios (corporate laptop, BYOD phone, shared kiosk, Mac, contractor device): Entra joined, hybrid joined, or registered — and why, drawing on your AD/hybrid experience.","In a trial tenant, create dynamic device groups with rule syntax for Windows corporate devices, macOS, and personal/BYOD devices; validate membership with test devices or rule preview.","Configure enrollment restrictions: block personal Windows enrollment for one group, cap device limits, and set platform restrictions for iOS/Android; record what a blocked user sees.","Plan enrollment paths per platform: Windows automatic enrollment (MDM scope), Apple Business Manager automated enrollment, Samsung Knox / Google zero-touch for Android — note token/certificate prerequisites and expiry handling for each.","Create a custom Intune role (e.g. helpdesk: read + remote actions only), assign it with a scope tag so it only sees one device group, and test what the role cannot do.","Enable multi-admin approval for one high-impact change (e.g. device wipe or policy deletion) and walk the request/approve flow with a second test admin.","Break one enrollment on purpose (wrong restriction or missing license) and troubleshoot it end to end: user error, Intune enrollment failures report, Entra sign-in/device logs."],"dataLabel":"Free / trial tenant data — Microsoft 365 developer or trial tenant, test users and devices only","evidenceChecklist":["Join-type decision table with rationale per scenario","Dynamic group rule syntax + membership validation screenshot/notes","Enrollment restriction settings and the blocked-user experience","Custom role + scope tag assignment, with a note on what was denied","Multi-admin approval walkthrough notes and one enrollment failure you diagnosed"],"skills":["Entra ID device join/registration","Dynamic device groups","Enrollment restrictions","Apple Business Manager / Knox / zero-touch","Intune roles & scope tags","Multi-admin approval","Enrollment troubleshooting"],"writeupPrompt":"Write it as a tenant-design case study: the join-type decisions and why, how dynamic groups replaced manual targeting, and how scope tags + multi-admin approval limit blast radius. State plainly that this was a trial tenant, not production.","sourceLabel":"MD-102 study guide (skills measured as of October 27, 2026)","sourceUrl":"https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/md-102","questions":[{"question":"A contractor uses their own Windows laptop and only needs email and Teams. Which Entra ID device state fits best?","options":["Entra joined, so IT fully controls the device","Hybrid joined to the on-prem domain","Registered (workplace join) — identity on the device without full management","No device identity; just give them a mailbox password"],"answer":2,"explanation":"Registration gives the device an identity for Conditional Access/app protection without taking ownership of personal hardware. Entra join is for corporate-owned devices; hybrid join needs domain line-of-sight."},{"question":"Your helpdesk must wipe devices in the Lisbon group but must never see executive devices. What combination enforces that?","options":["A custom Intune role with wipe permission, assigned with a scope tag that only the Lisbon devices carry","Global Administrator for helpdesk, with a verbal agreement","A dynamic group containing both Lisbon and executive devices","Multi-admin approval on every sign-in"],"answer":0,"explanation":"Roles define what actions are allowed; scope tags define which objects are visible. Both together give least-privilege delegation. Multi-admin approval is for approving sensitive changes, not scoping visibility."}]},{"id":"lab-02","code":"MD102-L02","week":1,"hours":2.5,"title":"Compliance, Conditional Access, Hello for Business and LAPS","domain":"prepare","domainLabel":"Prepare infrastructure for devices","domainWeight":"20–25%","objective":"Build the identity-and-compliance chain: compliance policies per platform, Conditional Access requiring a compliant device, Windows Hello for Business, Windows LAPS, and local group membership control — then prove a non-compliant device actually gets blocked.","steps":["Create Windows and macOS compliance policies (OS version floor, BitLocker/FileVault, firewall, Defender/EDR state) with actions for noncompliance: mark noncompliant immediately vs grace-period email.","Add a custom compliance setting concept: note where built-in checks stop and a PowerShell discovery script would take over (you build it in Lab 11).","Create a Conditional Access policy requiring a compliant device for Microsoft 365 access, scoped to test users with a break-glass exclusion; run it in report-only first, read the sign-in logs, then enforce for the test group.","Make a test device non-compliant (e.g. disable firewall or set an old OS floor) and capture the block: CA result, compliance state timeline, and user remediation message.","Configure Windows Hello for Business via Intune (PIN complexity, biometrics, cloud Kerberos trust vs key trust) and note the hybrid-identity implications from your AD background.","Deploy Windows LAPS through Intune account protection policy: backup to Entra ID, rotation schedule, password complexity; retrieve a test password and rotate it.","Use local group membership policy (account protection) to add a support group to local Administrators and remove stray local admins; verify on the device."],"dataLabel":"Free / trial tenant data — Microsoft 365 developer or trial tenant, test users and devices only","evidenceChecklist":["Compliance policy settings per platform with noncompliance actions","Conditional Access policy (report-only findings + enforced scope, break-glass exclusion noted)","Proof of block: non-compliant device denied, with sign-in log result","Hello for Business settings and trust-type rationale","LAPS retrieval + rotation record; local admins group before/after"],"skills":["Compliance policies","Conditional Access (require compliant device)","Windows Hello for Business","Windows LAPS","Local group membership","Report-only CA evaluation"],"writeupPrompt":"Frame it as 'closing the loop between device state and access': compliance signal → Conditional Access decision → user impact, plus LAPS replacing shared local admin passwords. Label the trial-tenant scope honestly.","sourceLabel":"MD-102 study guide (skills measured as of October 27, 2026)","sourceUrl":"https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/md-102","questions":[{"question":"Users report being blocked from email even though their laptops show compliant in Intune. Conditional Access requires a compliant device. What do you check first?","options":["Reinstall Office on every laptop","Entra sign-in logs for the CA policy result, and whether the device identity in the sign-in matches the compliant Intune record (duplicate/stale device objects)","Disable Conditional Access permanently","Reset every user's password"],"answer":1,"explanation":"A classic cause is duplicate Entra device objects: Intune marks one compliant while the sign-in presents another. Sign-in logs show exactly which policy failed and why — always start there, and use report-only mode before enforcing."},{"question":"Why back up Windows LAPS passwords to Entra ID instead of only to Active Directory in a cloud-first fleet?","options":["Entra backup is free and AD backup costs extra","Cloud-joined devices may never talk to a domain controller, so AD backup/rotation silently fails; Entra ID is reachable wherever the device is managed","AD cannot store passwords","LAPS only works with Entra ID"],"answer":1,"explanation":"LAPS supports both, but Entra-joined devices have no DC line-of-sight. Backing up to Entra ID matches where the device is actually managed and lets Intune rotate/retrieve it."}]},{"id":"lab-03","code":"MD102-L03","week":2,"hours":2.5,"title":"Autopilot provisioning: profiles vs device preparation","domain":"manage","domainLabel":"Manage and maintain devices","domainWeight":"25–30%","objective":"Provision Windows the modern way: compare classic Autopilot deployment profiles with Autopilot device preparation, run user-driven and pre-provisioning flows, set the device name template, and tune the Enrollment Status Page so failures surface early.","steps":["Write the comparison first: Autopilot deployment profiles vs device preparation — targeting, app/policy timing, ESP behaviour, and when you would pick each for a real fleet.","Register a test VM's hardware hash (or use a simulated device record) and assign a user-driven Autopilot profile with Entra join, standard user, and a device name template using serial/sequence variables.","Configure the Enrollment Status Page: block device use until required apps install, set the timeout, and decide which failures should block vs warn.","Run (or simulate step-by-step) user-driven provisioning; note where ESP phases stall and which logs you would pull (diagnostics, Autopilot events in Intune).","Design a pre-provisioning (white glove) flow for a support-desk scenario and a self-deploying flow for a shared/kiosk device; note the licensing and network requirements of each.","Plan the Windows 11 upgrade path for an existing fleet: feature update policy vs Autopilot reset vs in-place upgrade rings — and where Windows Backup (settings/apps restore) fits for device refresh.","Document failure modes: hash not registered, profile not assigned, ESP timeout on app install — symptom, cause, fix for each."],"dataLabel":"Mixed — trial tenant where possible, simulated design where licensing or hardware blocks hands-on","evidenceChecklist":["Autopilot profiles vs device preparation comparison table","Deployment profile settings incl. device name template output","ESP configuration with block/warn decisions justified","Pre-provisioning and self-deploying flow designs","Failure-mode table: symptom → cause → fix"],"skills":["Windows Autopilot profiles","Autopilot device preparation","User-driven / pre-provisioning / self-deploying","Device name template","Enrollment Status Page","Windows 11 upgrades","Windows Backup"],"writeupPrompt":"Tell it from the support desk: what changes when provisioning moves from imaging to Autopilot, what ESP tuning prevents 'stuck at 60%' tickets, and the failure modes you can now diagnose. Mark simulated runs as simulated.","sourceLabel":"MD-102 study guide (skills measured as of October 27, 2026)","sourceUrl":"https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/md-102","questions":[{"question":"During Autopilot, devices sit at the Enrollment Status Page for 40 minutes then fail. Required Win32 app is 6 GB. Best first moves?","options":["Turn off ESP entirely for everyone","Check ESP phase/app install status and IME logs, consider making the big app available-after or using device preparation targeting, and set a realistic ESP timeout","Reimage with MDT","Tell users to wait longer"],"answer":1,"explanation":"ESP blocking on a huge required app is a design problem, not a user problem. Diagnose which phase stalls, then decide what truly must block first sign-in versus install afterwards."},{"question":"What is the main practical difference between classic Autopilot profiles and Autopilot device preparation?","options":["Device preparation needs no internet","Device preparation uses group-based targeting of apps/scripts during provisioning with a streamlined ESP experience, instead of profile assignment via device groups/tags","Classic profiles only work on Windows 10","Device preparation replaces Entra ID"],"answer":1,"explanation":"Device preparation simplifies provisioning: devices join a group at enrolment and get the targeted apps/scripts, with clearer progress. Classic profiles rely on hardware-hash registration and profile assignment."}]},{"id":"lab-04","code":"MD102-L04","week":2,"hours":2.5,"title":"Configuration profiles, ADMX, GPO analytics and filters","domain":"manage","domainLabel":"Manage and maintain devices","domainWeight":"25–30%","objective":"Translate Group Policy thinking into Intune: Settings Catalog profiles, imported ADMX templates, Group Policy analytics to find what migrates, assignment filters, enrollment-time grouping, and profiles for Android, iOS, macOS and specialty devices.","steps":["Export or recreate a small set of familiar GPO settings, run them through Group Policy analytics, and record the migration verdict per setting: supported in Settings Catalog, ADMX-backed, or no equivalent.","Build the equivalent Windows profile in the Settings Catalog; note conflict behaviour when two profiles set the same setting and how you would detect it.","Import a third-party ADMX (e.g. Chrome or Office) into Intune, configure two settings, and verify they land on a test device.","Create assignment filters (e.g. OS version, device ownership, manufacturer) and use one to include/exclude devices from a profile without new groups; compare filters vs dynamic groups for targeting.","Set up enrollment-time grouping so a device lands in the right group during provisioning, and note how it interacts with Autopilot from Lab 3.","Build one profile each for macOS (e.g. FileVault + restrictions), iOS (supervised restrictions) and Android (work profile settings); note which settings need supervision/managed modes.","Cover specialty devices: design a shared-device / kiosk profile (multi-app kiosk or dedicated device) and list its constraints."],"dataLabel":"Free / trial tenant data — Microsoft 365 developer or trial tenant, test users and devices only","evidenceChecklist":["GPO analytics results with per-setting migration verdicts","Settings Catalog profile + conflict-detection notes","Imported ADMX with settings verified on device","Assignment filter rules and a filters-vs-groups comparison","macOS/iOS/Android profile settings and supervision requirements"],"skills":["Settings Catalog profiles","ADMX import","Group Policy analytics","Assignment filters","Enrollment-time grouping","macOS / iOS / Android profiles","Specialty & kiosk devices"],"writeupPrompt":"Position it as a GPO-to-Intune migration story — your AD background is the asset here. Show the analytics verdicts, what had no equivalent, and how filters cut group sprawl. Trial tenant, stated plainly.","sourceLabel":"MD-102 study guide (skills measured as of October 27, 2026)","sourceUrl":"https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/md-102","questions":[{"question":"Group Policy analytics says a legacy GPO setting has no Intune equivalent. What is the right response?","options":["Force it via a startup script on every device","Decide if the setting still matters; if yes, use ADMX import if a template exists, a remediation script, or accept and document the gap","Keep hybrid join forever for that one setting","Ignore analytics; it is always wrong"],"answer":1,"explanation":"Analytics gives a migration verdict, not an order. Each unsupported setting gets a deliberate decision: ADMX, script, alternative control, or documented acceptance."},{"question":"You must exclude ARM64 devices from a profile assigned to All Devices, without creating new groups. Best tool?","options":["Assignment filter on device properties (e.g. CPU architecture / OS version)","Scope tag","Enrollment restriction","A second tenant"],"answer":0,"explanation":"Assignment filters evaluate device/user properties at assignment time — perfect for include/exclude without group sprawl. Scope tags control admin visibility, not assignment."}]},{"id":"lab-05","code":"MD102-L05","week":3,"hours":2.5,"title":"Windows 365 and the Intune Suite add-ons","domain":"manage","domainLabel":"Manage and maintain devices","domainWeight":"25–30%","objective":"Evaluate the add-on layer: Windows 365 Cloud PCs (provisioning policies, images, resizing), and Intune Suite capabilities — Endpoint Privilege Management, Enterprise App Catalog, Remote Help, Cloud PKI, Microsoft Tunnel for MAM and Advanced Analytics — with honest notes on what needs paid licensing.","steps":["Design a Windows 365 provisioning policy: licence type (Enterprise vs Frontline), image choice (gallery vs custom), Entra join, region/network, and user settings for reset/resize; note the Intune/Windows 365 role split for who administers Cloud PCs.","Compare Cloud PC vs local device vs Azure Virtual Desktop for three personas (contractor, exec travelling, support engineer) — cost drivers and management differences.","Endpoint Privilege Management: design elevation rules (automatic vs user-confirmed vs support-approved) for two apps, and the reporting you would review for abuse.","Enterprise App Catalog: pick two catalog apps, design update behaviour, and compare against packaging Win32 apps yourself (Lab 9).","Remote Help: design the support flow — who can help whom, elevation during session, compliance warnings, audit trail — from your Level 2 support seat.","Cloud PKI: sketch the issuing CA hierarchy Intune would run, what certificates it replaces (SCEP/NDES on-prem), and revocation behaviour on device retirement.","Microsoft Tunnel for MAM and Advanced Analytics: note the use case each solves (per-app VPN for unenrolled devices; anomaly/battery/app-health insights) and the data each needs."],"dataLabel":"Simulated data — design exercise on paper/portal screenshots; feature needs licensing or hardware you may not have in a trial","evidenceChecklist":["Windows 365 provisioning policy design + persona comparison","EPM elevation rule design with abuse-reporting plan","Enterprise App Catalog vs self-packaged Win32 comparison","Remote Help support flow with audit/compliance notes","Cloud PKI sketch; Tunnel for MAM and Advanced Analytics use cases"],"skills":["Windows 365 Cloud PCs","Endpoint Privilege Management","Enterprise App Catalog","Remote Help","Cloud PKI","Microsoft Tunnel for MAM","Advanced Analytics","Intune Suite licensing"],"writeupPrompt":"Write an evaluation, not a deployment claim: what each add-on solves, what it costs in licensing, and which you would pilot first for a mid-size fleet. Say clearly this was a design/simulated exercise.","sourceLabel":"MD-102 study guide (skills measured as of October 27, 2026)","sourceUrl":"https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/md-102","questions":[{"question":"A user keeps requesting admin rights to install one known vendor tool. Which Intune Suite capability fits, and how?","options":["Remote Help, so support installs it every time","Endpoint Privilege Management with an elevation rule for that signed app, so the user elevates only that process","Make the user local admin permanently","Cloud PKI certificates"],"answer":1,"explanation":"EPM grants just-in-time elevation for approved apps while the user stays standard. Permanent local admin defeats the whole model; Remote Help does not scale for a recurring known app."},{"question":"When is Windows 365 Frontline a better fit than Enterprise Cloud PCs?","options":["When each user needs a dedicated always-on PC","Shift/part-time workers who share capacity — licences are shared across users who do not all work at once","When you need GPU rendering","Frontline is always cheaper for everyone"],"answer":1,"explanation":"Frontline shares Cloud PC capacity across shift workers. Dedicated, persistent, personalised desktops are Enterprise. Match licence type to work pattern, not just price."}]},{"id":"lab-06","code":"MD102-L06","week":3,"hours":2.5,"title":"Remote actions, key rotation, device query and diagnostics","domain":"manage","domainLabel":"Manage and maintain devices","domainWeight":"25–30%","objective":"Run the day-to-day device operations: remote and bulk actions, BitLocker and LAPS rotation, device query with KQL across the fleet, and collecting diagnostics before you wipe or retire anything.","steps":["Inventory remote actions (sync, restart, retire, wipe, Fresh Start, Autopilot reset, rename, rotate keys) and mark which are destructive, which need multi-admin approval, and which you would delegate to helpdesk.","Run safe actions on a test device (sync, restart, rename) and design a bulk action for a device group — including how you would stage it to avoid a fleet-wide mistake.","Rotate BitLocker keys and the LAPS password on a test device; verify the new recovery key escrows to Entra ID and the old one stops working.","Write device query (KQL) queries: devices with low disk, old OS builds, specific app missing, non-compliant in last 7 days. Note how device query differs from reporting exports.","Collect device diagnostics from Intune, open the bundle, and identify the three logs you would check first for a policy-not-applying ticket.","Work a simulated ticket end to end: 'laptop shows non-compliant, user blocked' — your triage order using compliance state, device query, diagnostics and remote actions, in that sequence."],"dataLabel":"Mixed — trial tenant where possible, simulated design where licensing or hardware blocks hands-on","evidenceChecklist":["Remote-action inventory with destructive/delegation markings","Bulk action staging plan","BitLocker + LAPS rotation proof (new key escrowed)","At least three working KQL device queries with results","Diagnostics bundle notes: first three logs and why"],"skills":["Remote & bulk device actions","BitLocker key rotation","LAPS rotation","Device query with KQL","Diagnostics collection","Device triage workflow"],"writeupPrompt":"Write the operations runbook version: triage order for a blocked user, when rotation is routine vs incident response, and how KQL device query answers fleet questions in minutes. Separate hands-on from simulated steps.","sourceLabel":"MD-102 study guide (skills measured as of October 27, 2026)","sourceUrl":"https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/md-102","questions":[{"question":"A stolen laptop must be wiped, but it also holds the only copy of evidence for an HR investigation. Correct order?","options":["Wipe immediately, evidence is secondary","Retire it so company data goes but personal stays","Collect diagnostics / preserve what policy and Legal require first, lock/retire to cut access, then wipe under multi-admin approval once cleared","Do nothing until it comes back online"],"answer":2,"explanation":"Destructive actions are irreversible. Cut access fast (retire/lock, revoke sessions), preserve evidence per policy, then wipe with approval. Speed and evidence both matter."},{"question":"You need every device with under 10 GB free disk, right now, to plan a Windows upgrade. Fastest Intune-native way?","options":["Email all users asking them to check","Device query with KQL across enrolled devices","Export last month's compliance report","Check devices one by one in the portal"],"answer":1,"explanation":"Device query runs KQL against near-real-time device data — built exactly for fleet questions like disk, OS build or missing apps."}]},{"id":"lab-07","code":"MD102-L07","week":4,"hours":2.5,"title":"Endpoint security: AV, firewall, ASR, baselines and Defender","domain":"protect","domainLabel":"Protect devices","domainWeight":"15–20%","objective":"Build the protection stack in Intune endpoint security: antivirus, disk encryption, firewall, Attack surface reduction under a Zero Trust lens, security baselines, Defender for Endpoint onboarding and triage, and App Control for Business.","steps":["Create endpoint security policies: antivirus (Defender settings, cloud protection, exclusions discipline), firewall (default inbound block, rule merging), and disk encryption (BitLocker XTS-AES 256, recovery key escrow, silent enablement).","Test BitLocker recovery: retrieve a key from Entra ID as admin, then walk the self-service recovery path a user would take from their account portal.","Enable Attack surface reduction rules in audit mode first; review which rules would break common support tools, then move a safe subset to block. Tie each rule to the Zero Trust principle it serves.","Apply a security baseline (Windows / Defender / Edge) to a test group; diff it against your own profiles from Lab 4 and resolve overlaps deliberately instead of stacking conflicts.","Connect Defender for Endpoint to Intune: onboarding policy, compliance signal from device risk, and how a high-risk device feeds Conditional Access from Lab 2.","Triage a simulated Defender alert: device timeline, evidence, isolate-device decision, and what you would hand to a SOC vs fix yourself at Level 2.","Design App Control for Business policy: allow Microsoft-signed + your packaged apps, audit first, and the helpdesk process when a legitimate app is blocked."],"dataLabel":"Mixed — trial tenant where possible, simulated design where licensing or hardware blocks hands-on","evidenceChecklist":["AV, firewall and BitLocker policy settings with rationale","BitLocker recovery: admin retrieval + user self-service walkthrough","ASR audit findings and which rules you moved to block, with why","Baseline vs custom profile diff and conflict resolutions","Defender onboarding + simulated alert triage notes; App Control design"],"skills":["Antivirus & firewall policies","BitLocker & recovery self-service","Attack surface reduction","Security baselines","Defender for Endpoint / EDR","App Control for Business","Zero Trust endpoint design"],"writeupPrompt":"Frame it as defence-in-depth you configured and tested: audit-before-block discipline for ASR/App Control, baseline conflict management, and Defender risk feeding access decisions. Note which parts were simulated.","sourceLabel":"MD-102 study guide (skills measured as of October 27, 2026)","sourceUrl":"https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/md-102","questions":[{"question":"You enable an Attack surface reduction rule in block mode and the support team's remote tool stops launching. What should you have done?","options":["Nothing — ASR rules never break apps","Run ASR in audit mode first, review events for legitimate tools, add targeted exclusions, then move to block","Disable Defender entirely","Give support local admin so ASR does not apply"],"answer":1,"explanation":"Audit-before-block is the discipline: see what would break, scope exclusions narrowly, then enforce. Same pattern applies to App Control for Business."},{"question":"Defender for Endpoint marks a device high risk. How does that protect Microsoft 365 data automatically?","options":["It does not; risk is only a report","Device risk feeds Intune compliance, and Conditional Access requiring a compliant device then blocks access until remediated","Defender deletes the user's mailbox","The device is wiped automatically"],"answer":1,"explanation":"The chain is Defender risk → compliance state → Conditional Access decision. That loop is the Zero Trust point of the integration."}]},{"id":"lab-08","code":"MD102-L08","week":4,"hours":2.5,"title":"Update management: rings, Autopatch, Hotpatch and mobile OS","domain":"protect","domainLabel":"Protect devices","domainWeight":"15–20%","objective":"Keep every platform patched without breaking the fleet: Windows update rings, feature and quality update policies, Windows Autopatch and Hotpatch, iOS/macOS updates via Settings Catalog, Android FOTA, Delivery Optimization, and update monitoring that proves compliance.","steps":["Design update rings (pilot → broad → late) with deferrals, deadlines, grace periods and active-hours behaviour; justify ring sizes for a fleet you support.","Separate feature updates from quality updates: pin a feature version, set expedited quality deployment for a zero-day scenario, and note driver update policy options.","Compare self-managed rings vs Windows Autopatch: what Autopatch automates (ring assignment, reporting, rollback signals), its licensing, and when you would still hand-roll rings. Add Hotpatch: which updates skip reboot, prerequisites, and the quarterly baseline catch-up.","Build iOS and macOS update policies via Settings Catalog (declarative management): minimum version enforcement, deferral windows, and the user prompt experience.","Cover Android FOTA: OEM update channels, freeze periods, and how you verify a fleet actually took the update.","Configure Delivery Optimization (download mode, cache) for a branch-office scenario and estimate bandwidth saved vs every device pulling from Microsoft.","Build the monitoring view: update compliance report, devices stuck on old builds, failure error codes you would act on — and the weekly check you would run as the endpoint admin."],"dataLabel":"Mixed — trial tenant where possible, simulated design where licensing or hardware blocks hands-on","evidenceChecklist":["Update ring design with deferral/deadline rationale","Feature vs quality policy split + expedited deployment plan","Autopatch vs manual rings comparison; Hotpatch prerequisites","iOS/macOS Settings Catalog update policies; Android FOTA notes","Delivery Optimization settings and update-monitoring checklist"],"skills":["Update rings","Feature & quality updates","Windows Autopatch","Hotpatch","iOS/macOS update policies","Android FOTA","Delivery Optimization","Update monitoring"],"writeupPrompt":"Write it as a patching strategy: ring design that balances zero-day speed against breakage risk, Autopatch trade-offs, and the monitoring that proves the fleet is actually patched. Label simulated fleets as simulated.","sourceLabel":"MD-102 study guide (skills measured as of October 27, 2026)","sourceUrl":"https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/md-102","questions":[{"question":"A critical zero-day quality update drops. Your broad ring has a 14-day deferral. Correct response?","options":["Wait 14 days; rings are rings","Use expedited quality update deployment for the broad ring (or shorten deferral), after a fast pilot validation","Push a feature update instead","Disable Windows Update"],"answer":1,"explanation":"Rings manage normal risk; expedited deployment exists for actively exploited flaws. Pilot fast, then expedite — do not let a deferral designed for stability become exposure."},{"question":"What does Hotpatch change about monthly Windows updates on supported devices?","options":["Updates stop entirely","Most monthly security updates apply without a reboot; a baseline update with reboot lands periodically (quarterly)","Users must reboot twice","It only works on servers"],"answer":1,"explanation":"Hotpatch applies security fixes in memory for most months, cutting reboot disruption; periodic baseline updates still require restart. Prerequisites and enrolment (Autopatch/Intune policy) matter."}]},{"id":"lab-09","code":"MD102-L09","week":5,"hours":2.5,"title":"App deployment: Win32, Store, Microsoft 365 Apps and mobile stores","domain":"apps","domainLabel":"Manage and secure applications","domainWeight":"15–20%","objective":"Deploy applications every way Intune offers: Win32 packaging with detection rules, LOB and Microsoft Store apps, Quiet Time, Microsoft 365 Apps via Intune and the Apps admin center (incl. Autopilot timing and ODT), and Apple Business Manager / Managed Google Play apps — then monitor and troubleshoot installs.","steps":["Package a real Win32 app with the Intune Win32 Content Prep Tool: install/uninstall commands, detection rule (file/registry/MSI), requirements, dependencies and supersedence for an upgrade.","Deploy a Microsoft Store app and an LOB app; compare update ownership across Store, Win32 and Enterprise App Catalog (Lab 5).","Configure Quiet Time / app install timing controls so required apps do not ambush users mid-presentation; note what still installs during ESP.","Deploy Microsoft 365 Apps from Intune: channel choice, excluded apps, shared computer activation; then design the same with the Office Deployment Tool and the Microsoft 365 Apps admin center, noting when each wins.","Time M365 Apps against Autopilot: required during ESP vs available after — user experience and failure risk of each.","Sync Apple Business Manager (VPP) and Managed Google Play apps; assign one each as required and one as available, noting licence types (device vs user).","Break an install on purpose (bad detection rule or command) and troubleshoot with Intune app install status, device logs (IME logs) and error codes until you can name the cause from the code alone."],"dataLabel":"Mixed — trial tenant where possible, simulated design where licensing or hardware blocks hands-on","evidenceChecklist":["Win32 package: commands, detection rule, requirements, supersedence","Store/LOB/catalog update-ownership comparison","Quiet Time settings and ESP install decisions","M365 Apps deployment design (Intune vs ODT vs Apps admin center)","ABM + Managed Google Play assignments; one broken install diagnosed from logs/error codes"],"skills":["Win32 app packaging","LOB & Microsoft Store apps","Quiet Time","Microsoft 365 Apps / ODT / Apps admin center","Apple Business Manager apps","Managed Google Play","App deployment troubleshooting"],"writeupPrompt":"Tell the packaging story: detection rules that do not lie, supersedence for upgrades, and diagnosing a failed install from IME logs. Your support background shows here — keep the trial/simulated labelling explicit.","sourceLabel":"MD-102 study guide (skills measured as of October 27, 2026)","sourceUrl":"https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/md-102","questions":[{"question":"A Win32 app installs fine manually but Intune reports failure, and it reinstalls every day. Most likely cause?","options":["The app is too large","Detection rule does not match the installed state, so Intune thinks it never installed and retries","Users keep uninstalling it","Store apps are blocking it"],"answer":1,"explanation":"Detection is the contract: if the rule (file/registry/MSI code) does not match reality, Intune retries forever. Check IME logs and the detection logic first."},{"question":"Microsoft 365 Apps required during ESP makes Autopilot take an hour. Better design for most fleets?","options":["Remove Office from the build","Install M365 Apps as required after ESP (or available), so users reach desktop fast and Office lands in the background — unless day-one offline work demands it in ESP","Ship laptops with Office on a USB stick","Use ODT from a file share during provisioning"],"answer":1,"explanation":"ESP should block only on what the first sign-in truly needs. Big suites usually land after, trading a short wait for a much more reliable provisioning experience."}]},{"id":"lab-10","code":"MD102-L10","week":5,"hours":2.5,"title":"App protection and configuration for managed and BYOD","domain":"apps","domainLabel":"Manage and secure applications","domainWeight":"15–20%","objective":"Protect data inside apps when you do not own the device: app protection policies (APP/MAM) for managed and BYOD scenarios, Conditional Access requiring app protection, and app configuration policies that pre-configure Outlook/Teams-style apps.","steps":["Create app protection policies for iOS and Android: PIN/biometric access, save-as restrictions, copy/paste between managed and unmanaged apps, encryption, and selective wipe on unenrolment.","Design two tiers: corporate-owned managed devices (full MDM + APP) vs BYOD (MAM-only, no enrolment) — what data controls each tier gets and what user privacy each preserves.","Create a Conditional Access policy requiring an app protection policy for Exchange/SharePoint access from mobile; test the block with an unmanaged app and the allow with a managed one (report-only first).","Build app configuration policies: managed-device config vs managed-apps config (MAM), e.g. pre-configured Outlook account and Teams settings; note key/value sources per app vendor.","Run a selective wipe on a test account and verify corporate data leaves the app while personal data stays.","Document the user conversation: what BYOD users see, what IT can and cannot see/do, and the FAQ you would publish before rollout."],"dataLabel":"Free / trial tenant data — Microsoft 365 developer or trial tenant, test users and devices only","evidenceChecklist":["APP settings for iOS/Android with data-protection rationale","Managed vs BYOD tier design and privacy boundaries","CA policy requiring app protection, with block/allow test results","App configuration policy examples (device vs apps channel)","Selective wipe verification notes"],"skills":["App protection policies (MAM)","BYOD data protection","Conditional Access for app protection","App configuration policies","Selective wipe"],"writeupPrompt":"Write it around the BYOD bargain: company data protected, personal data untouched, enforced by Conditional Access. Show the selective-wipe proof. Trial tenant — say so.","sourceLabel":"MD-102 study guide (skills measured as of October 27, 2026)","sourceUrl":"https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/md-102","questions":[{"question":"BYOD users refuse enrolment but must read work email on personal phones. Best Intune answer?","options":["Force full MDM enrolment or no email","App protection policies (MAM) on Outlook/Teams + Conditional Access requiring app protection — data protected, device untouched","Forward email to personal Gmail","Give everyone a second phone"],"answer":1,"explanation":"MAM protects data inside managed apps without managing the device: PIN, copy/paste limits, selective wipe. CA ensures only protected apps get in."},{"question":"An employee leaves. Their personal phone had app protection policies. What can IT remove?","options":["Everything on the phone","Only the corporate data inside the managed apps (selective wipe); personal apps and photos stay","Nothing at all","Their personal email account"],"answer":1,"explanation":"Selective wipe is the BYOD bargain: company data leaves, personal data is untouched. That boundary is why users accept MAM."}]},{"id":"lab-11","code":"MD102-L11","week":6,"hours":2.5,"title":"Automation: PowerShell, Microsoft Graph and custom compliance","domain":"optimize","domainLabel":"Optimize endpoint operations by using automation, monitoring, and reporting","domainWeight":"10–15%","objective":"Automate the repetitive endpoint work: PowerShell with the Microsoft Graph SDK against Intune, a custom compliance policy driven by a PowerShell discovery script, and a clear-eyed look at Security Copilot agents in Intune.","steps":["Connect to Microsoft Graph from PowerShell with least-privilege scopes; list devices, compliance states and stale devices (no check-in in 30 days) and export a CSV you would send a manager.","Automate one real task end to end: e.g. add stale devices to a review group, or report devices missing a required app — with error handling and a dry-run switch.","Build a custom compliance policy: PowerShell discovery script + JSON rules file checking something built-in compliance cannot (e.g. a specific service running, disk encryption type, or a registry value); test compliant and non-compliant outcomes.","Note Graph API realities: permissions consent, throttling, paging, beta vs v1.0 endpoints — and which Intune tasks still have no clean API.","Evaluate Security Copilot agents in Intune (e.g. policy/vulnerability agents): what each agent does, what data it reads, human approval points, and where you would not trust it yet. Check current availability in the study guide/docs — agent line-ups change.","Package your scripts properly: parameters, logging, README with required permissions — portfolio-grade, secrets nowhere near the code."],"dataLabel":"Free / trial tenant data — Microsoft 365 developer or trial tenant, test users and devices only","evidenceChecklist":["Working Graph PowerShell scripts with scopes documented","Stale-device / compliance report output (test data)","Custom compliance discovery script + JSON rules + both test outcomes","Graph API limitations notes (throttling, paging, beta endpoints)","Security Copilot agents evaluation with trust boundaries"],"skills":["PowerShell automation","Microsoft Graph (Intune)","Custom compliance scripts","Security Copilot agents in Intune","Least-privilege API access"],"writeupPrompt":"Show the before/after: a manual console task turned into a scripted, logged, least-privilege automation, plus custom compliance for checks Microsoft does not ship. Link the scripts; label test-tenant data.","sourceLabel":"MD-102 study guide (skills measured as of October 27, 2026)","sourceUrl":"https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/md-102","questions":[{"question":"Your Graph script works for 100 devices but silently misses the rest of a 5,000-device fleet. Why?","options":["Graph only supports 100 devices","Paging — results come in pages; you must follow @odata.nextLink (or use -All with the SDK) and handle throttling (429) with backoff","The tenant is too big for Intune","PowerShell cannot loop"],"answer":1,"explanation":"Graph pages large result sets and throttles aggressive callers. Production scripts page, retry on 429 with Retry-After, and request least-privilege scopes."},{"question":"Built-in compliance cannot check that your EDR service is actually running. How do you enforce it?","options":["Trust the antivirus policy","Custom compliance: PowerShell discovery script reporting the service state + JSON rules file defining compliant values","A weekly manual check","Conditional Access alone"],"answer":1,"explanation":"Custom compliance extends the compliance signal with your own script checks, feeding the same CA decisions as built-in settings."}]},{"id":"lab-12","code":"MD102-L12","week":6,"hours":2.5,"title":"Reporting, Endpoint Analytics, remediations and alerting","domain":"optimize","domainLabel":"Optimize endpoint operations by using automation, monitoring, and reporting","domainWeight":"10–15%","objective":"Close the loop on operations: Intune reporting, workbooks and exports, Endpoint Analytics scores, proactive remediation scripts, tenant health and service communications, and alert rules for compliance drift, enrolment failures and configuration conflicts. Finish with an honest gaps review across all five domains.","steps":["Build the reporting pack: device compliance, app install failures, update compliance — scheduled exports and a workbook/dashboard view a manager can read in two minutes.","Read Endpoint Analytics: startup performance, application reliability, resource performance; pick the three scores you would watch weekly and what action each triggers.","Write a remediation script pair (detection + remediation) for a real annoyance — e.g. clear a bloated cache, fix a broken service, remove a stale profile — run it on a test device and read the output report.","Set up tenant health monitoring: service health, Intune connector/certificate expiry checks (APNs, VPP, ABM tokens), and where service communications land before users notice.","Design alert rules: compliance drift spike, enrolment failure rate, configuration conflict appearing, certificate/token expiring in 30 days — threshold, audience, and first action for each.","Final gaps review: walk all five domains against the study guide, list what you have evidence for, what is still shaky, and your next two weeks of targeted revision. No readiness claims — evidence and gaps only."],"dataLabel":"Mixed — trial tenant where possible, simulated design where licensing or hardware blocks hands-on","evidenceChecklist":["Reporting pack: exports/workbook views with audience notes","Endpoint Analytics scores chosen + action triggers","Remediation script pair with detection/remediation output","Tenant health + certificate/token expiry checklist","Alert rule designs; final domain-by-domain gaps review"],"skills":["Intune reporting & workbooks","Endpoint Analytics","Remediation scripts","Tenant health monitoring","Alert rules","Compliance drift detection"],"writeupPrompt":"Write the operations capstone: how reporting, analytics scores, remediations and alerts turn Intune from a console you visit into a system that tells you what is wrong. End with your honest remaining-gaps list.","sourceLabel":"MD-102 study guide (skills measured as of October 27, 2026)","sourceUrl":"https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/md-102","questions":[{"question":"APNs certificate expires next week and nobody noticed. What should have caught it?","options":["Users complaining when iOS devices stop checking in","Tenant health / connector and certificate monitoring with an alert rule firing 30 days before expiry","The annual audit","Nothing can monitor certificates"],"answer":1,"explanation":"Token/certificate expiry (APNs, VPP, ABM) is a classic silent outage. Tenant health checks plus alert rules turn it into a calendar task instead of an incident."},{"question":"Endpoint Analytics shows startup performance dropping fleet-wide after an update. Best next step?","options":["Ignore it; scores are vanity metrics","Drill into the devices/apps driving the regression, correlate with the update, and target a remediation or rollback decision with evidence","Wipe the slowest devices","Turn off analytics to save licence cost"],"answer":1,"explanation":"Analytics earns its keep when a score triggers a specific investigation and action — reliability and user-experience data, not dashboard decoration."}]}];
+const DOMAINS = [["prepare","Prepare infrastructure for devices","20–25%"],["manage","Manage and maintain devices","25–30%"],["protect","Protect devices","15–20%"],["apps","Manage and secure applications","15–20%"],["optimize","Optimize endpoint operations by using automation, monitoring, and reporting","10–15%"]];
+const KEY = "md102-lab-tracker-v1";
+let store = {labs:{}, updatedAt:0};
+try {
+  const raw = JSON.parse(localStorage.getItem(KEY) || "{}") || {};
+  if(raw && raw.labs) store = {labs:raw.labs||{}, updatedAt:Number(raw.updatedAt)||0};
+  else store = {labs:raw||{}, updatedAt:0};
+} catch(e){ store = {labs:{}, updatedAt:0}; }
+let state = store.labs;
+function labState(id){
+  if(!state[id]) state[id] = {status:"not_started",notes:"",evidence:"",checks:{},writeup:"",writeupStatus:"not_started",attempts:{},explanation:""};
+  const s = state[id];
+  if(!s.checks) s.checks = {};
+  if(!s.attempts) s.attempts = {};
+  if(typeof s.explanation !== "string") s.explanation = "";
+  return s;
+}
+let saveTimer = null;
+function persistLocal(){
+  try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){}
+}
+function save(){
+  store.updatedAt = Date.now();
+  persistLocal();
+  const el = document.getElementById("savedIndicator");
+  el.textContent = "Saved on this device ✓ " + new Date().toLocaleTimeString();
+  clearTimeout(saveTimer);
+  schedulePush();
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+const STATUS_LABEL = {not_started:"Not started",in_progress:"In progress",completed:"Completed"};
+function renderSummary(){
+  const done = LABS.filter(l=>labState(l.id).status==="completed").length;
+  const inprog = LABS.filter(l=>labState(l.id).status==="in_progress").length;
+  document.getElementById("progressBar").style.width = Math.round(done/LABS.length*100)+"%";
+  document.getElementById("progressText").textContent = done+" of "+LABS.length+" labs completed · "+inprog+" in progress · "+Math.round(done/LABS.length*100)+"%";
+  document.getElementById("domainBalance").innerHTML = DOMAINS.map(function(d){
+    const labs = LABS.filter(l=>l.domain===d[0]);
+    const ddone = labs.filter(l=>labState(l.id).status==="completed").length;
+    return '<div class="domain"><span>'+esc(d[1])+' <span class="muted">('+esc(d[2])+')</span></span><strong>'+ddone+"/"+labs.length+' labs</strong></div>';
+  }).join("");
+  const remaining = LABS.filter(l=>labState(l.id).status!=="completed");
+  document.getElementById("gaps").innerHTML = remaining.length
+    ? "<ul>"+remaining.map(l=>"<li><strong>"+esc(l.code)+"</strong> "+esc(l.title)+" <span class='muted'>(Week "+l.week+", "+esc(STATUS_LABEL[labState(l.id).status])+")</span></li>").join("")+"</ul>"
+    : "<p>All 12 labs are marked completed. Review your evidence and writeup drafts, and revisit anything that still feels shaky.</p>";
+}
+function quizHtml(l, s){
+  return l.questions.map(function(q, qi){
+    const a = s.attempts[qi];
+    const opts = q.options.map(function(opt, oi){
+      let cls = "opt";
+      if(a && oi === q.answer) cls += " correct";
+      else if(a && oi === a.selected && !a.correct) cls += " wrong";
+      const mark = a && oi === q.answer ? " ✓" : (a && oi === a.selected && !a.correct ? " ✗" : "");
+      return '<button type="button" class="'+cls+'" data-quiz="'+qi+'" data-option="'+oi+'">'+esc(opt)+mark+'</button>';
+    }).join("");
+    const fb = a
+      ? '<p class="feedback" role="status"><strong class="'+(a.correct?"ok":"no")+'">'+(a.correct?"Correct. ":"Not quite. ")+'</strong>'+esc(q.explanation)+'</p>'
+        + '<p class="attempts">Attempts: '+(a.count||1)+'</p>'
+      : "";
+    return '<div class="quiz" data-quizbox="'+qi+'"><p class="q">Scenario check '+(qi+1)+' of 2: '+esc(q.question)+'</p>'+opts+'<div data-feedback>'+fb+'</div></div>';
+  }).join("");
+}
+function labCard(l){
+  const s = labState(l.id);
+  const checks = l.evidenceChecklist.map(function(item,i){
+    return '<label class="check"><input type="checkbox" data-check="'+i+'" '+(s.checks[i]?"checked":"")+'> <span>'+esc(item)+'</span></label>';
+  }).join("");
+  return '<article class="lab" data-id="'+esc(l.id)+'">'
+  + '<div class="lab__head"><span class="code">'+esc(l.code)+'</span><h3>'+esc(l.title)+'</h3><span class="badge '+esc(s.status)+'" data-badge>'+esc(STATUS_LABEL[s.status])+'</span></div>'
+  + '<p class="meta">Week '+l.week+' · '+l.hours+' hours · '+esc(l.domainLabel)+' ('+esc(l.domainWeight)+')</p>'
+  + '<div class="skills">'+l.skills.map(x=>"<span>"+esc(x)+"</span>").join("")+'</div>'
+  + '<div class="statusline"><label>Status <select class="status" data-field="status">'
+  + ["not_started","in_progress","completed"].map(v=>'<option value="'+v+'"'+(s.status===v?" selected":"")+'>'+STATUS_LABEL[v]+'</option>').join("")
+  + '</select></label><button type="button" class="toggle" data-toggle>Open lab</button></div>'
+  + '<div class="detail">'
+  + '<h4>Objective</h4><p>'+esc(l.objective)+'</p>'
+  + '<h4>Practical steps</h4><ol>'+l.steps.map(x=>"<li>"+esc(x)+"</li>").join("")+'</ol>'
+  + '<h4>Data</h4><p class="datalabel">'+esc(l.dataLabel)+'</p>'
+  + '<h4>Evidence checklist</h4>'+checks
+  + '<label class="field">Evidence notes</label><textarea data-field="evidence" placeholder="Links, file names, screenshots taken, what the evidence shows…">'+esc(s.evidence)+'</textarea>'
+  + '<label class="field">Notes</label><textarea data-field="notes" placeholder="What you learned, what tripped you up, follow-ups…">'+esc(s.notes)+'</textarea>'
+  + '<h4>Scenario checks</h4>'+quizHtml(l, s)
+  + '<label class="field">Explain your answer in your own words</label><textarea data-field="explanation" placeholder="Why is the correct answer correct? Explain it like you would to a colleague…">'+esc(s.explanation)+'</textarea>'
+  + '<h4>Portfolio writeup prompt</h4><p>'+esc(l.writeupPrompt)+'</p>'
+  + '<label class="field">Writeup draft (stays in this browser unless you sign in to sync; nothing is published)</label><textarea data-field="writeup" placeholder="Draft your writeup here…">'+esc(s.writeup)+'</textarea>'
+  + '<div class="statusline"><label>Writeup status <select class="wstatus" data-field="writeupStatus">'
+  + [["not_started","Not started"],["draft","Draft in progress"],["approved","Approved"]].map(v=>'<option value="'+v[0]+'"'+(s.writeupStatus===v[0]?" selected":"")+'>'+v[1]+'</option>').join("")
+  + '</select></label></div>'
+  + '<div class="labcoach"><h4>AI Coach for this lab</h4>'
+  + '<p class="muted" style="margin:0">Uses your own key from the AI Coach panel at the top. Without a key, everything else in this lab still works.</p>'
+  + '<div class="row">'
+  + '<button type="button" data-coach="guide">Guide me</button>'
+  + '<button type="button" class="ghost" data-coach="hint">Hint</button>'
+  + '<button type="button" class="ghost" data-coach="mark">Mark my explanation</button>'
+  + '</div>'
+  + '<label class="field">Check my work — paste what you did or your answer</label>'
+  + '<textarea data-checkinput placeholder="Paste your configuration choices, steps you took, or your answer…"></textarea>'
+  + '<div class="row"><button type="button" class="ghost" data-coach="check">Check my work</button></div>'
+  + '<div class="chatrow"><input type="text" data-chatin placeholder="Ask the coach about this lab…" aria-label="Ask the coach about this lab"><button type="button" data-coach="chat">Ask</button></div>'
+  + '<div class="coachout" data-coachout role="status"></div>'
+  + '</div>'
+  + '<p class="muted">Source: <a href="'+esc(l.sourceUrl)+'" target="_blank" rel="noopener">'+esc(l.sourceLabel)+'</a></p>'
+  + '</div></article>';
+}
+function render(){
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const df = document.getElementById("domainFilter").value;
+  const wf = document.getElementById("weekFilter").value;
+  const sf = document.getElementById("statusFilter").value;
+  const openIds = new Set(Array.from(document.querySelectorAll(".lab.open")).map(el=>el.dataset.id));
+  const filtered = LABS.filter(function(l){
+    if(df && l.domain!==df) return false;
+    if(wf && String(l.week)!==wf) return false;
+    if(sf && labState(l.id).status!==sf) return false;
+    if(q){
+      const hay = (l.code+" "+l.title+" "+l.objective+" "+l.skills.join(" ")+" "+l.domainLabel).toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  let html = "";
+  for(let w=1;w<=6;w++){
+    const labs = filtered.filter(l=>l.week===w);
+    if(!labs.length) continue;
+    html += '<h2 class="week">Week '+w+' <span>· 5 hours · two 2.5-hour labs</span></h2>' + labs.map(labCard).join("");
+  }
+  document.getElementById("labs").innerHTML = html || '<div class="empty">No labs match those filters.</div>';
+  openIds.forEach(function(id){
+    const el = document.querySelector('.lab[data-id="'+id+'"]');
+    if(el){ el.classList.add("open"); const b=el.querySelector("[data-toggle]"); if(b) b.textContent="Close lab"; }
+  });
+  renderSummary();
+}
+document.getElementById("weekFilter").innerHTML = '<option value="">All weeks</option>' + [1,2,3,4,5,6].map(w=>'<option value="'+w+'">Week '+w+'</option>').join("");
+["search","domainFilter","weekFilter","statusFilter"].forEach(function(id){
+  document.getElementById(id).addEventListener("input", render);
+  document.getElementById(id).addEventListener("change", render);
+});
+document.getElementById("labs").addEventListener("input", function(e){
+  const card = e.target.closest(".lab"); if(!card) return;
+  const s = labState(card.dataset.id);
+  if(e.target.matches("[data-check]")){ s.checks[e.target.dataset.check] = e.target.checked; save(); return; }
+  const field = e.target.dataset.field; if(!field) return;
+  s[field] = e.target.value;
+  if(field==="status"){
+    const badge = card.querySelector("[data-badge]");
+    badge.textContent = STATUS_LABEL[s.status];
+    badge.className = "badge " + s.status;
+    renderSummary();
+  }
+  save();
+});
+
+/* ===== Scenario checks: instant feedback, attempts saved ===== */
+document.getElementById("labs").addEventListener("click", function(e){
+  const toggle = e.target.closest("[data-toggle]");
+  if(toggle){
+    const card = toggle.closest(".lab");
+    card.classList.toggle("open");
+    toggle.textContent = card.classList.contains("open") ? "Close lab" : "Open lab";
+    return;
+  }
+  const opt = e.target.closest("[data-quiz]");
+  if(opt){
+    const card = opt.closest(".lab");
+    const lab = LABS.find(l=>l.id===card.dataset.id);
+    const qi = Number(opt.dataset.quiz), oi = Number(opt.dataset.option);
+    const q = lab.questions[qi];
+    const s = labState(lab.id);
+    const prev = s.attempts[qi];
+    s.attempts[qi] = {selected:oi, correct:oi===q.answer, count:((prev && prev.count)||0)+1};
+    save();
+    const box = opt.closest("[data-quizbox]");
+    box.querySelectorAll("[data-quiz]").forEach(function(b){
+      const bi = Number(b.dataset.option);
+      b.className = "opt" + (bi===q.answer ? " correct" : (bi===oi ? " wrong" : ""));
+      b.textContent = q.options[bi] + (bi===q.answer ? " ✓" : (bi===oi ? " ✗" : ""));
+    });
+    const a = s.attempts[qi];
+    box.querySelector("[data-feedback]").innerHTML =
+      '<p class="feedback" role="status"><strong class="'+(a.correct?"ok":"no")+'">'+(a.correct?"Correct. ":"Not quite. ")+'</strong>'+esc(q.explanation)+'</p>'
+      + '<p class="attempts">Attempts: '+a.count+'</p>';
+    return;
+  }
+  const coachBtn = e.target.closest("[data-coach]");
+  if(coachBtn) runCoach(coachBtn);
+});
+document.getElementById("labs").addEventListener("keydown", function(e){
+  if(e.key === "Enter" && e.target.matches("[data-chatin]")){
+    const btn = e.target.closest(".lab").querySelector('[data-coach="chat"]');
+    if(btn) runCoach(btn);
+  }
+});
+
+/* ===== AI Coach (bring your own key, Smart Persona style) =====
+   Key lives ONLY in this browser under its own localStorage key; it is never
+   part of the synced progress state and is sent only to the chosen provider. */
+const AI_KEY = "md102-ai-coach-v1";
+const AI_ENDPOINTS = {openrouter:"https://openrouter.ai/api/v1/chat/completions", openai:"https://api.openai.com/v1/chat/completions"};
+const AI_DEFAULT_MODELS = {openrouter:"openrouter/auto", openai:"gpt-4o-mini"};
+let aiConfig = null;
+try {
+  const rawAi = JSON.parse(localStorage.getItem(AI_KEY) || "null");
+  if(rawAi && (rawAi.provider==="openrouter"||rawAi.provider==="openai") && rawAi.apiKey) aiConfig = rawAi;
+} catch(e){ aiConfig = null; }
+const hintCounts = {};
+function maskedKey(k){ return k && k.length > 4 ? "••••" + k.slice(-4) : "••••"; }
+function setCoachStatus(msg){ document.getElementById("coachStatus").textContent = msg; }
+function refreshCoachPanel(){
+  const providerEl = document.getElementById("aiProvider");
+  const modelEl = document.getElementById("aiModel");
+  if(aiConfig){
+    providerEl.value = aiConfig.provider;
+    modelEl.value = aiConfig.model || AI_DEFAULT_MODELS[aiConfig.provider];
+    setCoachStatus("Connected: " + (aiConfig.provider==="openrouter"?"OpenRouter":"OpenAI") + " · " + modelEl.value + " · key " + maskedKey(aiConfig.apiKey) + " (saved in this browser only).");
+  } else {
+    if(!modelEl.value) modelEl.value = AI_DEFAULT_MODELS[providerEl.value] || "";
+    setCoachStatus("No AI key connected — the coach is off, everything else works.");
+  }
+  document.getElementById("aiKey").value = "";
+}
+document.getElementById("aiProvider").addEventListener("change", function(){
+  const modelEl = document.getElementById("aiModel");
+  const defaults = Object.values(AI_DEFAULT_MODELS);
+  if(!modelEl.value || defaults.includes(modelEl.value)) modelEl.value = AI_DEFAULT_MODELS[this.value];
+});
+function readCoachForm(){
+  const provider = document.getElementById("aiProvider").value;
+  const model = document.getElementById("aiModel").value.trim() || AI_DEFAULT_MODELS[provider];
+  const key = document.getElementById("aiKey").value.trim() || (aiConfig && aiConfig.provider===provider ? aiConfig.apiKey : "");
+  if(!key) return null;
+  return {provider:provider, model:model, apiKey:key};
+}
+document.getElementById("aiSaveBtn").addEventListener("click", function(){
+  const cfg = readCoachForm();
+  if(!cfg){ setCoachStatus("Paste your OpenRouter or OpenAI API key first. The tracker works fully without one."); return; }
+  aiConfig = cfg;
+  try { localStorage.setItem(AI_KEY, JSON.stringify(aiConfig)); } catch(e){}
+  refreshCoachPanel();
+});
+document.getElementById("aiRemoveBtn").addEventListener("click", function(){
+  aiConfig = null;
+  try { localStorage.removeItem(AI_KEY); } catch(e){}
+  refreshCoachPanel();
+  setCoachStatus("Key removed from this browser. The coach is off; everything else still works.");
+});
+document.getElementById("aiTestBtn").addEventListener("click", async function(){
+  const cfg = readCoachForm();
+  if(!cfg){ setCoachStatus("Paste your API key first, then test the connection."); return; }
+  setCoachStatus("Testing connection…");
+  try {
+    const reply = await aiChat(cfg, [{role:"user", content:"Reply with the single word: OK"}]);
+    aiConfig = cfg;
+    try { localStorage.setItem(AI_KEY, JSON.stringify(aiConfig)); } catch(e){}
+    refreshCoachPanel();
+    setCoachStatus("Connection works (" + (cfg.provider==="openrouter"?"OpenRouter":"OpenAI") + " · " + cfg.model + " · key " + maskedKey(cfg.apiKey) + "). Model replied: " + reply.slice(0,80));
+  } catch(e){
+    setCoachStatus("Connection test failed: " + e.message + " Check the key, provider and model name. The tracker works without the coach.");
+  }
+});
+async function aiChat(cfg, messages){
+  let res;
+  try {
+    res = await fetch(AI_ENDPOINTS[cfg.provider], {
+      method:"POST",
+      headers:Object.assign({"Authorization":"Bearer " + cfg.apiKey, "Content-Type":"application/json"},
+        cfg.provider==="openrouter" ? {"X-Title":"MD-102 Lab Tracker"} : {}),
+      body:JSON.stringify({model:cfg.model, messages:messages})
+    });
+  } catch(e){
+    throw new Error("Could not reach the provider from this browser. Check your connection — the request goes directly from your browser to the provider, with no relay.");
+  }
+  let data = null;
+  try { data = await res.json(); } catch(e){ data = null; }
+  if(!res.ok){
+    const msg = (data && data.error && data.error.message) || ("Provider returned HTTP " + res.status + ".");
+    throw new Error(String(msg));
+  }
+  const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  if(typeof content !== "string" || !content.trim()) throw new Error("The provider replied without any text. Try again or pick a different model.");
+  return content.trim();
+}
+function labSystemPrompt(lab){
+  return [
+    "You are an MD-102 (Microsoft Endpoint Administrator — Managing and Securing Microsoft 365 Endpoints by using Intune) lab coach.",
+    "The learner is a Level 2 IT support engineer with Windows, Mac, Microsoft 365, Active Directory and hybrid identity/Intune lab experience. Pitch at practitioner level; no beginner filler.",
+    "Current lab: " + lab.code + " \"" + lab.title + "\" (Week " + lab.week + ", " + lab.hours + " hours). Domain: " + lab.domainLabel + " (official weight " + lab.domainWeight + ").",
+    "Objective: " + lab.objective,
+    "Data label: " + lab.dataLabel,
+    "Lab steps:\n" + lab.steps.map(function(s,i){ return (i+1) + ". " + s; }).join("\n"),
+    "Rules: (1) Always flag when something is simulated/design-only versus real tenant behaviour, and never present simulated or trial-tenant work as production experience. (2) Never claim the learner is exam-ready or will pass; talk about evidence and gaps only. (3) When correcting work, name each mistake plainly, tie it to the MD-102 objective it touches, and give the fix. (4) For hints, give one progressive hint at a time and do not reveal the full answer. (5) Be concise and practical; use short headings or lists when they help. (6) If you are unsure about a current Intune feature or licensing detail, say so and point to the official MD-102 study guide on Microsoft Learn."
+  ].join("\n\n");
+}
+async function runCoach(btn){
+  const card = btn.closest(".lab");
+  const lab = LABS.find(l=>l.id===card.dataset.id);
+  const out = card.querySelector("[data-coachout]");
+  const s = labState(lab.id);
+  if(!aiConfig){
+    out.textContent = "Connect your AI key in the AI Coach panel at the top first — everything else in this lab works without it.";
+    return;
+  }
+  const action = btn.dataset.coach;
+  let userMsg = "";
+  if(action === "guide"){
+    userMsg = "Guide me through this lab step by step. Start with step 1: what to click/configure, what good looks like, and what evidence to capture. Then ask me to confirm before moving to the next step. Flag anything simulated vs real tenant behaviour.";
+  } else if(action === "hint"){
+    hintCounts[lab.id] = (hintCounts[lab.id]||0) + 1;
+    userMsg = "Give me hint level " + hintCounts[lab.id] + " for this lab: one progressive hint that moves me forward without revealing the full answer. My notes so far: " + (s.notes || "(none yet)");
+  } else if(action === "check"){
+    const input = card.querySelector("[data-checkinput]").value.trim();
+    if(!input){ out.textContent = "Paste what you did or your answer in the “Check my work” box first."; return; }
+    userMsg = "Check my work against the MD-102 objectives for this lab. Point out every mistake or risky choice, explain why, and give the fix. Flag simulated vs real tenant behaviour. Here is what I did:\n\n" + input;
+  } else if(action === "mark"){
+    const explain = (s.explanation || "").trim();
+    if(!explain){ out.textContent = "Write your explanation in the “Explain your answer in your own words” box first, then ask me to mark it."; return; }
+    userMsg = "Here are this lab's scenario questions:\n"
+      + lab.questions.map(function(q,i){ return (i+1) + ". " + q.question + "\nCorrect answer: " + q.options[q.answer]; }).join("\n")
+      + "\n\nMy explanation:\n" + explain
+      + "\n\nMark my explanation: what is right, what is wrong or missing, and how a strong MD-102 answer would phrase it.";
+  } else if(action === "chat"){
+    const input = card.querySelector("[data-chatin]").value.trim();
+    if(!input){ out.textContent = "Type a question about this lab first."; return; }
+    userMsg = input;
+  }
+  const buttons = card.querySelectorAll("[data-coach]");
+  buttons.forEach(b=>{ b.disabled = true; });
+  out.textContent = "Coach is thinking…";
+  try {
+    const reply = await aiChat(aiConfig, [
+      {role:"system", content:labSystemPrompt(lab)},
+      {role:"user", content:userMsg}
+    ]);
+    out.textContent = reply;
+  } catch(e){
+    out.textContent = "Coach error: " + e.message + " Your progress is unaffected — everything else in this lab still works.";
+  } finally {
+    buttons.forEach(b=>{ b.disabled = false; });
+  }
+}
+refreshCoachPanel();
+
+/* ===== Optional account sync (Supabase Auth + PostgREST, no SDK) =====
+   Same Supabase project/account as Smart Persona and the SC-200 tracker; own
+   table md102_lab_progress. localStorage remains the offline/no-account
+   fallback, and sync fails soft (e.g. until the one-time SQL creates the
+   table). Sync never blocks the app. The AI key is never part of this state. */
+const CLOUD_URL = "https://aawpyokgspytdnevwutx.supabase.co";
+const CLOUD_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFhd3B5b2tnc3B5dGRuZXZ3dXR4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwNTAyMDgsImV4cCI6MjExMDYyNjIwOH0.gAJ3irxUJXHy03tFoYJ4buqon3pNmG7FN0Vzq-7cJtM";
+const SESSION_KEY = "md102_cloud_session_v1";
+let session = null;
+try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch(e){ session = null; }
+let pushTimer = null;
+function setSyncStatus(msg){
+  const el = document.getElementById("syncStatus");
+  if(el) el.textContent = msg;
+  document.getElementById("authForm").hidden = !!session;
+  document.getElementById("authSignedIn").hidden = !session;
+}
+function isTableMissing(e){
+  return /md102_lab_progress|PGRST205|schema cache|relation .* does not exist/i.test(String(e && e.message || ""));
+}
+function syncProblemText(e){
+  if(isTableMissing(e)) return "account sync is not set up yet (the md102_lab_progress table has not been created) — saving on this device only until the one-time setup SQL is run in Supabase.";
+  return "sync problem: " + e.message + " Saved on this device; will retry on next edit.";
+}
+async function cloudCall(path, opts){
+  opts = opts || {};
+  const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 20000) : 0;
+  let res, text;
+  try {
+    res = await fetch(CLOUD_URL + path, {
+      method: opts.method || "GET",
+      headers: Object.assign({apikey:CLOUD_KEY, authorization:"Bearer " + (opts.token || CLOUD_KEY), "content-type":"application/json"}, opts.headers || {}),
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    text = await res.text();
+  } catch(e){
+    throw new Error("Could not reach the account service. Your progress is still saved on this device.");
+  } finally { if(timer) clearTimeout(timer); }
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch(e){ data = null; }
+  if(!res.ok){
+    const msg = (data && (data.msg || data.error_description || data.message || data.error)) || ("Account service returned " + res.status + ".");
+    const err = new Error(String(msg)); err.status = res.status; throw err;
+  }
+  return data;
+}
+function storeSession(d, email){
+  const user = (d && d.user) || {};
+  session = {
+    access_token: d.access_token,
+    refresh_token: d.refresh_token || (session && session.refresh_token) || "",
+    expires_at: Date.now() + ((d.expires_in || 3600) * 1000),
+    uid: user.id || (session && session.uid) || "",
+    email: email || user.email || (session && session.email) || ""
+  };
+  if(!session.access_token || !session.uid) throw new Error("The account service returned an incomplete session.");
+  try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch(e){}
+}
+async function ensureToken(){
+  if(!session) throw new Error("No account is signed in.");
+  if(session.access_token && session.expires_at && Date.now() < session.expires_at - 60000) return session.access_token;
+  if(!session.refresh_token) throw new Error("Your session needs a fresh sign-in. Progress is still saved on this device.");
+  const d = await cloudCall("/auth/v1/token?grant_type=refresh_token", {method:"POST", body:{refresh_token:session.refresh_token}});
+  storeSession(d, session.email);
+  return session.access_token;
+}
+async function pushCloud(){
+  if(!session) return;
+  setSyncStatus("Signed in as " + session.email + " — syncing…");
+  const token = await ensureToken();
+  await cloudCall("/rest/v1/md102_lab_progress?on_conflict=user_id", {
+    method:"POST", token:token,
+    headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
+    body:[{user_id:session.uid, state:store, updated_at:new Date(store.updatedAt || Date.now()).toISOString()}]
+  });
+  setSyncStatus("Signed in as " + session.email + " — synced ✓ " + new Date().toLocaleTimeString());
+}
+function schedulePush(){
+  if(!session) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(function(){
+    pushCloud().catch(function(e){ setSyncStatus("Signed in as " + session.email + " — " + syncProblemText(e)); });
+  }, 1200);
+}
+async function reconcileCloud(){
+  if(!session) { setSyncStatus("Signed out — saving on this device only."); return; }
+  setSyncStatus("Signed in as " + session.email + " — syncing…");
+  try {
+    const token = await ensureToken();
+    const rows = await cloudCall("/rest/v1/md102_lab_progress?select=user_id,state,updated_at&user_id=eq." + encodeURIComponent(session.uid), {token:token});
+    const row = Array.isArray(rows) && rows[0] ? rows[0] : null;
+    const cloudState = row && row.state && row.state.labs ? row.state : null;
+    const cloudAt = cloudState ? (Number(cloudState.updatedAt) || Date.parse(row.updated_at) || 0) : 0;
+    if(cloudState && cloudAt > (store.updatedAt || 0)){
+      store = {labs:cloudState.labs || {}, updatedAt:cloudAt};
+      state = store.labs;
+      persistLocal();
+      render();
+      setSyncStatus("Signed in as " + session.email + " — synced ✓ (loaded newer progress from your account)");
+    } else {
+      await pushCloud();
+    }
+  } catch(e){
+    setSyncStatus("Signed in as " + session.email + " — " + (isTableMissing(e) ? syncProblemText(e) : "sync unavailable right now: " + e.message + " Everything still works and saves on this device."));
+  }
+}
+function authCreds(){
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  if(!email || !password){ setSyncStatus("Enter your email and password first. Without an account, progress still saves on this device."); return null; }
+  return {email:email, password:password};
+}
+document.getElementById("signInBtn").addEventListener("click", async function(){
+  const c = authCreds(); if(!c) return;
+  setSyncStatus("Signing in…");
+  try {
+    const d = await cloudCall("/auth/v1/token?grant_type=password", {method:"POST", body:c});
+    storeSession(d, c.email);
+    await reconcileCloud();
+  } catch(e){ setSyncStatus("Sign-in failed: " + e.message + " Progress still saves on this device."); }
+});
+document.getElementById("signUpBtn").addEventListener("click", async function(){
+  const c = authCreds(); if(!c) return;
+  setSyncStatus("Creating your free account…");
+  try {
+    const d = await cloudCall("/auth/v1/signup", {method:"POST", body:c});
+    if(d && d.access_token){ storeSession(d, c.email); await reconcileCloud(); }
+    else setSyncStatus("Account created — check your email to confirm, then sign in. Progress still saves on this device meanwhile.");
+  } catch(e){ setSyncStatus("Could not create account: " + e.message + " Progress still saves on this device."); }
+});
+document.getElementById("signOutBtn").addEventListener("click", async function(){
+  try { const t = await ensureToken(); await cloudCall("/auth/v1/logout", {method:"POST", token:t}); } catch(e){}
+  session = null;
+  try { localStorage.removeItem(SESSION_KEY); } catch(e){}
+  setSyncStatus("Signed out — saving on this device only.");
+});
+document.getElementById("syncNowBtn").addEventListener("click", function(){ reconcileCloud(); });
+
+render();
+reconcileCloud();
+</script>
+</body>
+</html>

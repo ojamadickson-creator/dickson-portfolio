@@ -69,6 +69,36 @@ footer{color:var(--muted);font-size:13.5px;margin-top:28px}
 .account button{background:var(--accent);border:0;color:#06202f;font-weight:600;border-radius:10px;padding:10px 16px;cursor:pointer}
 .account button.ghost{background:transparent;border:1px solid var(--accent);color:var(--accent)}
 .syncstatus{font-size:14px;color:var(--muted)}
+.coach{margin-bottom:16px}
+.coach .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.coach select,.coach input{flex:1 1 180px;min-width:0;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px}
+.coach button,.coachbtn{background:var(--accent);border:0;color:#06202f;font-weight:600;border-radius:10px;padding:10px 16px;cursor:pointer}
+.coach button.ghost,.coachbtn.ghost{background:transparent;border:1px solid var(--accent);color:var(--accent)}
+.coach button:disabled,.coachbtn:disabled{opacity:.45;cursor:not-allowed}
+.coachstatus{font-size:14px;color:var(--muted);margin:10px 0 0;overflow-wrap:anywhere}
+.practice{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:14px;margin:12px 0}
+.practice h5{margin:0 0 8px;font-size:14.5px;color:#fff;overflow-wrap:anywhere}
+.opts{display:grid;gap:8px}
+.opt{width:100%;text-align:left;background:#0a1226;border:1px solid var(--line);color:#d6deee;border-radius:10px;padding:10px 12px;cursor:pointer;overflow-wrap:anywhere;white-space:normal}
+.opt:hover{border-color:var(--accent)}
+.opt.selected-correct{border-color:var(--accent2);background:rgba(52,211,153,.14);color:#fff}
+.opt.selected-wrong{border-color:#f87171;background:rgba(248,113,113,.14);color:#fff}
+.feedback{margin-top:10px;border-radius:10px;padding:10px 12px;font-size:14px;overflow-wrap:anywhere}
+.feedback.correct{border:1px solid var(--accent2);background:rgba(52,211,153,.1)}
+.feedback.wrong{border:1px solid #f87171;background:rgba(248,113,113,.1)}
+.coachbox{border:1px solid var(--line);background:#0c1834;border-radius:12px;padding:14px;margin:14px 0}
+.coachbox h4{margin-top:0}
+.coachactions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.coachactions .coachbtn{padding:8px 12px;font-size:14px}
+.coachchat{display:flex;gap:8px;margin-top:10px}
+.coachchat input{flex:1 1 auto;min-width:0;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px}
+.thread{display:grid;gap:10px;margin-top:12px}
+.msg{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel2)}
+.msg.coachmsg{border-left:3px solid var(--accent)}
+.msg.usermsg{border-left:3px solid var(--accent2)}
+.msg.errormsg{border-left:3px solid #f87171}
+.msg .who{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+@media(max-width:520px){.coachchat{flex-direction:column}.coach button,.coachbtn{width:100%}.coachactions .coachbtn{width:auto;flex:1 1 42%}}
 </style>
 </head>
 <body>
@@ -76,16 +106,17 @@ footer{color:var(--muted);font-size:13.5px;margin-top:28px}
 <header class="hero">
 <p class="eyebrow">SC-200 · Microsoft Security Operations Analyst</p>
 <h1>SC-200 Lab Tracker — Microsoft Sentinel labs</h1>
-<p class="lede">16 hands-on Sentinel labs beyond Security+, starting from Splunk detection experience — no beginner drills. Sentinel data lake &amp; KQL jobs, Sentinel Graph, Sentinel MCP Server and Security Copilot investigation included. Every lab uses free, sandbox or simulated data, labelled as such; nothing here is production experience, and completing labs is evidence of work done, not a claim of exam readiness.</p>
+<p class="lede">16 hands-on Sentinel labs beyond Security+, starting from Splunk detection experience — no beginner drills. Sentinel data lake &amp; KQL jobs, Sentinel Graph, Sentinel MCP Server and Security Copilot investigation included. Every lab uses free, sandbox or simulated data, labelled as such; nothing here is production experience, and completing labs is evidence of work done, not a claim of exam readiness. Each lab now has two interactive scenario checks with instant feedback, an explain-your-answer box, and an optional AI coach you can connect with your own API key.</p>
 <div class="pacing">
 <span class="pill"><strong>8 weeks</strong></span>
 <span class="pill"><strong>5 hours / week</strong></span>
 <span class="pill"><strong>40 hours total</strong> · two 2.5-hour labs weekly</span>
 <span class="pill"><strong>16 labs</strong></span>
+<span class="pill"><strong>Interactive checks</strong> · optional AI coach</span>
 </div>
 </header>
 
-<div class="note"><strong>Saved on this device:</strong> without an account, your progress, notes, evidence checklists and writeup drafts are stored only in this browser on this device, and clearing browser site data will erase them. With the optional free account below, the same progress also syncs to your account so it follows you across devices. Nothing is published either way.</div>
+<div class="note"><strong>Saved on this device:</strong> without an account, your progress, practice attempts, explanations, notes, evidence checklists and writeup drafts are stored only in this browser on this device, and clearing browser site data will erase them. With the optional free account below, the same progress also syncs to your account so it follows you across devices. Nothing is published either way.</div>
 <section class="card account" aria-label="Optional account sync">
 <h2>Optional account sync</h2>
 <p class="muted" style="margin:0">No account needed — everything works and saves on this device. Create a free account (same account as Smart Persona) only if you want progress, notes, evidence and drafts synced across devices.</p>
@@ -100,6 +131,27 @@ footer{color:var(--muted);font-size:13.5px;margin-top:28px}
 <button type="button" id="syncNowBtn">Sync now</button>
 <button type="button" id="signOutBtn" class="ghost">Sign out</button>
 </div>
+</section>
+
+
+<section class="card coach" aria-label="Optional AI coach">
+<h2>AI Coach (optional)</h2>
+<p class="muted" style="margin:0">Connect your own OpenRouter or OpenAI API key to get per-lab guidance, hints, work checking and explanation marking inside each lab. Everything else — labs, practice checks, notes and saving — works fully without a key.</p>
+<p class="muted" style="margin:8px 0 0"><strong>Privacy:</strong> your key is stored only in this browser (localStorage, separate from your lab progress), is sent only to the provider you choose when you use the coach, and is never synced to your account or published. Remove it any time below; anyone with access to this browser profile could use a saved key, so remove it on shared devices.</p>
+<div class="row">
+<select id="coachProvider" aria-label="AI provider">
+<option value="openrouter">OpenRouter</option>
+<option value="openai">OpenAI</option>
+</select>
+<input id="coachModel" type="text" autocomplete="off" spellcheck="false" aria-label="Model name" placeholder="Model name">
+</div>
+<div class="row">
+<input id="coachKey" type="password" autocomplete="off" aria-label="API key" placeholder="Paste your API key">
+<button type="button" id="coachSaveBtn">Connect key</button>
+<button type="button" id="coachTestBtn" class="ghost">Test connection</button>
+<button type="button" id="coachRemoveBtn" class="ghost">Remove key</button>
+</div>
+<p class="coachstatus" id="coachStatus" role="status">No AI key connected — the coach is off, and everything else works as normal.</p>
 </section>
 
 <div class="grid">
@@ -134,6 +186,7 @@ footer{color:var(--muted);font-size:13.5px;margin-top:28px}
 <script>
 "use strict";
 const LABS = [{"id": "w1-splunk-to-kql", "code": "W1.1", "week": 1, "hours": 2.5, "title": "Translate Splunk detections into KQL", "domain": "manage", "domainLabel": "Manage a security operations environment", "domainWeight": "40–45%", "objective": "Port two detections you already understand in SPL — a password-spray pattern and a rare-process-on-server pattern — into idiomatic KQL over Sentinel/Defender tables, and explain where the languages diverge.", "splunkBridge": "Your Splunk detection work is the starting point here, not a warm-up: stats-by becomes summarize-by, transaction becomes join/self-join discipline, lookup becomes lookup()/join kind=leftouter, and index/sourcetype thinking becomes table/column thinking. Your earlier Event ID 4663 exfiltration lab is deliberately not repeated.", "steps": ["Write the SPL for password spray (many accounts, one source IP, high failure ratio) and for a rare process spawning from a server parent process. Note every assumption each query makes about fields and time.", "Map each SPL field to its KQL table and column: SigninLogs (ResultType, IPAddress, UserPrincipalName), SecurityEvent (EventID 4625/4624, IpAddress, TargetAccount), DeviceProcessEvents (FileName, InitiatingProcessFileName, DeviceName).", "Rewrite both in KQL using where, summarize with dcount()/countif(), bin() for time windows, and a threshold you can defend. Run them against the simulated rows and tune until the seeded attack rows fire and the benign rows do not.", "Add entity mapping thinking: which columns become Account, IP and Host entities when this becomes an analytics rule, and what alert grouping you would choose.", "Write a short SPL→KQL cheat sheet from what actually tripped you up (pipe order, == vs =, has vs contains, ago() vs earliest=)."], "dataLabel": "Simulated data: hand-built sample rows for SigninLogs, SecurityEvent and DeviceProcessEvents (or a free Microsoft Learn / Kusto demo cluster). Not production telemetry.", "evidenceChecklist": ["Both SPL originals and KQL translations saved side by side", "Screenshot or export of KQL results showing seeded attack rows firing", "Your SPL→KQL cheat sheet (the differences you personally hit)"], "writeupPrompt": "Portfolio angle: 'From SPL to KQL — porting detections without porting the blind spots.' Cover one place a literal translation would have silently changed detection logic, and how you caught it. Label the data as simulated.", "skills": ["KQL", "Detection engineering", "SigninLogs", "SecurityEvent", "Entity mapping"], "sourceLabel": "SC-200 study guide (skills as of Oct 21, 2026)", "sourceUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-200"}, {"id": "w1-ingestion-blueprint", "code": "W1.2", "week": 1, "hours": 2.5, "title": "Ingestion blueprint: connectors, AMA, WEF, Syslog/CEF", "domain": "manage", "domainLabel": "Manage a security operations environment", "domainWeight": "40–45%", "objective": "Design how a mixed estate (Windows servers, Linux, a firewall, Azure subscriptions, a threat-intel feed) gets into Sentinel, choosing the right connector and collection path for each source and justifying cost and fidelity trade-offs.", "splunkBridge": "Think of this as the Sentinel answer to Splunk forwarders, inputs.conf and index routing — except the routing decision is now connector + data collection rule + table tier, and it drives billing per GB.", "steps": ["Inventory five sources: Windows Security events from domain controllers, Windows workstations behind a forwarder, Linux Syslog, firewall CEF, Azure Activity logs, plus a STIX/TAXII-style threat indicator feed.", "For each source pick the path: Windows Security Events via AMA with a data collection rule (and which event XPath filters), Windows Event Forwarding where AMA is not viable, Syslog via AMA, CEF via AMA, Azure Policy + diagnostic settings for activity logs, threat indicators ingestion, and a custom log table where no native table fits.", "For the Windows Security DCR, decide which event IDs you collect at full fidelity vs filter at source, and state the detection you would lose for each filter.", "Estimate relative ingestion volume per source and flag which ones you would not put in the Analytics tier (feeds Week 2 retention work).", "Produce a one-page ingestion matrix: source → connector → table → tier → why."], "dataLabel": "Simulated data: a fictional estate inventory you define on paper, plus sample log lines for each source type. No tenant required; if you have a free Azure trial, the connector gallery walkthrough is optional.", "evidenceChecklist": ["Ingestion matrix covering all five-plus sources with connector choices", "DCR event-filter decisions with the detection trade-off stated per filter", "Volume/tier estimate per source"], "writeupPrompt": "Portfolio angle: 'Designing Sentinel ingestion like an engineer, not a checkbox.' Pick the hardest source (usually WEF vs AMA, or CEF parsing) and argue your choice against the alternative. Label the estate as simulated.", "skills": ["Data connectors", "AMA / DCR", "Windows Event Forwarding", "Syslog & CEF via AMA", "Azure activity logs", "Threat indicators", "Custom log tables"], "sourceLabel": "SC-200 study guide — Ingest data into Sentinel", "sourceUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-200"}, {"id": "w2-retention-tiers", "code": "W2.1", "week": 2, "hours": 2.5, "title": "Retention tiers, roles, workbooks & SOC optimization", "domain": "manage", "domainLabel": "Manage a security operations environment", "domainWeight": "40–45%", "objective": "Decide what lives in the Analytics, Data lake and XDR tiers and for how long, who can do what in the workspace, and how you would prove the SOC is getting value — without paying Analytics prices for cold data.", "splunkBridge": null, "steps": ["Take each table from your ingestion matrix and assign a tier: Analytics for hot detection data, Data lake for long-retention/low-fidelity logs, XDR tier for Defender XDR tables. Set a retention period per table and defend it against an investigation lookback scenario (e.g. 'we learn of compromise 90 days later').", "Map Sentinel roles (Reader, Responder, Contributor, plus Log Analytics roles) to three personas: Tier 1 analyst, detection engineer, auditor. State what each must NOT be able to do.", "Design one workbook an analyst would actually open daily: pick 4–6 tiles (ingestion health, incident MTTR proxy, top analytics rules by volume, MITRE coverage snapshot) and write the KQL or the exact query intent for each.", "Work through SOC optimization recommendations as a concept: which recommendations you would act on first given your simulated volumes, and what you would measure before/after.", "Record the cost logic in plain numbers: relative cost of your design vs 'everything in Analytics for a year'."], "dataLabel": "Simulated data: the Week 1 ingestion matrix plus invented-but-labelled volume figures. Workbook is sketched/designed; build it in a trial workspace only if you already have one.", "evidenceChecklist": ["Tier + retention table with a lookback scenario justifying each choice", "Role-to-persona matrix including explicit denials", "Workbook design with per-tile query intent (or built workbook screenshot)"], "writeupPrompt": "Portfolio angle: 'Retention is a detection decision.' Show how tier placement changes what investigations are even possible at day 90, using your simulated volumes. Label all figures as simulated.", "skills": ["Analytics / Data lake / XDR tiers", "Sentinel roles", "Workbooks", "SOC optimization"], "sourceLabel": "SC-200 study guide — Configure the Sentinel platform", "sourceUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-200"}, {"id": "w2-analytics-rules-mitre", "code": "W2.2", "week": 2, "hours": 2.5, "title": "Analytics rules & MITRE ATT&CK coverage", "domain": "manage", "domainLabel": "Manage a security operations environment", "domainWeight": "40–45%", "objective": "Turn your Week 1 KQL into properly configured analytics rules — choosing scheduled vs near-real-time vs threat-intelligence vs machine-learning rule types deliberately — then measure coverage against MITRE ATT&CK and name the gaps honestly.", "splunkBridge": "This is the Sentinel equivalent of turning a Splunk saved search into a correlation search in Enterprise Security — scheduling, throttling/suppression, risk/entity assignment and notable-event grouping all have analogues you already know.", "steps": ["Configure the password-spray rule as a scheduled analytics rule: frequency, lookback, threshold, entity mapping, alert grouping, suppression window, incident creation settings.", "Decide which of your detections should be near-real-time (NRT) instead, and state the constraints NRT imposes (single table, limited lookback) that shaped the decision.", "Design one threat-intelligence rule (indicator match against your ingested TI) and describe when a machine-learning/anomaly rule beats a threshold rule — configure anomaly settings conceptually (threshold sensitivity, known-benign exclusions).", "Build a MITRE ATT&CK coverage view for everything you have so far: technique → detection → data source → confidence. Mark techniques with data but no detection, and techniques with neither.", "Pick the three highest-value gaps and write the detection idea + required data source for each (these feed later hunting labs)."], "dataLabel": "Simulated data: your Week 1 queries and seeded rows, plus a coverage matrix you build from the MITRE ATT&CK navigator concept. Rule configuration is designed on paper unless a trial workspace is available.", "evidenceChecklist": ["Rule configuration sheet for scheduled + NRT decisions with rationale", "TI rule design and anomaly-rule configuration notes", "MITRE coverage matrix with gaps explicitly marked"], "writeupPrompt": "Portfolio angle: 'Coverage you can defend.' Publish the matrix thinking: how you rated confidence, where you refused to claim coverage, and the three gaps you would close first. Label data as simulated.", "skills": ["Analytics rules (scheduled/NRT/TI/ML)", "Anomalies", "MITRE ATT&CK coverage", "Incident grouping"], "sourceLabel": "SC-200 study guide — Configure detections", "sourceUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-200"}, {"id": "w3-defender-xdr-automation", "code": "W3.1", "week": 3, "hours": 2.5, "title": "Defender XDR automation: tuning, ASR, attack disruption", "domain": "manage", "domainLabel": "Manage a security operations environment", "domainWeight": "40–45%", "objective": "Configure the Defender XDR side of the operation: notifications, alert tuning/suppression, Defender for Endpoint advanced features and ASR policies, automated investigation & response, automatic attack disruption, and device groups with automation levels.", "splunkBridge": null, "steps": ["Design email notification rules for incidents, actions and threat analytics: who gets what, at what severity, and what you deliberately do not notify on.", "Take three noisy simulated alerts and write tuning/suppression rules for each, stating the false-negative risk each suppression introduces and how you would review it.", "Plan Defender for Endpoint configuration: advanced features to enable, rules settings, custom data collection, and an ASR policy rollout (audit → warn → block) that survives the legacy-app constraint.", "Set automated investigation and response behaviour and automatic attack disruption scope: what may act without a human, what must not, and the rollback thinking.", "Define device groups, their permissions and automation levels (full / semi / none) mapped to device criticality."], "dataLabel": "Simulated data: a fictional device estate (workstations, servers, one legacy app that breaks under ASR block mode) and sample alert volumes. Settings are designed and justified on paper; no production tenant changes.", "evidenceChecklist": ["Notification + suppression design with false-negative risks stated", "ASR rollout plan handling the legacy-app constraint", "Device-group / automation-level matrix with AIR and attack-disruption scope"], "writeupPrompt": "Portfolio angle: 'Automation with a blast radius.' Argue where you drew the line between automatic action and human approval, and why. Label the estate as simulated.", "skills": ["Defender XDR notifications", "Alert tuning & suppression", "Defender for Endpoint", "ASR rules", "Automated investigation & response", "Automatic attack disruption", "Device groups"], "sourceLabel": "SC-200 study guide — Configure automation for Defender XDR & Sentinel", "sourceUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-200"}, {"id": "w3-advanced-hunting-detections", "code": "W3.2", "week": 3, "hours": 2.5, "title": "Custom detection rules from Advanced Hunting", "domain": "manage", "domainLabel": "Manage a security operations environment", "domainWeight": "40–45%", "objective": "Write Advanced Hunting KQL over Defender XDR tables (DeviceProcessEvents, DeviceNetworkEvents, IdentityLogonEvents, EmailEvents) and promote the best hunt into a managed custom detection rule with sensible alerting behaviour.", "splunkBridge": "Advanced Hunting is where your Splunk instincts transfer best — but the schema is fixed and rich (initiating process trees, device IDs, account SIDs), so the skill is choosing the right table first, then writing tight KQL.", "steps": ["Pick the right table for four questions (process lineage, outbound connection to rare IP, identity logon anomalies, malicious email delivery) and justify each choice against the nearest alternative table.", "Write a hunt for a living-off-the-land chain (e.g. Office process spawning a script interpreter making a network connection) using joins across DeviceProcessEvents and DeviceNetworkEvents.", "Promote it to a custom detection rule: schedule, alert title/severity, impacted-entity mapping, actions on alert, and how you will manage/tune the rule after deployment.", "Test against simulated benign lookalikes (admin scripts, software updaters) and add the exclusion logic that keeps the detection honest.", "Compare this with the Sentinel analytics-rule version from Week 2: where does each belong, and what breaks if you pick wrong?"], "dataLabel": "Simulated data: sample Advanced Hunting rows you construct (or Microsoft's public demo data if accessible). Queries must run against your sample set and separate seeded malicious rows from benign ones.", "evidenceChecklist": ["Table-selection rationale for the four questions", "Hunting KQL with results on simulated data (attack fires, lookalikes do not)", "Custom detection rule configuration + tuning plan"], "writeupPrompt": "Portfolio angle: 'One hunt, two homes.' Compare Defender custom detections vs Sentinel analytics rules using your own query as the example. Label data as simulated.", "skills": ["Advanced Hunting KQL", "Custom detection rules", "Defender XDR tables", "Rule management"], "sourceLabel": "SC-200 study guide — Configure detections", "sourceUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-200"}, {"id": "w4-automation-playbooks", "code": "W4.1", "week": 4, "hours": 2.5, "title": "Sentinel automation rules & playbooks", "domain": "manage", "domainLabel": "Manage a security operations environment", "domainWeight": "40–45%", "objective": "Design the response automation layer: automation rules that triage and enrich incidents, and a playbook (Logic Apps) that enriches an entity, notifies the right people, and takes one approval-gated containment action.", "splunkBridge": null, "steps": ["Write automation rules for: auto-assign by severity/entity, add tags and comments with enrichment context, close known-benign duplicates, and escalate when a VIP account is involved. State trigger conditions precisely.", "Design one playbook end-to-end: trigger (incident created), entity extraction, enrichment lookups (IP/user/device), a condition branch, notification, and one containment action (e.g. disable account / isolate device) behind an approval step.", "Specify failure handling: what happens when enrichment returns nothing, when approval times out, and how the playbook avoids acting twice on the same incident.", "Decide what you refuse to automate and why — the human-judgement boundary for this SOC.", "Map each automation to the incident type from Weeks 2–3 that triggers it, so the layer is coherent, not a pile of rules."], "dataLabel": "Simulated data: fictional incidents from your earlier detections. Playbook is designed as a step-by-step runbook/flow diagram; building it in a trial tenant is optional and must use only simulated entities.", "evidenceChecklist": ["Automation rule set with exact trigger conditions", "Playbook flow (diagram or step list) including approval gate and failure paths", "Explicit 'will not automate' list with reasoning"], "writeupPrompt": "Portfolio angle: 'The approval gate is the product.' Walk through the playbook design and the failure modes you engineered for. Label incidents as simulated.", "skills": ["Sentinel automation rules", "Playbooks (Logic Apps)", "Incident enrichment", "Approval-gated response"], "sourceLabel": "SC-200 study guide — Configure automation for Defender XDR & Sentinel", "sourceUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-200"}, {"id": "w4-defender-xdr-incidents", "code": "W4.2", "week": 4, "hours": 2.5, "title": "Multi-domain incident investigation in Defender XDR", "domain": "respond", "domainLabel": "Respond to security incidents", "domainWeight": "35–40%", "objective": "Work a simulated multi-stage incident across Defender for Office 365, Entra ID, Defender for Identity, Defender for Cloud Apps, Defender for Cloud workload protections and Sentinel — and run it like a case, not a pile of alerts.", "splunkBridge": null, "steps": ["Triage the incident: severity, scope hypothesis, which alerts belong to the same attack and which are noise. Write the initial case notes as you would in case management.", "Investigate per domain: Office 365 (message trace, similar messages), Entra ID (risky sign-in, token/session actions), Defender for Identity (lateral movement signals), Cloud Apps (session policy, app activity), Defender for Cloud (workload alert), Sentinel (correlated incident view).", "Build the attack timeline with timestamps and mark where automatic attack disruption would or would not have intervened.", "Decide remediation per entity (mail purge, password reset + revoke sessions, device isolation, resource changes) and sequence them so you do not tip off or lock out the wrong thing first.", "Close the case properly: classification, determination, lessons that become a detection or automation change from earlier weeks."], "dataLabel": "Simulated data: a scripted incident narrative with staged evidence cards (phishing email → credential theft → risky sign-in → lateral movement → cloud resource abuse). Every entity is fictional.", "evidenceChecklist": ["Case notes: triage hypothesis, timeline, scope decisions", "Per-domain investigation findings and remediation sequence", "Closure classification + at least one follow-up detection/automation change"], "writeupPrompt": "Portfolio angle: 'One incident, six consoles.' Narrate the investigation decisions, especially sequencing of remediation. State clearly the incident was simulated.", "skills": ["Defender XDR incidents", "Defender for Office 365", "Entra ID risk", "Defender for Identity", "Defender for Cloud Apps", "Defender for Cloud", "Case management"], "sourceLabel": "SC-200 study guide — Respond in Defender XDR", "sourceUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-200"}, {"id": "w5-mde-investigation", "code": "W5.1", "week": 5, "hours": 2.5, "title": "Defender for Endpoint: timeline, live response, evidence", "domain": "respond", "domainLabel": "Respond to security incidents", "domainWeight": "35–40%", "objective": "Investigate a compromised device the Defender for Endpoint way: device timeline reconstruction, evidence and entity investigation, live-response actions, investigation package collection, and remediation after automatic attack disruption.", "splunkBridge": null, "steps": ["Reconstruct the device timeline from the simulated events: initial access, persistence mechanism, credential access attempt, C2 connection. Identify the first malicious event and defend that choice.", "Perform evidence/entity investigation on the key file, process, IP and user: what verdicts and prevalence data would change your decision?", "Plan live-response actions in order (collect investigation package, get file, run AV scan, isolate device, restrict app execution) and state what each action risks destroying if done in the wrong order.", "Decide remediation: quarantine vs delete, registry/persistence cleanup, and how you verify the device is clean before releasing isolation.", "Write the handover note another analyst could pick up cold."], "dataLabel": "Simulated data: a fabricated device timeline (process tree, file drops, registry changes, network connections) and sample live-response outputs. No real device is touched.", "evidenceChecklist": ["Annotated timeline with first-malicious-event justification", "Live-response action plan with order-of-operations reasoning", "Remediation + verification steps and analyst handover note"], "writeupPrompt": "Portfolio angle: 'Order of operations on a live device.' Explain what evidence each action preserves or destroys. State the device and timeline were simulated.", "skills": ["Device timeline", "Live response", "Investigation package", "Evidence & entity investigation", "Attack disruption remediation"], "sourceLabel": "SC-200 study guide — Respond in Defender for Endpoint", "sourceUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-200"}, {"id": "w5-purview-graph", "code": "W5.2", "week": 5, "hours": 2.5, "title": "Purview & Graph activity investigation", "domain": "respond", "domainLabel": "Respond to security incidents", "domainWeight": "35–40%", "objective": "Investigate insider-risk style activity through Microsoft Purview Audit, Content search in Purview eDiscovery, and Microsoft Graph activity logs — including remediating compromised entities Purview identifies.", "splunkBridge": "This is the Microsoft 365 equivalent of hunting in Splunk over O365 audit logs — the difference is three overlapping lenses (Audit, eDiscovery, Graph activity) that answer different questions about the same behaviour.", "steps": ["From simulated Purview Audit records, reconstruct what the user accessed, shared externally, and deleted in the 14 days before resignation-style activity. Write the KQL/search logic you would use over OfficeActivity-style data.", "Design a Content search in eDiscovery: custodians, keywords, date range, and how you keep the search defensible and proportionate.", "Use Graph activity logs to spot application-driven access (consented app reading mail/files at volume) and distinguish it from the user's own interactive activity.", "Decide remediation for Purview-identified compromised entities: sharing revocation, DLP policy adjustment, account actions — and what needs HR/legal involvement before you act.", "Write the boundary note: what you investigated, what you deliberately did not look at, and why."], "dataLabel": "Simulated data: fabricated audit records (file access, sharing changes, mailbox rules), eDiscovery search results, and Graph API activity rows for a fictional user. No real tenant data.", "evidenceChecklist": ["Audit reconstruction with search/KQL logic shown", "eDiscovery content-search design with proportionality reasoning", "Graph activity analysis separating app-driven from user-driven access"], "writeupPrompt": "Portfolio angle: 'Three lenses on one user.' Compare Audit, eDiscovery and Graph activity logs as investigative tools. State all records were simulated and note the privacy boundary you set.", "skills": ["Purview Audit", "Purview eDiscovery content search", "Microsoft Graph activity logs", "Purview remediation"], "sourceLabel": "SC-200 study guide — Investigate Microsoft 365 activities", "sourceUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-200"}, {"id": "w6-security-copilot", "code": "W6.1", "week": 6, "hours": 2.5, "title": "Security Copilot investigation, verified", "domain": "respond", "domainLabel": "Respond to security incidents", "domainWeight": "35–40%", "objective": "Use embedded Microsoft Security Copilot / agentic AI inside an incident investigation — prompting for summaries, guided response and KQL help — while verifying every claim against the underlying evidence before acting on it.", "splunkBridge": null, "steps": ["Prompt Copilot (or draft the prompts) for: incident summary, impacted-asset list, guided response steps, and a KQL query for one hunt question. Record prompts verbatim.", "Verify each output claim against evidence: check entities, timestamps and severity reasoning against the incident data. Log every discrepancy you find.", "Take the Copilot-generated KQL, run it against simulated data, and fix what it got wrong (table choice, time window, entity column) before trusting it.", "Decide your personal rules for agentic AI in response: what it may summarise, what it may draft, what it may never decide alone.", "Compare time-to-triage with and without Copilot on the same incident, honestly, including verification time."], "dataLabel": "Simulated data: reuse the Week 4 incident. If you have no Security Copilot licence, run the lab on a simulated Copilot transcript you write adversarially — including at least two plausible-but-wrong Copilot claims you must catch.", "evidenceChecklist": ["Prompt log with Copilot outputs (or simulated transcript, labelled as such)", "Verification log: claims checked, discrepancies found, KQL fixes made", "Your rules for agentic AI in incident response"], "writeupPrompt": "Portfolio angle: 'Copilot drafts, analyst decides.' Show a claim the AI got wrong and how your verification caught it. Label the incident and any simulated transcript clearly.", "skills": ["Embedded Security Copilot", "Agentic AI investigation", "Prompt discipline", "Evidence verification"], "sourceLabel": "SC-200 study guide — Investigate incidents using agentic AI", "sourceUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-200"}, {"id": "w6-advanced-hunting", "code": "W6.2", "week": 6, "hours": 2.5, "title": "Threat hunting with Advanced Hunting KQL", "domain": "hunt", "domainLabel": "Perform threat hunting", "domainWeight": "20–25%", "objective": "Run a hypothesis-driven hunt in Defender XDR Advanced Hunting: pick tables deliberately, write KQL that survives real-world noise, and use threat analytics to prioritise what to hunt next.", "splunkBridge": "Same discipline as a Splunk hunt over CIM data models — hypothesis first, then query — but table selection replaces data-model selection, and joins across device/identity/email are where the value is.", "steps": ["State a falsifiable hypothesis from your Week 2 MITRE gaps (e.g. 'an attacker is using valid accounts from unusual ASNs before touching endpoints') and what evidence would kill it.", "Choose tables and write the hunt KQL with baselining (rare vs common via summarize/dcount), time-window discipline and entity pivots.", "Run against simulated data; iterate until seeded traces surface without drowning in benign rows. Record each iteration and what changed.", "Use threat analytics thinking: pick a current threat profile, map it to your environment, and derive the next hunt from it.", "Decide the hunt outcome: new detection, tuning change, or documented negative result — and file it properly either way."], "dataLabel": "Simulated data: constructed Advanced Hunting sample rows across Device*, Identity* and Email* tables with seeded attack traces hidden in benign volume.", "evidenceChecklist": ["Written hypothesis with falsification criteria", "Hunt KQL iterations with result counts on simulated data", "Outcome decision: detection / tuning / negative result, with reasoning"], "writeupPrompt": "Portfolio angle: 'A hunt that could have failed.' Show the hypothesis, the iterations, and the honest outcome. Label data as simulated.", "skills": ["Advanced Hunting", "KQL hunting", "Table selection", "Threat analytics"], "sourceLabel": "SC-200 study guide — Detect threats using Defender XDR", "sourceUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-200"}, {"id": "w7-sentinel-graph", "code": "W7.1", "week": 7, "hours": 2.5, "title": "Sentinel Graph & hunting-graph blast radius", "domain": "hunt", "domainLabel": "Perform threat hunting", "domainWeight": "20–25%", "objective": "Analyse entity relationships with Sentinel Graph and Defender hunting graphs: from one compromised user/device, map blast radius, walkable paths and exposure perimeter, and turn the graph into containment priorities.", "splunkBridge": null, "steps": ["Start from the Week 4 compromised user and expand relationships in Sentinel Graph terms: sign-ins, device associations, app consents, mailbox rules, group memberships. Mark edge types and timestamps.", "Build the hunting graph view: identify blast radius (what this entity can reach), walkable paths to a crown-jewel asset, and the exposure perimeter you must defend first.", "Rank containment actions by graph position (cut the highest-betweenness node first) and compare with the remediation sequence you chose in Week 4 — what would you change?", "Identify one graph pattern worth a standing hunt (e.g. dormant account suddenly connected to many devices) and sketch the query/logic.", "Note graph limitations: stale edges, missing data sources, and where the graph would mislead you."], "dataLabel": "Simulated data: a fabricated entity graph (users, devices, IPs, apps, mailboxes, cloud resources) seeded from the Week 4 incident, drawn or modelled in any tool you like.", "evidenceChecklist": ["Entity graph with edge types/timestamps from the seed entity", "Blast-radius and walkable-path analysis to a crown-jewel asset", "Containment re-ranking vs Week 4 sequence, with changes explained"], "writeupPrompt": "Portfolio angle: 'Containment is a graph problem.' Show how relationship analysis changed your priorities. State the graph was built from simulated incident data.", "skills": ["Sentinel Graph", "Hunting graphs", "Blast radius", "Entity relationships"], "sourceLabel": "SC-200 study guide — Perform threat hunting", "sourceUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-200"}, {"id": "w7-data-lake-kql-jobs", "code": "W7.2", "week": 7, "hours": 2.5, "title": "Data lake KQL jobs & Summary rule tables", "domain": "hunt", "domainLabel": "Perform threat hunting", "domainWeight": "20–25%", "objective": "Query cold data like you mean it: create and manage KQL jobs in the Sentinel data lake for long-lookback investigation, and Summary rule tables that pre-aggregate high-volume logs for fast querying — choosing correctly between them.", "splunkBridge": null, "steps": ["Scenario A (investigation): you learn of a compromise 8 months later. Design a KQL job over data-lake-tier tables: query with joins/unions across tables, schedule (one-time vs recurring), output destination, and how you monitor/manage the job.", "Scenario B (operations): high-volume firewall logs in a lower tier. Design a Summary rule: bin size within the 20-minute–24-hour range, aggregation KQL, destination custom table in the Analytics tier, and the analytics rule that then alerts on the summary table.", "Write the decision table: KQL job vs summary rule vs search job — source tier, join support, lookback, scheduling, cost model — from Microsoft's comparison, in your own words.", "Estimate scan cost drivers for both designs and state one optimisation each (time pruning, column projection, pre-filtering).", "Connect back to Week 2: which of your tier assignments does this lab prove right or wrong?"], "dataLabel": "Simulated data: your Week 2 tier design plus fabricated high-volume firewall/proxy rows. Job and summary-rule definitions are written in full; execution in a trial workspace is optional.", "evidenceChecklist": ["KQL job definition (query, schedule, output, management) for the 8-month lookback", "Summary rule definition (bin, KQL, destination table, downstream alert)", "KQL job vs summary rule vs search job decision table with cost drivers"], "writeupPrompt": "Portfolio angle: 'Cold data, warm answers.' Explain the job-vs-summary-rule choice with your two scenarios. Label volumes and data as simulated.", "skills": ["Sentinel data lake", "KQL jobs", "Summary rule tables", "Long-lookback investigation"], "sourceLabel": "Microsoft Learn — KQL jobs, summary rules, and search jobs", "sourceUrl": "https://learn.microsoft.com/en-us/azure/sentinel/datalake/kql-jobs-summary-rules-search-jobs"}, {"id": "w8-notebooks-mcp", "code": "W8.1", "week": 8, "hours": 2.5, "title": "Notebooks & the Sentinel MCP Server", "domain": "hunt", "domainLabel": "Perform threat hunting", "domainWeight": "20–25%", "objective": "Hunt from a notebook connected to the Sentinel MCP Server: natural-language exploration of the data lake, entity analysis via MCP tools, and a reproducible notebook that another analyst can re-run — with the same verification discipline as Week 6.", "splunkBridge": null, "steps": ["Document the connection path: data lake onboarding prerequisite, Security Reader (or appropriate) role, MCP client setup (e.g. VS Code / GitHub Copilot or Security Copilot), and the data-exploration endpoint concept.", "Run (or simulate, labelled) three MCP-assisted tasks: natural-language search over lake data, entity analysis for a user/URL/device, and incident triage summarisation. Record prompts and tool outputs.", "Verify MCP answers against direct KQL over the same simulated data; log discrepancies exactly as in Week 6.", "Build the notebook: markdown narrative, KQL cells, MCP-assisted cells clearly marked, visualisations, and a conclusion another analyst can reproduce.", "Write your guardrails for MCP-connected agents: read-only scope, approval for any write action, and what data you would never expose to an agent."], "dataLabel": "Simulated data: if you have no data-lake-onboarded tenant, simulate the MCP session with a labelled transcript and build the notebook structure around your earlier simulated datasets. Never present simulated MCP output as a live tenant result.", "evidenceChecklist": ["MCP connection runbook (prerequisites, roles, endpoint, client setup)", "Prompt/tool-output log with KQL verification results", "Reproducible notebook structure with AI-assisted cells marked"], "writeupPrompt": "Portfolio angle: 'Hunting with an agent, on a leash.' Show the notebook workflow and one verification catch. Label any simulated MCP output as simulated.", "skills": ["Notebooks", "Sentinel MCP Server", "Natural-language hunting", "Agent guardrails"], "sourceLabel": "Microsoft Tech Community — Sentinel MCP Server with GitHub Copilot", "sourceUrl": "https://techcommunity.microsoft.com/blog/coreinfrastructureandsecurityblog/using-microsoft-sentinel-mcp-server-with-github-copilot-for-ai-powered-threat-hu/4464980"}, {"id": "w8-capstone", "code": "W8.2", "week": 8, "hours": 2.5, "title": "Capstone: hunt → detection → automation → case", "domain": "respond", "domainLabel": "Respond to security incidents", "domainWeight": "35–40%", "objective": "One end-to-end run that stitches the eight weeks together: hunt a fresh simulated scenario, promote it to a detection, wire the automation, work the incident with Copilot/Graph assistance, and assemble the portfolio evidence pack.", "splunkBridge": null, "steps": ["Hunt: form a hypothesis, choose tables (Advanced Hunting and/or Sentinel, including a data-lake lookback if the scenario demands it), and find the seeded activity.", "Detect: promote the hunt to a custom detection or analytics rule with entity mapping, MITRE technique tagging and tuning against benign lookalikes.", "Automate: attach the automation rule/playbook path with its approval gate; state what fires automatically and what waits for a human.", "Respond: work the incident — timeline, blast radius via graph thinking, Copilot assistance with verification, remediation sequence, case closure.", "Assemble the evidence pack: pick the strongest artefact from each week, check every writeup draft's approval state, and write the remaining-gaps list plainly — topics still shaky, labs to revisit. This is a gaps list, not a readiness claim."], "dataLabel": "Simulated data: a new scripted scenario you have not seen in earlier labs (write it, or have it generated, then seal the answer key until you finish). Everything remains simulated and labelled.", "evidenceChecklist": ["Capstone hunt KQL, detection rule config and automation design", "Incident case file: timeline, blast radius, remediation, closure", "Evidence pack index + plain remaining-gaps list"], "writeupPrompt": "Portfolio angle: the capstone story — one scenario through hunt, detection, automation and response, with the simulated-data label front and centre. This draft stays in the tracker until you approve it; nothing is published automatically.", "skills": ["End-to-end SOC workflow", "Hunting", "Detection engineering", "Automation", "Incident response", "Portfolio assembly"], "sourceLabel": "SC-200 study guide (skills as of Oct 21, 2026)", "sourceUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-200"}];
+const PRACTICE = {"w1-splunk-to-kql":[{"correctIndex":1,"explanation":"A spray is breadth across accounts from one source, so the detection groups failures by IPAddress in a time bin and counts distinct accounts with dcount(). Grouping by account (option 3) finds brute force against one user, not a spray; ResultType == 0 is success, not failure. In SPL terms this is your stats dc(user) by src_ip — the logic ports, the syntax changes.","id":"q1","options":["SigninLogs | where ResultType == 0 | summarize count() by IPAddress","SigninLogs | where ResultType != 0 | summarize Failures = count(), Accounts = dcount(UserPrincipalName) by IPAddress, bin(TimeGenerated, 10m) | where Accounts >= 20","SigninLogs | summarize Failures = count() by UserPrincipalName | where Failures >= 20","SigninLogs | where ResultType != 0 | join kind=inner SigninLogs on UserPrincipalName"],"prompt":"Scenario: your simulated SigninLogs show one source IP failing sign-ins against 40 different accounts in 10 minutes, with almost no successes. Which KQL shape detects this password-spray pattern?"},{"correctIndex":1,"explanation":"`contains` is a substring match, so fakesvchost.exe matches. `=~` is exact case-insensitive equality, which is what a file-name check wants. Single `=` is assignment in KQL (let/extend), not comparison — a classic SPL-translation trap. `has` matches whole terms and is fast for token searches, but exact equality is the right tool here.","id":"q2","options":["Use `where FileName has \"svchost.exe\"` and accept any file whose name contains that term","Use `where FileName =~ \"svchost.exe\"` for exact, case-insensitive equality on the file name","Use `where FileName = \"svchost.exe\"` — single equals is KQL equality","Wrap it in tolower() and keep contains, since case was the problem"],"prompt":"Scenario: a translated detection uses `where FileName contains \"svchost\"` and fires on a simulated `fakesvchost.exe`. What is the cleanest KQL fix?"}],"w1-ingestion-blueprint":[{"correctIndex":2,"explanation":"The Windows Security Events via AMA connector with a data collection rule (DCR) lets you filter by event ID/XPath at the source — the Sentinel equivalent of Splunk inputs.conf filtering, except it directly drives per-GB billing. Syslog/CEF paths are for Linux and network devices, and CSV uploads are not a streaming ingestion path.","id":"q1","options":["Syslog via AMA, parsing the Windows events as syslog messages","CEF via AMA on a Linux collector","Windows Security Events via AMA with a data collection rule using XPath event filters","A custom log table fed by a scheduled CSV upload"],"prompt":"Scenario: domain controllers must send Windows Security events to Sentinel, and you want to drop noisy event IDs at the source to control cost. Which collection path fits?"},{"correctIndex":1,"explanation":"CEF via AMA runs on a Linux machine that receives the syslog stream and parses CEF fields into CommonSecurityLog. Firewalls don't run AMA, diagnostic settings are for Azure resources, and the TI connector is for indicators, not device logs.","id":"q2","options":["Install the Azure Monitor Agent on the firewall itself","Point the firewall at a Linux collector/forwarder running AMA with the CEF via AMA connector, which parses CEF into the CommonSecurityLog table","Use Azure Policy with diagnostic settings on the firewall","Ingest it through the threat indicators connector"],"prompt":"Scenario: a firewall can only send CEF over syslog and cannot run any agent. How do its logs reach Sentinel in the right table?"}],"w2-retention-tiers":[{"correctIndex":1,"explanation":"The Data lake tier exists for exactly this: long retention at lower cost for data you query occasionally, with KQL jobs for long-lookback investigation. Analytics for a year of firewall volume is the expensive default this lab argues against; the XDR tier is for Defender XDR tables, not firewall logs.","id":"q1","options":["Analytics tier for 12 months, so every query is fast","Data lake tier with long retention, queried with KQL jobs when an investigation needs them","XDR tier, since firewall data is endpoint telemetry","Nowhere — delete after 30 days to save money"],"prompt":"Scenario: high-volume firewall logs are rarely queried day-to-day, but an investigation might need a 12-month lookback. Where do they belong?"},{"correctIndex":2,"explanation":"Sentinel Reader is read-only. Responder can manage incidents (close, assign, comment), and Contributor can create and edit analytics rules and workbooks — both exceed what an auditor should do. Owner is far beyond least privilege.","id":"q2","options":["Microsoft Sentinel Contributor","Microsoft Sentinel Responder","Microsoft Sentinel Reader (with Log Analytics Reader as needed)","Owner on the resource group"],"prompt":"Scenario: an auditor persona must read incidents and logs to verify SOC work, but must never modify analytics rules or close incidents. Which role assignment fits least privilege?"}],"w2-analytics-rules-mitre":[{"correctIndex":1,"explanation":"NRT rules run about every minute and suit simple, single-table, low-latency detections — at the cost of constraints (single table, limited lookback, no joins across tables). A scheduled rule gives you joins and longer lookbacks but more latency. TI rules match indicators; ML anomaly rules model baselines rather than a fixed pattern.","id":"q1","options":["Scheduled rule running every 5 hours","Near-real-time (NRT) rule","Threat-intelligence rule","Machine-learning anomaly rule"],"prompt":"Scenario: a detection on a single table (SigninLogs) must alert within a couple of minutes of the events arriving, and the query is simple. Which analytics rule type fits best?"},{"correctIndex":2,"explanation":"Coverage means a detection would actually fire. Data without detection logic is a named gap (and the cheapest kind to close, since the telemetry already exists). Claiming coverage from ingestion alone is how coverage matrices become fiction.","id":"q2","options":["Covered — ingesting the data source is enough","Covered at low confidence, since an analyst could search manually","Not covered: mark it as a gap — data present, detection missing — and queue a detection idea","Remove the technique from the matrix so the coverage percentage looks honest"],"prompt":"Scenario: your MITRE ATT&CK matrix shows you ingest the data source for a technique but have no detection logic for it. How should coverage be recorded?"}],"w3-defender-xdr-automation":[{"correctIndex":2,"explanation":"ASR rules are designed for staged rollout: audit first to measure impact, then warn, then block, with narrow, reviewed exclusions for known breakage. Suppression hides alerts, not blocks — the app would still break, just silently.","id":"q1","options":["Leave it in block mode everywhere; the app team will adapt","Disable ASR entirely until the legacy app is replaced","Roll out audit → warn → block, use audit data to find breakage, and scope any exclusion narrowly to the legacy app's path/signer","Create an alert suppression rule so nobody sees the blocks"],"prompt":"Scenario: an ASR rule in block mode breaks a simulated legacy application. What is the sound rollout approach?"},{"correctIndex":1,"explanation":"Every suppression is a bet that the pattern is benign; narrow scoping plus a review date keeps that bet small and revisited. Title-wide permanent suppression is exactly the blind spot an attacker living off the land would walk through.","id":"q2","options":["Suppress that alert title for all devices permanently","Suppress narrowly (specific tool hash/path, admin device group), with an expiry/review date, and note the risk that an attacker using the same tool would also be suppressed","Lower the alert severity to informational everywhere","Turn off the detection rule that produces the alert"],"prompt":"Scenario: an admin tool triggers the same alert daily. Which tuning/suppression approach keeps the false-negative risk smallest?"}],"w3-advanced-hunting-detections":[{"correctIndex":1,"explanation":"Process lineage (initiating process → script interpreter) lives in DeviceProcessEvents; the outbound connection lives in DeviceNetworkEvents. Joining them on device/process keys reconstructs the chain. Email and identity tables answer different questions (delivery, logons).","id":"q1","options":["EmailEvents joined to IdentityLogonEvents","DeviceProcessEvents (process lineage) joined to DeviceNetworkEvents (outbound connection) on device and process identifiers","DeviceFileEvents only — file drops tell the whole story","IdentityQueryEvents joined to EmailAttachmentInfo"],"prompt":"Scenario: you want to hunt for an Office process spawning a script interpreter that then makes an outbound network connection. Which Advanced Hunting tables do you join?"},{"correctIndex":2,"explanation":"Custom detection rules are managed, not fire-and-forget: tune with precise exclusions (signer, path, parent process), then watch volume. Deleting the rule throws away the true positives it was built for; raising severity makes noise louder, not truer.","id":"q2","options":["Delete the rule — it has false positives","Raise the severity so analysts take it seriously","Add exclusion logic for the updater's signer/path, keep the detection, and monitor the rule's alert volume as part of rule management","Disable alerting but keep the rule running silently forever"],"prompt":"Scenario: your custom detection rule fires on a legitimate software updater that looks like your living-off-the-land pattern. What is the right next move?"}],"w4-automation-playbooks":[{"correctIndex":1,"explanation":"Approval-gated containment with enrichment context, a defined timeout behaviour, and idempotency (don't act twice) is the pattern from this lab. Fully automatic account disable on a single alert is a denial-of-service against your own users waiting for a false positive.","id":"q1","options":["Disable the account on any alert mentioning the user, no human involved","Enrich first, then put the disable behind an approval step with a timeout path, and guard against the playbook acting twice on the same incident","Send an email and let whoever reads it decide, with no tracking","Disable the account, then ask for approval afterwards"],"prompt":"Scenario: a playbook can disable a compromised account automatically. What design keeps that containment action safe?"},{"correctIndex":2,"explanation":"Automation rules that close incidents need precise conditions — rule name plus entity plus title — so a real incident that merely shares a severity or a word in its title is never swept away. Broad auto-close rules are how real attacks get filed as noise.","id":"q2","options":["Close any incident with severity Low","Close any incident whose title contains 'test'","Close only when the analytics rule name, entity and title all match the known-benign pattern exactly","Close incidents older than 7 days automatically"],"prompt":"Scenario: an automation rule should auto-close duplicate incidents from one known-benign analytics rule. Which trigger condition is safest?"}],"w4-defender-xdr-incidents":[{"correctIndex":1,"explanation":"Kill the attacker's access first (revoke sessions/tokens plus password reset — reset alone may leave sessions alive), remove persistence (mailbox rule), remove the lure (purge), then scope wider. Deleting the account destroys evidence and breaks the business; a successful MFA sign-in after credential theft is not proof of benign.","id":"q1","options":["Isolate every device the user ever touched, then investigate","Revoke sessions and reset the password, remove the mailbox rule, purge remaining copies of the phish, then hunt for other recipients and sign-ins","Delete the user account immediately","Close the incident as benign because the sign-in succeeded with MFA"],"prompt":"Scenario: phishing led to credential theft and a risky sign-in; the mailbox now has a hidden forwarding rule. Which remediation sequence is soundest?"},{"correctIndex":1,"explanation":"Defender for Office 365 investigation tools (Explorer, message trace) find similar delivered messages and purge them. eDiscovery is for legal/compliance search and hold, ASR is endpoint behaviour control, and a workbook only displays data.","id":"q2","options":["Purview eDiscovery content search with a legal hold","Defender for Office 365 Explorer / message trace with remediation (purge) of similar messages","An ASR rule blocking the attachment type","A Sentinel workbook tile counting delivered mail"],"prompt":"Scenario: the same phishing message is still sitting in 30 other mailboxes. Which Defender capability finds and removes those copies?"}],"w5-mde-investigation":[{"correctIndex":1,"explanation":"Isolation stops C2 without destroying on-device evidence; collecting the investigation package and the file before quarantine/delete preserves what remediation would remove. Deleting first or reimaging destroys the evidence you need to scope the incident.","id":"q1","options":["Quarantine and delete the payload first, then collect the investigation package","Isolate the device, collect the investigation package and get the file, then remediate persistence and verify before releasing isolation","Reimage the device immediately; evidence is secondary","Run a full AV scan and wait for it to finish before touching anything else"],"prompt":"Scenario: a simulated device shows an active C2 connection and a dropped payload. Which order of operations preserves evidence while stopping the bleeding?"},{"correctIndex":2,"explanation":"A document spawning mshta is the classic living-off-the-land execution step and the earliest clearly malicious event; everything after it is consequence. Anchoring there lets you pivot to the document's origin (email?) and other recipients. Signed documents opening is normal behaviour on its own.","id":"q2","options":["The scheduled task — persistence is where attacks start","The beaconing — network traffic is the first real harm","Office spawning mshta.exe — a document launching a script host is the initial-access execution step","The document opening — signed documents are always malicious"],"prompt":"Scenario: the device timeline shows (1) a signed Office document opening, (2) Office spawning mshta.exe, (3) mshta downloading a DLL, (4) a new scheduled task, (5) outbound beaconing. Which event is the first malicious one to anchor your investigation?"}],"w5-purview-graph":[{"correctIndex":1,"explanation":"Graph activity logs record Microsoft Graph API activity including the calling application, which is how you attribute volume reads to a consented app rather than the user. Audit and eDiscovery answer what content was touched; interactive sign-in logs by definition miss app-only access.","id":"q1","options":["Purview Audit search for file-sharing events","Microsoft Graph activity logs, which record app-driven Graph API calls with the application identity","eDiscovery content search over the mailbox","SigninLogs filtered to interactive sign-ins"],"prompt":"Scenario: a user's mailbox is being read at high volume by a consented third-party app, with no interactive sign-ins at those times. Which lens best separates this app-driven access from the user's own activity?"},{"correctIndex":1,"explanation":"eDiscovery searches should be custodian-, date- and keyword-scoped with the reasoning documented — that is what makes them defensible to HR/legal and proportionate to the person's privacy. Tenant-wide export-everything is the opposite.","id":"q2","options":["Search every mailbox in the tenant for all time, export everything","Scope to the custodian, a relevant date range and specific keywords, and document why that scope is proportionate","Skip eDiscovery; read the mailbox directly with admin rights","Search only deleted items, since that is where evidence hides"],"prompt":"Scenario: you must run a Content search in Purview eDiscovery for one departing employee. Which design is defensible and proportionate?"}],"w6-security-copilot":[{"correctIndex":1,"explanation":"Copilot drafts, the analyst decides. Entities, timestamps and verdicts in AI output must be checked against incident evidence before any action — plausible-but-wrong claims are the known failure mode this lab makes you catch. Logging discrepancies is part of the verification discipline.","id":"q1","options":["Block the IP and isolate the device — Copilot has threat intelligence you don't","Verify both claims against the underlying evidence before acting; treat unverified Copilot output as a draft, and log the discrepancies","Ignore Copilot entirely from now on","Paste the summary into the case notes as-is to save time"],"prompt":"Scenario: Security Copilot's incident summary names an IP address as 'known malicious' and lists an impacted device that does not appear in the incident evidence. What do you do?"},{"correctIndex":1,"explanation":"AI-generated KQL commonly picks a near-miss table, a wrong time window, or a non-existent entity column. Running it against (simulated) data and checking those three things is the verification step; asking the same model to grade itself is not.","id":"q2","options":["Check that it looks syntactically plausible","Run it against data, confirm the table choice, time window and entity columns are right, and fix what it got wrong","Deploy it as an analytics rule and see if it fires","Ask Copilot whether the query is correct"],"prompt":"Scenario: Copilot generates a KQL hunt query for you. Before trusting or deploying it, what is the minimum verification?"}],"w6-advanced-hunting":[{"correctIndex":1,"explanation":"A real hypothesis names a specific behaviour and the evidence that would kill it. Vague suspicions can't fail, so they can't teach you anything either — the hunt outcome (detection, tuning, or documented negative) depends on that falsifiability.","id":"q1","options":["'An attacker is somewhere in the network.'","'Valid accounts are being used from unusual ASNs before endpoint activity — if all such sign-ins map to known VPN egress, the hypothesis is dead.'","'Our detections are probably fine.'","'Hunting will find something interesting eventually.'"],"prompt":"Scenario: which of these is a falsifiable hunt hypothesis, as this lab requires?"},{"correctIndex":2,"explanation":"Hunting is iteration against noise: rarity baselining, window discipline and entity pivots are how seeded traces surface. More data or alerting on everything makes the signal-to-noise problem worse, not better.","id":"q2","options":["Extend the time window to a year for more context","Alert on all 10,000 rows and let triage sort it out","Baseline rarity with summarize/dcount (rare ASNs, rare parent processes), tighten the time window, and pivot on entities until signal separates from noise","Delete the hunt — the data is too noisy to use"],"prompt":"Scenario: your hunt KQL returns 10,000 benign rows and the seeded attack traces are buried. What is the sound iteration?"}],"w7-sentinel-graph":[{"correctIndex":1,"explanation":"Blast radius is what the compromised entity can reach; walkable paths show how an attacker gets to the crown jewel. Containment ranked by graph position cuts the most paths fastest — which can differ from the order you'd pick from an alert list alone.","id":"q1","options":["Nothing — reset the password and close the case","You rank containment by graph position: cut the highest-connectivity nodes first (sessions, app consent, mailbox rule) and defend the walkable path to the finance share","Isolate the finance file server first, since it is the crown jewel","Wait for more alerts to confirm the graph is accurate"],"prompt":"Scenario: from one compromised user, the graph shows sign-ins, two devices, a consented app, mailbox rules and a path to a finance file share. What does blast-radius analysis change about containment?"},{"correctIndex":1,"explanation":"A graph is only as current and complete as the telemetry feeding it. Stale edges and missing data sources make relationships look real (or hide real ones), so timestamp and coverage checks come before containment decisions.","id":"q2","options":["Graphs only work for device entities","Edges can be stale or missing where data sources aren't ingested — check edge timestamps and source coverage before treating the graph as ground truth","Graph views cannot be used during an incident","Dormant accounts cannot be compromised"],"prompt":"Scenario: the hunting graph shows a dormant account connected to many devices. Before acting on that pattern, what limitation must you check?"}],"w7-data-lake-kql-jobs":[{"correctIndex":1,"explanation":"KQL jobs are built for long-lookback investigation over data-lake-tier tables, including joins and unions, running asynchronously. Summary rules aggregate into Analytics-tier tables for fast querying — they don't ad-hoc join cold data. NRT rules are minute-scale, single-table detections.","id":"q1","options":["A near-real-time analytics rule with an 8-month lookback","A KQL job in the Sentinel data lake: asynchronous, supports joins/unions over lake-tier tables with very long lookback","A summary rule, since it queries the data lake directly","A workbook with an 8-month time picker"],"prompt":"Scenario: you learn of a compromise 8 months later and must join sign-in and firewall data that now sits in the data lake tier. Which tool fits?"},{"correctIndex":1,"explanation":"Summary rules pre-aggregate high-volume data into custom tables in the Analytics tier, so downstream queries and analytics rules run fast and cheap. Moving everything raw into Analytics is the cost trap; KQL jobs are for investigation-scale queries, not minute-by-minute alerting.","id":"q2","options":["Move all raw firewall logs into the Analytics tier","A Summary rule that aggregates the logs on a bin within the 20-minute–24-hour range into a custom Analytics-tier table, with an analytics rule alerting on the summary table","A KQL job running every minute against the raw logs","A threat-intelligence rule matching firewall IPs"],"prompt":"Scenario: high-volume firewall logs sit in a lower tier, but you need fast hourly aggregates in the Analytics tier for an alerting rule. Which design fits?"}],"w8-notebooks-mcp":[{"correctIndex":1,"explanation":"The Sentinel MCP Server works against the Sentinel data lake, so the workspace must be onboarded to the data lake and the identity needs a suitable read role such as Security Reader. It is a read/exploration path — not something that needs or should get Global Admin.","id":"q1","options":["Global Administrator on the tenant and a production workspace","Sentinel data lake onboarding for the workspace and an appropriate read role (e.g. Security Reader), plus an MCP-capable client","No prerequisites — the endpoint is open","A Defender for Endpoint licence on every device"],"prompt":"Scenario: you want to connect a notebook/MCP client to the Sentinel MCP Server. What are the real prerequisites?"},{"correctIndex":1,"explanation":"Same discipline as Security Copilot in Week 6: agent output is a draft until verified against direct queries. And in this tracker, simulated transcripts must stay labelled simulated — passing them off as live tenant results would misrepresent the work.","id":"q2","options":["Trust the MCP answer — it has more context","Trust the verified KQL, log the discrepancy, and never present simulated MCP output as a live tenant result","Average the two answers","Delete the notebook so nobody sees the conflict"],"prompt":"Scenario: an MCP-assisted answer about an entity contradicts what your direct KQL over the same data shows. What is the correct handling?"}],"w8-capstone":[{"correctIndex":1,"explanation":"The capstone stitches the eight weeks in order: hunt → detection → automation → response. Automating before the detection is tuned automates your false positives; the writeup comes after the case work, and stays a draft until you approve it.","id":"q1","options":["Automate containment immediately, then write the detection later","Promote the hunt to a detection (entity mapping, MITRE tag, tuning vs benign lookalikes), wire automation with its approval gate, then work the incident with verified Copilot/graph assistance","Write the portfolio post first while it's fresh","Close the scenario as solved — finding it was the whole exercise"],"prompt":"Scenario: your capstone hunt finds the seeded activity. What is the correct end-to-end sequence from there?"},{"correctIndex":2,"explanation":"This tracker reports completion and gaps, never readiness or a pass prediction. The honest output of the capstone is an evidence pack and a gaps list to revise from — the same rule the AI coach follows.","id":"q2","options":["You are guaranteed to pass SC-200","You are exam-ready, since the capstone is done","Labs complete with evidence saved — plus a plain remaining-gaps list. Completion is reported; exam readiness is not claimed","Nothing further is needed; delete the gaps list"],"prompt":"Scenario: all 16 labs are complete and the evidence pack is assembled. What may the tracker honestly conclude?"}]};
 const KEY = "sc200-lab-tracker-v1";
 let store = {labs:{}, updatedAt:0};
 try {
@@ -143,8 +196,17 @@ try {
 } catch(e){ store = {labs:{}, updatedAt:0}; }
 let state = store.labs;
 function labState(id){
-  if(!state[id]) state[id] = {status:"not_started",notes:"",evidence:"",checks:{},writeup:"",writeupStatus:"not_started"};
-  return state[id];
+  if(!state[id] || typeof state[id] !== "object") state[id] = {status:"not_started",notes:"",evidence:"",checks:{},writeup:"",writeupStatus:"not_started",practice:{},explanation:""};
+  const s = state[id];
+  if(!s.status) s.status = "not_started";
+  if(typeof s.notes !== "string") s.notes = s.notes || "";
+  if(typeof s.evidence !== "string") s.evidence = s.evidence || "";
+  if(!s.checks || typeof s.checks !== "object") s.checks = {};
+  if(typeof s.writeup !== "string") s.writeup = s.writeup || "";
+  if(!s.writeupStatus) s.writeupStatus = "not_started";
+  if(!s.practice || typeof s.practice !== "object") s.practice = {};
+  if(typeof s.explanation !== "string") s.explanation = s.explanation || "";
+  return s;
 }
 let saveTimer = null;
 function persistLocal(){
@@ -176,6 +238,67 @@ function renderSummary(){
     ? "<ul>"+remaining.map(l=>"<li><strong>"+esc(l.code)+"</strong> "+esc(l.title)+" <span class='muted'>(Week "+l.week+", "+esc(STATUS_LABEL[labState(l.id).status])+")</span></li>").join("")+"</ul>"
     : "<p>All 16 labs are marked completed. Review your evidence and writeup drafts, and revisit anything that still feels shaky.</p>";
 }
+
+/* ===== Practice checks + AI coach (per lab) =====
+   Coach threads/hints/check-work drafts live in memory only.
+   The API key lives under its own localStorage key and is never
+   part of `store`, so it is never synced to Supabase. */
+const coachThreads = {};
+const coachHints = {};
+const coachWorkDrafts = {};
+function practiceHtml(l, s){
+  const qs = PRACTICE[l.id] || [];
+  if(!qs.length) return "";
+  const correct = qs.filter(function(q){ const a = s.practice[q.id]; return a && a.correct; }).length;
+  let h = '<h4>Practice checks</h4><p class="muted">Two scenario questions for this lab. Pick an answer for instant feedback — attempts are saved with your progress. Score so far: <strong data-practice-score>' + correct + '/' + qs.length + ' correct</strong></p>';
+  qs.forEach(function(q, qi){
+    const a = s.practice[q.id];
+    h += '<div class="practice" data-question="' + esc(q.id) + '"><h5>' + (qi+1) + '. ' + esc(q.prompt) + '</h5><div class="opts">';
+    q.options.forEach(function(opt, oi){
+      let cls = "opt";
+      if(a && a.selected === oi) cls += a.correct ? " selected-correct" : " selected-wrong";
+      h += '<button type="button" class="' + cls + '" data-practice-q="' + esc(q.id) + '" data-practice-idx="' + oi + '" aria-pressed="' + (a && a.selected === oi ? "true" : "false") + '">' + String.fromCharCode(65+oi) + '. ' + esc(opt) + '</button>';
+    });
+    h += '</div>';
+    if(a){
+      h += '<div class="feedback ' + (a.correct ? "correct" : "wrong") + '" data-feedback role="status"><strong>' + (a.correct ? "Correct." : "Not quite.") + '</strong> ' + esc(q.explanation) + '<br><span class="muted">Attempts: ' + (Number(a.attempts)||1) + '</span></div>';
+    } else {
+      h += '<div data-feedback></div>';
+    }
+    h += '</div>';
+  });
+  return h;
+}
+function threadHtml(labId){
+  const msgs = coachThreads[labId] || [];
+  if(!msgs.length) return "";
+  return '<div class="thread" data-thread>' + msgs.map(function(m){
+    const who = m.role === "user" ? "You" : (m.role === "error" ? "Coach error" : "AI Coach");
+    const cls = m.role === "user" ? "usermsg" : (m.role === "error" ? "errormsg" : "coachmsg");
+    return '<div class="msg ' + cls + '"><span class="who">' + who + '</span>' + esc(m.text) + '</div>';
+  }).join("") + '</div>';
+}
+function coachHtml(l, s){
+  const connected = !!coachConfig.apiKey;
+  const dis = connected ? "" : " disabled";
+  return '<div class="coachbox"><h4>AI Coach for this lab</h4>'
+    + (connected
+      ? '<p class="muted" style="margin:0">Connected via ' + esc(coachConfig.provider === "openai" ? "OpenAI" : "OpenRouter") + ' (' + esc(coachConfig.model) + '). Ask for guidance, a hint, a check of your work, or marking of your explanation.</p>'
+      : '<p class="muted" style="margin:0">No AI key connected. Add your own OpenRouter or OpenAI key in the AI Coach panel near the top of this page to enable these — the lab and practice checks work without it.</p>')
+    + '<div class="coachactions">'
+    + '<button type="button" class="coachbtn" data-coach-action="guide"' + dis + '>Guide me</button>'
+    + '<button type="button" class="coachbtn ghost" data-coach-action="hint"' + dis + '>Hint</button>'
+    + '<button type="button" class="coachbtn ghost" data-coach-action="check"' + dis + '>Check my work</button>'
+    + '<button type="button" class="coachbtn ghost" data-coach-action="mark"' + dis + '>Mark my explanation</button>'
+    + '</div>'
+    + '<label class="field">Work to check (optional — leave blank to use your notes, evidence and explanation)</label>'
+    + '<textarea data-coach-work placeholder="Paste your query, config, timeline or answer here for Check my work…">' + esc(coachWorkDrafts[l.id] || "") + '</textarea>'
+    + '<div class="coachchat"><input type="text" data-coach-chat placeholder="Ask the coach about this lab…" aria-label="Ask the coach about this lab"' + dis + '>'
+    + '<button type="button" class="coachbtn" data-coach-action="chat"' + dis + '>Ask</button></div>'
+    + threadHtml(l.id)
+    + '</div>';
+}
+
 function labCard(l){
   const s = labState(l.id);
   const checks = l.evidenceChecklist.map(function(item,i){
@@ -193,6 +316,9 @@ function labCard(l){
   + (l.splunkBridge ? '<h4>From your Splunk experience</h4><p class="bridge">'+esc(l.splunkBridge)+'</p>' : '')
   + '<h4>Practical steps</h4><ol>'+l.steps.map(x=>"<li>"+esc(x)+"</li>").join("")+'</ol>'
   + '<h4>Data</h4><p class="datalabel">'+esc(l.dataLabel)+'</p>'
+  + practiceHtml(l, s)
+  + '<label class="field">Explain your answer in your own words</label><textarea data-field="explanation" placeholder="Why is your answer right? What would change in a real tenant vs this simulated data?">'+esc(s.explanation)+'</textarea>'
+  + coachHtml(l, s)
   + '<h4>Evidence checklist</h4>'+checks
   + '<label class="field">Evidence notes</label><textarea data-field="evidence" placeholder="Links, file names, query results, what the evidence shows…">'+esc(s.evidence)+'</textarea>'
   + '<label class="field">Notes</label><textarea data-field="notes" placeholder="What you learned, what tripped you up, follow-ups…">'+esc(s.notes)+'</textarea>'
@@ -239,16 +365,59 @@ document.getElementById("weekFilter").innerHTML = '<option value="">All weeks</o
   document.getElementById(id).addEventListener("change", render);
 });
 document.getElementById("labs").addEventListener("click", function(e){
-  const btn = e.target.closest("[data-toggle]");
-  if(!btn) return;
-  const card = btn.closest(".lab");
-  card.classList.toggle("open");
-  btn.textContent = card.classList.contains("open") ? "Close lab" : "Open lab";
+  const toggle = e.target.closest("[data-toggle]");
+  if(toggle){
+    const card = toggle.closest(".lab");
+    card.classList.toggle("open");
+    toggle.textContent = card.classList.contains("open") ? "Close lab" : "Open lab";
+    return;
+  }
+  const opt = e.target.closest("[data-practice-q]");
+  if(opt){
+    const card = opt.closest(".lab");
+    const lab = LABS.find(function(x){ return x.id === card.dataset.id; });
+    const q = (PRACTICE[lab.id] || []).find(function(x){ return x.id === opt.dataset.practiceQ; });
+    if(!q) return;
+    const s = labState(lab.id);
+    const idx = Number(opt.dataset.practiceIdx);
+    const prev = s.practice[q.id];
+    const correct = idx === q.correctIndex;
+    s.practice[q.id] = {selected:idx, correct:correct, attempts:((prev && Number(prev.attempts)) || 0) + 1, updatedAt:Date.now()};
+    save();
+    const block = opt.closest("[data-question]");
+    block.querySelectorAll("[data-practice-q]").forEach(function(b){
+      const bi = Number(b.dataset.practiceIdx);
+      b.className = "opt" + (bi === idx ? (correct ? " selected-correct" : " selected-wrong") : "");
+      b.setAttribute("aria-pressed", bi === idx ? "true" : "false");
+    });
+    const fb = block.querySelector("[data-feedback]");
+    fb.className = "feedback " + (correct ? "correct" : "wrong");
+    fb.setAttribute("role", "status");
+    fb.innerHTML = "<strong>" + (correct ? "Correct." : "Not quite.") + "</strong> " + esc(q.explanation) + '<br><span class="muted">Attempts: ' + s.practice[q.id].attempts + "</span>";
+    const qs = PRACTICE[lab.id] || [];
+    const score = qs.filter(function(x){ const a = s.practice[x.id]; return a && a.correct; }).length;
+    const scoreEl = card.querySelector("[data-practice-score]");
+    if(scoreEl) scoreEl.textContent = score + "/" + qs.length + " correct";
+    return;
+  }
+  const actionBtn = e.target.closest("[data-coach-action]");
+  if(actionBtn && !actionBtn.disabled){
+    const card = actionBtn.closest(".lab");
+    runCoachAction(card, actionBtn.dataset.coachAction);
+  }
+});
+document.getElementById("labs").addEventListener("keydown", function(e){
+  if(e.key === "Enter" && e.target.matches("[data-coach-chat]")){
+    e.preventDefault();
+    const card = e.target.closest(".lab");
+    if(card) runCoachAction(card, "chat");
+  }
 });
 document.getElementById("labs").addEventListener("input", function(e){
   const card = e.target.closest(".lab"); if(!card) return;
   const s = labState(card.dataset.id);
   if(e.target.matches("[data-check]")){ s.checks[e.target.dataset.check] = e.target.checked; save(); return; }
+  if(e.target.matches("[data-coach-work]")){ coachWorkDrafts[card.dataset.id] = e.target.value; return; }
   const field = e.target.dataset.field; if(!field) return;
   s[field] = e.target.value;
   if(field==="status"){
@@ -259,6 +428,213 @@ document.getElementById("labs").addEventListener("input", function(e){
   }
   save();
 });
+
+
+/* ===== AI Coach engine (Smart Persona style: user's own key) =====
+   Key + provider + model live ONLY under COACH_KEY in localStorage.
+   They are never added to `store`, so Supabase sync never sees them. */
+const COACH_KEY = "sc200-ai-coach-v1";
+const COACH_DEFAULT_MODELS = {openrouter:"openai/gpt-4o-mini", openai:"gpt-4o-mini"};
+let coachConfig = {provider:"openrouter", model:COACH_DEFAULT_MODELS.openrouter, apiKey:""};
+try {
+  const savedCoach = JSON.parse(localStorage.getItem(COACH_KEY) || "null");
+  if(savedCoach && typeof savedCoach === "object"){
+    coachConfig.provider = savedCoach.provider === "openai" ? "openai" : "openrouter";
+    coachConfig.model = String(savedCoach.model || COACH_DEFAULT_MODELS[coachConfig.provider]);
+    coachConfig.apiKey = String(savedCoach.apiKey || "");
+  }
+} catch(e){}
+function persistCoach(){
+  try { localStorage.setItem(COACH_KEY, JSON.stringify(coachConfig)); } catch(e){}
+}
+function maskedKey(k){
+  if(!k) return "";
+  return "••••" + k.slice(-4);
+}
+function setCoachStatus(msg){
+  const el = document.getElementById("coachStatus");
+  if(el) el.textContent = msg;
+}
+function refreshCoachPanel(){
+  document.getElementById("coachProvider").value = coachConfig.provider;
+  document.getElementById("coachModel").value = coachConfig.model;
+  document.getElementById("coachKey").value = "";
+  if(coachConfig.apiKey){
+    setCoachStatus("Connected: " + (coachConfig.provider === "openai" ? "OpenAI" : "OpenRouter") + " · model " + coachConfig.model + " · key " + maskedKey(coachConfig.apiKey) + " (stored only in this browser, never synced). Paste a new key and choose Connect key to replace it.");
+  } else {
+    setCoachStatus("No AI key connected — the coach is off, and everything else works as normal.");
+  }
+}
+function readCoachForm(){
+  const provider = document.getElementById("coachProvider").value === "openai" ? "openai" : "openrouter";
+  const model = document.getElementById("coachModel").value.trim() || COACH_DEFAULT_MODELS[provider];
+  const typedKey = document.getElementById("coachKey").value.trim();
+  return {provider:provider, model:model, apiKey:typedKey || coachConfig.apiKey};
+}
+async function coachFetch(cfg, messages){
+  const url = cfg.provider === "openai"
+    ? "https://api.openai.com/v1/chat/completions"
+    : "https://openrouter.ai/api/v1/chat/completions";
+  const headers = {"content-type":"application/json", authorization:"Bearer " + cfg.apiKey};
+  if(cfg.provider === "openrouter"){ headers["X-Title"] = "SC-200 Lab Tracker"; }
+  let res, text;
+  try {
+    res = await fetch(url, {method:"POST", headers:headers, body:JSON.stringify({model:cfg.model, messages:messages, temperature:0.3})});
+    text = await res.text();
+  } catch(e){
+    throw new Error("Could not reach " + (cfg.provider === "openai" ? "OpenAI" : "OpenRouter") + ". Check your connection and try again — your lab progress is unaffected.");
+  }
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch(e){ data = null; }
+  if(!res.ok){
+    const providerMsg = data && data.error && (data.error.message || data.error);
+    if(res.status === 401 || res.status === 403) throw new Error("The provider rejected that API key (invalid or unauthorised). Check the key and provider match, then reconnect.");
+    if(res.status === 429) throw new Error("Rate limited or out of credit at the provider (HTTP 429). Wait a bit or check your provider balance, then try again.");
+    if(res.status === 404) throw new Error("Model not found: " + cfg.model + ". Check the model name for this provider and try again.");
+    throw new Error("Provider returned HTTP " + res.status + (providerMsg ? ": " + String(providerMsg) : "") + ". Your lab progress is unaffected.");
+  }
+  const reply = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  if(!reply) throw new Error("The provider replied without any coach text. Try again, or check the model name.");
+  return String(reply);
+}
+document.getElementById("coachProvider").addEventListener("change", function(e){
+  const provider = e.target.value === "openai" ? "openai" : "openrouter";
+  const modelEl = document.getElementById("coachModel");
+  const current = modelEl.value.trim();
+  if(!current || current === COACH_DEFAULT_MODELS.openrouter || current === COACH_DEFAULT_MODELS.openai){
+    modelEl.value = COACH_DEFAULT_MODELS[provider];
+  }
+});
+document.getElementById("coachSaveBtn").addEventListener("click", function(){
+  const cfg = readCoachForm();
+  if(!cfg.apiKey){ setCoachStatus("Paste your API key first, then choose Connect key. It stays in this browser only."); return; }
+  coachConfig = cfg;
+  persistCoach();
+  refreshCoachPanel();
+  render();
+});
+document.getElementById("coachTestBtn").addEventListener("click", async function(){
+  const cfg = readCoachForm();
+  if(!cfg.apiKey){ setCoachStatus("Paste your API key first, then test. It stays in this browser only."); return; }
+  const btn = document.getElementById("coachTestBtn");
+  btn.disabled = true;
+  setCoachStatus("Testing connection to " + (cfg.provider === "openai" ? "OpenAI" : "OpenRouter") + " (" + cfg.model + ")…");
+  try {
+    await coachFetch(cfg, [{role:"user", content:"Reply with the single word: OK"}]);
+    coachConfig = cfg;
+    persistCoach();
+    refreshCoachPanel();
+    render();
+    setCoachStatus("Connection works ✓ " + (cfg.provider === "openai" ? "OpenAI" : "OpenRouter") + " · model " + cfg.model + " · key " + maskedKey(cfg.apiKey) + " saved in this browser only, never synced. Open a lab to use the coach.");
+  } catch(e){
+    setCoachStatus("Test failed: " + e.message);
+  } finally { btn.disabled = false; }
+});
+document.getElementById("coachRemoveBtn").addEventListener("click", function(){
+  coachConfig.apiKey = "";
+  persistCoach();
+  refreshCoachPanel();
+  render();
+  setCoachStatus("Key removed from this browser. The coach is off; labs, practice checks and saving still work.");
+});
+function coachSystemPrompt(lab){
+  const qs = (PRACTICE[lab.id] || []).map(function(q, i){
+    return "Practice question " + (i+1) + ": " + q.prompt + "\nOptions: " + q.options.map(function(o, oi){ return String.fromCharCode(65+oi) + ") " + o; }).join(" | ");
+  }).join("\n");
+  return "You are an SC-200 (Microsoft Security Operations Analyst) tutor coaching one learner through a single hands-on lab. "
+    + "Be direct and practical; correct mistakes plainly without softening them into confusion, and praise only what is actually right. "
+    + "All lab data is simulated/sandbox: always flag where simulated behaviour differs from a real Microsoft Sentinel / Defender XDR tenant, and never present simulated results as production experience. "
+    + "Never claim the learner is exam-ready, and never guarantee an exam outcome; completing labs is evidence of work done only. "
+    + "Do not reveal which practice-question option is correct unless the learner has already answered and is asking you to mark or explain their own reasoning; for hints, nudge without giving the answer away. "
+    + "Keep answers focused on this lab, use short sections or numbered steps, and end with one concrete next action or check question.\n\n"
+    + "Lab " + lab.code + ": " + lab.title + " (Week " + lab.week + ", " + lab.domainLabel + ")\n"
+    + "Objective: " + lab.objective + "\n"
+    + "Skills: " + lab.skills.join(", ") + "\n"
+    + "Data basis: " + lab.dataLabel + "\n"
+    + "Lab steps:\n" + lab.steps.map(function(s, i){ return (i+1) + ". " + s; }).join("\n") + "\n"
+    + qs;
+}
+function pushThread(labId, role, text){
+  if(!coachThreads[labId]) coachThreads[labId] = [];
+  coachThreads[labId].push({role:role, text:text});
+}
+function refreshThread(card, labId){
+  const box = card.querySelector(".coachbox");
+  if(!box) return;
+  let thread = box.querySelector("[data-thread]");
+  const html = threadHtml(labId);
+  if(thread){ thread.outerHTML = html; }
+  else if(html){ box.insertAdjacentHTML("beforeend", html); }
+  const msgs = box.querySelectorAll(".msg");
+  if(msgs.length) msgs[msgs.length-1].scrollIntoView({block:"nearest"});
+}
+async function runCoachAction(card, action){
+  const lab = LABS.find(function(x){ return x.id === card.dataset.id; });
+  if(!lab) return;
+  if(!coachConfig.apiKey){
+    pushThread(lab.id, "error", "No AI key connected. Add your own OpenRouter or OpenAI key in the AI Coach panel near the top of this page — everything else works without it.");
+    refreshThread(card, lab.id);
+    return;
+  }
+  const s = labState(lab.id);
+  let userText = "";
+  let displayText = "";
+  if(action === "guide"){
+    displayText = "Guide me through this lab step by step.";
+    userText = "Guide me through this lab step by step. Start with what to do first and why, in order, flagging simulated vs real-tenant differences. Do not do the practice questions for me.";
+  } else if(action === "hint"){
+    coachHints[lab.id] = (coachHints[lab.id] || 0) + 1;
+    displayText = "Give me a hint (level " + coachHints[lab.id] + ").";
+    userText = "Give me hint level " + coachHints[lab.id] + " for this lab and its practice questions. Each level should be more specific than the last, but do not give away the correct practice answer or write the solution for me. Point me at the concept or table/setting I should reconsider.";
+  } else if(action === "check"){
+    const pasted = (coachWorkDrafts[lab.id] || "").trim();
+    const work = pasted || [s.notes, s.evidence, s.explanation].filter(function(x){ return x && x.trim(); }).join("\n\n");
+    if(!work){
+      pushThread(lab.id, "error", "Nothing to check yet. Paste your work in the box above, or write notes / evidence / an explanation first, then choose Check my work again.");
+      refreshThread(card, lab.id);
+      return;
+    }
+    displayText = "Check my work against the lab objective.";
+    userText = "Check the following work against the lab objective. Say plainly what is correct, what is wrong or missing, and what to fix first. Flag anything that would behave differently in a real tenant vs this simulated data.\n\n--- MY WORK ---\n" + work;
+  } else if(action === "mark"){
+    if(!s.explanation || !s.explanation.trim()){
+      pushThread(lab.id, "error", "Write your explanation in the Explain your answer box first, then choose Mark my explanation.");
+      refreshThread(card, lab.id);
+      return;
+    }
+    const attempts = (PRACTICE[lab.id] || []).map(function(q, i){
+      const a = s.practice[q.id];
+      return "Q" + (i+1) + ": " + (a ? ("chose " + String.fromCharCode(65 + a.selected) + " (" + (a.correct ? "correct" : "incorrect") + ", " + (Number(a.attempts)||1) + " attempt(s))") : "not answered yet");
+    }).join("; ");
+    displayText = "Mark my explanation.";
+    userText = "Mark my explanation below against the lab objective and practice questions (" + attempts + "). Correct mistakes plainly, name any missing concept, and tell me how to strengthen the explanation. Do not claim exam readiness.\n\n--- MY EXPLANATION ---\n" + s.explanation;
+  } else if(action === "chat"){
+    const input = card.querySelector("[data-coach-chat]");
+    const q = input ? input.value.trim() : "";
+    if(!q) return;
+    if(input) input.value = "";
+    displayText = q;
+    userText = q;
+  } else { return; }
+  pushThread(lab.id, "user", displayText);
+  pushThread(lab.id, "coach", "Coach is thinking…");
+  refreshThread(card, lab.id);
+  const buttons = card.querySelectorAll("[data-coach-action]");
+  buttons.forEach(function(b){ b.disabled = true; });
+  try {
+    const reply = await coachFetch(coachConfig, [
+      {role:"system", content:coachSystemPrompt(lab)},
+      {role:"user", content:userText}
+    ]);
+    coachThreads[lab.id][coachThreads[lab.id].length - 1] = {role:"coach", text:reply};
+  } catch(e){
+    coachThreads[lab.id][coachThreads[lab.id].length - 1] = {role:"error", text:e.message};
+  } finally {
+    buttons.forEach(function(b){ b.disabled = false; });
+    refreshThread(card, lab.id);
+  }
+}
+refreshCoachPanel();
 
 /* ===== Optional account sync (Supabase Auth + PostgREST, no SDK) =====
    Same Supabase project/account as Smart Persona; own table sc200_lab_progress.

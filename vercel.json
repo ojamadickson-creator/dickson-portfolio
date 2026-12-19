@@ -106,24 +106,6 @@
       ]
     },
     {
-      "source": "/intro.mp4",
-      "headers": [
-        {
-          "value": "public, max-age=604800",
-          "key": "Cache-Control"
-        }
-      ]
-    },
-    {
-      "source": "/intro-poster.jpg",
-      "headers": [
-        {
-          "value": "public, max-age=604800",
-          "key": "Cache-Control"
-        }
-      ]
-    },
-    {
       "source": "/blog/(.*).webp",
       "headers": [
         {

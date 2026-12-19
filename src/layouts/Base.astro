@@ -3,7 +3,6 @@ import "../styles/global.css";
 import { profile } from "../lib/profile";
 import Icon from "../components/Icon.astro";
 import SecurityWatermark from "../components/SecurityWatermark.astro";
-import IntroSplash from "../components/IntroSplash.astro";
 import SpeedInsights from "@vercel/speed-insights/astro";
 import { getCollection } from "astro:content";
 
@@ -12,7 +11,6 @@ interface Props {
   description: string;
   path?: string;
   dark?: boolean;
-  intro?: boolean;
   ogType?: "website" | "article";
   noindex?: boolean;
   ogImageAlt?: string;
@@ -26,7 +24,6 @@ const {
   description,
   path,
   dark = true,
-  intro = false,
   ogType = "website",
   noindex = false,
   ogImageAlt = `${profile.name} — ${profile.role}`,
@@ -128,7 +125,6 @@ const personLd = {
   </head>
   <body class={dark ? "theme-dark" : undefined}>
     <SecurityWatermark />
-    {intro && <IntroSplash />}
     <a class="sr-only" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap">
@@ -139,10 +135,10 @@ const personLd = {
         <nav class="nav" aria-label="Main">
           <a class="nav__link" href="/#what">What I do</a>
           <a class="nav__link" href="/#work">Work</a>
-          <a class="nav__link" href="/blog/">Blog</a>
-          <a class="nav__link" href="/apps/">Apps</a>
+          <a class="nav__link" href="/blog/" aria-current={current.startsWith("/blog") ? "page" : undefined}>Blog</a>
+          <a class="nav__link" href="/apps/" aria-current={current.startsWith("/apps") ? "page" : undefined}>Apps</a>
           <a class="nav__link" href="/certifications/" aria-current={current.startsWith("/certifications") ? "page" : undefined}>Certifications</a>
-          <a class="nav__link" href="/about/">About</a>
+          <a class="nav__link" href="/about/" aria-current={current.startsWith("/about") ? "page" : undefined}>About</a>
           <a class="nav__link" href="/experience/" aria-current={current.startsWith("/experience") ? "page" : undefined}>Experience</a>
           <button class="nav__search" type="button" data-palette-open aria-label="Search this site">
             <Icon name="search" />

@@ -85,9 +85,6 @@ const issues: Record<string, string[]> = {
             <ul>
               {(issues[e.org] ?? e.points).map((p) => <li>{p}</li>)}
             </ul>
-            <ul class="role__points">
-              {e.points.map((p) => <li>{p}</li>)}
-            </ul>
           </article>
         ))}
       </div>
@@ -140,7 +137,7 @@ const issues: Record<string, string[]> = {
   .chips--small li{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#cbd8ea}
   .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
   .btn{display:inline-flex;align-items:center;gap:9px;border-radius:999px;padding:12px 20px;font-size:14.5px;font-weight:500;border:1px solid transparent;text-decoration:none}
-  .btn--primary{color:#fff;background:linear-gradient(135deg,#3b7bff,#8b5cf6)}
+  .btn--primary{color:#fff;background:linear-gradient(135deg,#2f66d6,#7b47e6)}
   .btn--ghost{border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:#eef3fa}
   .btn :global(svg){width:1.1em;height:1.1em}
   .section-title{font-family:var(--font-display);font-size:clamp(22px,2.6vw,30px);font-weight:600;color:#f2f7ff;margin-bottom:20px}
@@ -152,7 +149,6 @@ const issues: Record<string, string[]> = {
   .mono{font-family:var(--font-mono);font-size:12px;color:#d9b45b;white-space:nowrap}
   .role h4{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#8bb4ff;margin:18px 0 10px}
   .role ul{padding-left:1.15em;display:grid;gap:8px;color:#cbd8ea;font-size:14.5px;line-height:1.55}
-  .role__points{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);color:#9aabc2}
   .grid,.skills{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
   a.card{display:grid;gap:8px;align-content:start;text-decoration:none;transition:transform .18s ease,border-color .18s ease}
   a.card:hover{transform:translateY(-3px);border-color:rgba(139,180,255,.5)}

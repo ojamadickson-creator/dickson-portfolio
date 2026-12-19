@@ -1,5 +1,6 @@
 /* ---------- Tokens ---------- */
 :root {
+  color-scheme: dark;
   --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
   --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
   --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
@@ -23,7 +24,7 @@
   --color-text-muted: #a9bcd4;
   --color-text-faint: #7f93ad;
   --color-text-inverse: #f5f7fa;
-  --color-primary: #3b7bff;
+  --color-primary: #2f66d6;
   --color-primary-hover: #8bb4ff;
   --color-primary-active: #2f66d6;
   --color-primary-highlight: #16294d;
@@ -105,8 +106,8 @@ code { font-family: var(--font-mono); font-size: 0.88em; background: var(--color
   display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: 600;
   padding: var(--space-3) var(--space-5); border-radius: var(--radius-md); text-decoration: none; border: 1px solid transparent; min-height: 44px;
 }
-.btn--primary { background: var(--color-primary); color: #fff; box-shadow: 0 1px 0 oklch(1 0 0 / 0.15) inset, var(--shadow-sm); }
-.btn--primary:hover { background: var(--color-primary-hover); }
+.btn--primary { background: linear-gradient(135deg, #2f66d6, #7b47e6); color: #fff; box-shadow: 0 1px 0 oklch(1 0 0 / 0.15) inset, var(--shadow-sm); }
+.btn--primary:hover { background: linear-gradient(135deg, #2859bd, #6d3fd1); }
 .btn--ghost { border-color: var(--color-border); background: var(--color-surface-2); }
 .btn--ghost:hover { border-color: var(--color-text); }
 .btn svg { width: 1.1em; height: 1.1em; }
@@ -136,8 +137,8 @@ code { font-family: var(--font-mono); font-size: 0.88em; background: var(--color
 .nav { display: flex; align-items: center; gap: var(--space-1); }
 .nav a { font-size: var(--text-sm); font-weight: 500; text-decoration: none; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); color: var(--color-text-muted); }
 .nav a:hover, .nav a[aria-current="page"] { color: var(--color-text); background: var(--color-surface-offset); }
-.nav .nav__cta { color: #fff; background: var(--color-primary); margin-left: var(--space-2); }
-.nav .nav__cta:hover { color: #fff; background: var(--color-primary-hover); }
+.nav .nav__cta { color: #fff; background: linear-gradient(135deg, #2f66d6, #7b47e6); margin-left: var(--space-2); }
+.nav .nav__cta:hover { color: #fff; background: linear-gradient(135deg, #2859bd, #6d3fd1); }
 .nav .icon-link { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; }
 .nav .icon-link svg { width: 19px; height: 19px; }
 .nav__sep { width: 1px; height: 20px; background: var(--color-border); margin-inline: var(--space-2); }
@@ -148,7 +149,7 @@ code { font-family: var(--font-mono); font-size: 0.88em; background: var(--color
 .menu__panel { position: absolute; right: 0; top: calc(100% + 8px); width: min(80vw, 260px); display: grid; padding: var(--space-2); background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
 .menu__panel a { padding: var(--space-3); border-radius: var(--radius-md); text-decoration: none; font-weight: 500; font-size: var(--text-sm); }
 .menu__panel a:hover { background: var(--color-surface-offset); }
-@media (max-width: 960px) {
+@media (max-width: 1150px) {
   .nav .nav__link { display: none; }
   .nav__sep { display: none; }
 }
@@ -269,7 +270,7 @@ body.theme-dark .site-header {
 body.theme-dark .brand__name { color: #f4f8ff; }
 body.theme-dark .brand__role { color: #6f8199; }
 body.theme-dark .brand__mark {
-  background: linear-gradient(135deg, #3b7bff, #8b5cf6);
+  background: linear-gradient(135deg, #2f66d6, #7b47e6);
   color: #fff;
 }
 body.theme-dark .nav__link { color: #9aabc2; }
@@ -278,7 +279,7 @@ body.theme-dark .nav__sep { background: rgba(255, 255, 255, 0.12); }
 body.theme-dark .icon-link { color: #9aabc2; }
 body.theme-dark .icon-link:hover { color: #fff; }
 body.theme-dark .nav__cta {
-  background: linear-gradient(135deg, #3b7bff, #8b5cf6);
+  background: linear-gradient(135deg, #2f66d6, #7b47e6);
   color: #fff;
 }
 body.theme-dark .nav__search {
@@ -344,3 +345,6 @@ body.theme-dark .menu__panel {
 }
 body.theme-dark .menu__panel a { color: #dbe6f4; }
 body.theme-dark .menu__panel a:hover { background: rgba(255, 255, 255, 0.07); }
+
+/* Evidence images: soften bright screenshots/diagrams on dark pages */
+figure img, .evidence img, img[src*="/evidence/"] { border: 1px solid rgba(255,255,255,.14); border-radius: 12px; max-height: 560px; object-fit: contain; }

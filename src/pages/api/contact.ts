@@ -100,6 +100,11 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     process.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
     "sb_publishable_PWZ56gXJZkvteEYxwKJsDQ_PeCDGZMc";
 
+  // Storage is best-effort: if the Supabase project is paused/unreachable the message must
+  // still get through via the browser-sent email copy below, not bounce off the visitor.
+  // (2026-12-19: the contact Supabase project stopped answering and every submission failed
+  // with a generic error even though the captcha had passed.)
+  let stored = false;
   try {
     const res = await fetch(`${supabaseUrl}/rest/v1/contact_messages`, {
       method: "POST",
@@ -110,13 +115,17 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
         Prefer: "return=minimal",
       },
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(8000),
     });
-    if (!res.ok) return json(502, { ok: false, error: "storage" });
-  } catch {
-    return json(502, { ok: false, error: "storage" });
+    stored = res.ok;
+    if (!res.ok) console.error("contact storage failed", { status: res.status });
+  } catch (err) {
+    console.error("contact storage failed", { error: err instanceof Error ? err.name : "unknown" });
   }
 
   // The email copy is sent by the browser after this succeeds: formsubmit answers calls
   // from datacenter IPs with a Cloudflare challenge, so the server cannot relay it.
-  return json(200, { ok: true });
+  // `stored:false` tells the browser the email copy is the only copy, so it must confirm
+  // the relay accepted it before showing success.
+  return json(200, { ok: true, stored });
 };

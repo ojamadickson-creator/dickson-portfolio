@@ -105,15 +105,18 @@ const HCAPTCHA_SITE_KEY = import.meta.env.PUBLIC_HCAPTCHA_SITE_KEY ?? "";
           signal: controller.signal,
         });
         window.clearTimeout(timer);
-        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; stored?: boolean };
 
         if (res.ok && body.ok) {
           // Email copy from the visitor's IP: the relay challenges datacenter traffic, so the
-          // server cannot send it. The message is already stored, so this is best-effort.
+          // server cannot send it. Normally the message is already stored and this is
+          // best-effort; when storage is down (stored:false) the email is the only copy, so
+          // wait for the relay to accept it before claiming success.
           const notifyUrl = form.dataset.notify;
+          let emailed = false;
           if (notifyUrl) {
             try {
-              void fetch(notifyUrl, {
+              const notify = fetch(notifyUrl, {
                 method: "POST",
                 headers: { "Content-Type": "application/json", Accept: "application/json" },
                 body: JSON.stringify({
@@ -127,14 +130,25 @@ const HCAPTCHA_SITE_KEY = import.meta.env.PUBLIC_HCAPTCHA_SITE_KEY ?? "";
                   _captcha: "false",
                 }),
                 keepalive: true,
-              }).catch(() => {});
+              });
+              if (body.stored === false) {
+                emailed = (await notify).ok;
+              } else {
+                void notify.catch(() => {});
+                emailed = true;
+              }
             } catch {
-              /* the record is stored either way */
+              emailed = body.stored !== false;
             }
+          }
+          if (!emailed) {
+            setStatus("That did not go through. Send it as an email instead:", "err");
+            showFallback(true);
+            return;
           }
           form.reset();
           resetCaptcha();
-          setStatus("Thanks — your message is saved. I usually reply within one working day.", "ok");
+          setStatus("Thanks — your message was sent. I usually reply within one working day.", "ok");
           return;
         }
         if (res.status === 429) {

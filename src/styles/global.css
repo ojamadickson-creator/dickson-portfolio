@@ -152,6 +152,7 @@ code { font-family: var(--font-mono); font-size: 0.88em; background: var(--color
 @media (max-width: 1150px) {
   .nav .nav__link { display: none; }
   .nav__sep { display: none; }
+  .menu { display: block; }
 }
 @media (max-width: 640px) {
   .nav { display: none; }

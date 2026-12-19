@@ -94,7 +94,7 @@ export const credentials: Credential[] = [
   { kind: "training", name: "Jr Penetration Tester", short: "Jr Pen Tester", issuer: "TryHackMe", mono: "THM", issued: "Jan 2026", verify: "https://tryhackme.com/certificate/THM-YDN6IXFNPE", verifyLabel: "TryHackMe" },
   { kind: "training", name: "SOC Analyst Level 1", short: "SOC L1", issuer: "Tech Made Simple", mono: "TMS", issued: "Jul 2026", verify: "https://techmadesimple.net/certificate/c205fbcd-8396-40e9-b32d-e83faa52f051", verifyLabel: "Tech Made Simple" },
   { kind: "training", name: "Cybersecurity Fundamentals", short: "Cyber Fundamentals", issuer: "IBM SkillsBuild", issued: "Aug 2022", verify: "https://www.credly.com/badges/e12083ea-741e-4433-a9e0-5d42c4b0c7b6/linked_in_profile", verifyLabel: "Credly", badge: "/badges/ibm.webp" },
-  { kind: "training", name: "Intro to Splunk", short: "Splunk", issuer: "Splunk", mono: "SPL" },
+  { kind: "training", name: "Intro to Splunk", short: "Splunk", issuer: "Splunk", mono: "SPL", verify: "https://drive.google.com/file/d/1fKwquHGxTn96YEoRPeyVmno-wCEHzf99/view?usp=drive_link", verifyLabel: "certificate" },
   { kind: "training", name: "Excel Fundamentals for Data Analysis", short: "Excel", issuer: "Coursera", mono: "XLS", verify: "https://www.coursera.org/account/accomplishments/certificate/SQJR886LFSTA", verifyLabel: "Coursera" },
 ];
 

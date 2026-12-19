@@ -32,7 +32,7 @@ const apps = [
 >
   <section class="hero">
     <div class="wrap hero__inner">
-      <img class="hero__emblem" src="/brand/emblem-512.png" alt="Dickson Ojama emblem: a gold D inside a blue ring" width="512" height="512" fetchpriority="high" />
+      <span class="hero__emblem-wrap"><img class="hero__emblem" src="/brand/emblem-512.png" alt="Dickson Ojama emblem: a gold D inside a blue ring" width="512" height="512" fetchpriority="high" /></span>
       <h1>Level 2 support for <em>Windows, Mac, Microsoft 365</em> and identity.</h1>
       <p class="lede">I help people get back to work: desktop, application, account-access and connectivity issues, explained in plain language and documented so the fix stays fixed.</p>
       <div class="actions">
@@ -200,7 +200,12 @@ const apps = [
   main{padding-bottom:72px}
   .hero{padding:64px 0 24px;text-align:center}
   .hero__inner{display:grid;justify-items:center;gap:18px}
-  .hero__emblem{width:128px;height:128px;border-radius:28px;box-shadow:0 30px 70px -30px rgba(59,123,255,.8)}
+  .hero__emblem-wrap{position:relative;width:128px;height:128px;display:grid;place-items:center}
+  .hero__emblem-wrap::before{content:"";position:absolute;inset:-12px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,rgba(59,123,255,.9) 70deg,rgba(217,180,91,.95) 140deg,transparent 210deg,rgba(139,92,246,.8) 290deg,transparent 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));animation:emblem-ring-spin 14s linear infinite;pointer-events:none}
+  .hero__emblem{width:128px;height:128px;border-radius:28px;box-shadow:0 30px 70px -30px rgba(59,123,255,.8);animation:emblem-float 6s ease-in-out infinite;will-change:transform}
+  @keyframes emblem-ring-spin{to{transform:rotate(360deg)}}
+  @keyframes emblem-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+  @media(prefers-reduced-motion:reduce){.hero__emblem,.hero__emblem-wrap::before{animation:none}}
   h1{font-family:var(--font-display);font-weight:600;font-size:clamp(34px,4.2vw,54px);line-height:1.04;letter-spacing:-.025em;color:#f4f8ff;max-width:22ch}
   h1 em{font-style:normal;background:linear-gradient(100deg,#8bb4ff,#d9b45b);-webkit-background-clip:text;background-clip:text;color:transparent}
   .lede{font-size:16.5px;color:#9aabc2;max-width:62ch}
@@ -263,5 +268,5 @@ const apps = [
   .contact-facts li::before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;background:#d9b45b}
   @media(max-width:1100px){.quad{grid-template-columns:repeat(2,1fr)}.list-grid--apps{grid-template-columns:repeat(2,1fr)}.certs-card{grid-template-columns:1fr;justify-items:start}.certs-badges{flex-wrap:wrap}.certs-link{justify-self:start}}
   @media(max-width:980px){.cards{grid-template-columns:repeat(2,1fr)}.work,.list-grid{grid-template-columns:1fr}.contact-grid{grid-template-columns:1fr}}
-  @media(max-width:640px){.quad,.cards,.cards--how,.list-grid--apps{grid-template-columns:1fr}.hero{padding-top:44px}.hero__emblem{width:104px;height:104px}}
+  @media(max-width:640px){.quad,.cards,.cards--how,.list-grid--apps{grid-template-columns:1fr}.hero{padding-top:44px}.hero__emblem-wrap,.hero__emblem{width:104px;height:104px}}
 </style>

@@ -43,7 +43,7 @@ const ogImage = new URL(ogImagePath, site).toString();
 const current = Astro.url.pathname;
 const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
 const paletteItems = [
-  { group: "Jump to", label: "Projects", hint: "section", href: "/#work" },
+  { group: "Jump to", label: "Projects", hint: "page", href: "/projects/" },
   { group: "Jump to", label: "Security labs", hint: "about", href: "/about/#security" },
   { group: "Jump to", label: "Certifications", hint: "page", href: "/certifications/" },
   { group: "Jump to", label: "Experience", hint: "page", href: "/experience/" },
@@ -134,7 +134,7 @@ const personLd = {
         </a>
         <nav class="nav" aria-label="Main">
           <a class="nav__link" href="/#what">What I do</a>
-          <a class="nav__link" href="/#work">Work</a>
+          <a class="nav__link" href="/projects/" aria-current={current.startsWith("/projects") ? "page" : undefined}>Projects</a>
           <a class="nav__link" href="/blog/" aria-current={current.startsWith("/blog") ? "page" : undefined}>Blog</a>
           <a class="nav__link" href="/apps/" aria-current={current.startsWith("/apps") ? "page" : undefined}>Apps</a>
           <a class="nav__link" href="/certifications/" aria-current={current.startsWith("/certifications") ? "page" : undefined}>Certifications</a>
@@ -154,7 +154,7 @@ const personLd = {
           <div class="menu__panel">
             <a href="/apps/">Apps</a>
             <a href="/blog/">Blog</a>
-            <a href="/#work">Projects</a>
+            <a href="/projects/">Projects</a>
             <a href="/about/#security">Security</a>
             <a href="/certifications/">Certifications</a>
             <a href="/experience/">Experience</a>
@@ -176,6 +176,7 @@ const personLd = {
             <a href={`mailto:${profile.email}`}>{profile.email}</a>
             <a href={profile.linkedin} target="_blank" rel="me noopener noreferrer">LinkedIn</a>
             <a href={profile.github} target="_blank" rel="me noopener noreferrer">GitHub</a>
+            <a href="/projects/">Projects</a>
             <a href="/apps/">Apps</a>
             <a href="/blog/">Blog</a>
             <a href="/experience/">Experience</a>

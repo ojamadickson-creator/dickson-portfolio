@@ -30,7 +30,7 @@ const breadcrumbLd = {
       "@type": "ListItem",
       position: 2,
       name: trackLabel,
-      item: new URL(d.track === "it" ? "/#work" : "/about/#security", site).toString(),
+      item: new URL("/projects/", site).toString(),
     },
     {
       "@type": "ListItem",
@@ -51,7 +51,7 @@ const breadcrumbLd = {
 >
   <article class="case">
     <header class="wrap case__head">
-      <a class="back" href={d.track === "it" ? "/#work" : "/about/#security"}>← {d.track === "it" ? "All IT support projects" : "All security labs"}</a>
+      <a class="back" href="/projects/">← All projects</a>
       <div class="case__meta">
         <span class="mono">{d.code}</span>
         <span class="pill">{d.kind}</span>

@@ -28,6 +28,7 @@ export async function buildUrlSet(site: URL | undefined, options: SitemapOptions
     { loc: "/about/", priority: "0.9" },
     { loc: "/experience/", priority: "0.9" },
     { loc: "/certifications/", priority: "0.9" },
+    { loc: "/projects/", priority: "0.9" },
     { loc: "/apps/", priority: "0.8" },
     ...(includeBlog ? [{ loc: "/blog/", priority: "0.8" }] : []),
     ...(includeBlog ? appPages.map((a) => ({ loc: `/apps/${a}/`, priority: "0.7" })) : []),

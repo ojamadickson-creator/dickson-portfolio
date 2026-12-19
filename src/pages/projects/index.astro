@@ -1,0 +1,105 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
+
+const all = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+const groups = [
+  {
+    id: "it",
+    title: "IT & identity labs",
+    intro: "Windows Server, Entra ID, Intune and Microsoft 365, built and documented the way a service desk inherits them.",
+    items: all.filter((p) => p.data.track === "it" && p.data.kind !== "Work sample"),
+  },
+  {
+    id: "security",
+    title: "Security detection labs",
+    intro: "Attacks run in a segmented home lab, detected in Splunk and written up with the evidence.",
+    items: all.filter((p) => p.data.track === "security"),
+  },
+  {
+    id: "work-sample",
+    title: "Work sample",
+    intro: "Support documentation shaped for a live call.",
+    items: all.filter((p) => p.data.kind === "Work sample"),
+  },
+];
+---
+
+<Base
+  title="Projects · Dickson Ojama"
+  description="Hands-on IT and security projects: Active Directory, Entra ID governance, Intune, SharePoint and Teams, and Splunk detection labs, each with a case study and GitHub repository."
+  path="/projects/"
+  dark
+>
+  <div class="wrap page">
+    <header>
+      <span class="eyebrow">Projects</span>
+      <h1>Projects worth showing, with the evidence.</h1>
+      <p class="lede">Every project below has a written case study. Where the work lives in a public repository, the GitHub link sits beside it so you can check the code, scripts and notes yourself.</p>
+    </header>
+
+    {groups.map((group) => (
+      <section aria-labelledby={group.id}>
+        <h2 id={group.id} class="section-title">{group.title}</h2>
+        <p class="group-intro">{group.intro}</p>
+        <div class="grid">
+          {group.items.map((p) => (
+            <article class="card">
+              <a class="card__media" href={`/projects/${p.id}/`} aria-label={`Read the case study: ${p.data.title}`}>
+                <img src={p.data.evidence.src} alt={p.data.evidence.alt} width="640" height="360" decoding="async" />
+              </a>
+              <div class="card__body">
+                <p class="card__meta"><span class="code">{p.data.code}</span><span class="kind">{p.data.kind}</span></p>
+                <h3><a href={`/projects/${p.id}/`}>{p.data.title}</a></h3>
+                <p class="summary">{p.data.summary}</p>
+                <ul class="chips" role="list" aria-label={`Tools used in ${p.data.title}`}>
+                  {p.data.stack.map((s) => <li>{s}</li>)}
+                </ul>
+                <p class="links">
+                  <a href={`/projects/${p.id}/`}>Read the case study →</a>
+                  {p.data.repo && (
+                    <a href={p.data.repo} target="_blank" rel="noopener noreferrer">GitHub repo <Icon name="external" /><span class="sr-only"> for {p.data.title} (opens in a new tab)</span></a>
+                  )}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .wrap{width:min(100% - 40px,1100px);margin-inline:auto}
+  .page{padding-block:56px 72px;display:grid;gap:56px}
+  .eyebrow{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#d9b45b}
+  h1{font-family:var(--font-display);font-size:clamp(30px,4vw,46px);font-weight:600;letter-spacing:-.02em;color:#f4f8ff;margin-top:10px;max-width:24ch}
+  .lede{color:#b7c6da;font-size:16px;line-height:1.6;margin-top:14px;max-width:62ch}
+  .section-title{font-family:var(--font-display);font-size:clamp(22px,2.6vw,30px);font-weight:600;color:#f2f7ff}
+  .group-intro{color:#9aabc2;font-size:15px;line-height:1.6;margin:8px 0 22px;max-width:62ch}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  .card{display:flex;flex-direction:column;overflow:hidden;border-radius:20px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015))}
+  .card__media{display:block;background:#0d1524}
+  .card__media img{width:100%;height:220px;object-fit:cover;object-position:top;border:0;border-radius:0;max-height:none}
+  .card__body{display:flex;flex-direction:column;gap:10px;padding:22px;flex:1}
+  .card__meta{display:flex;gap:10px;align-items:center;font-size:11px;text-transform:uppercase;letter-spacing:.1em}
+  .code{font-family:var(--font-mono);color:#d9b45b}
+  .kind{color:#8fa2ba;font-weight:700}
+  h3{font-family:var(--font-display);font-size:20px;line-height:1.25}
+  h3 a{color:#f4f8ff;text-decoration:none}
+  h3 a:hover{text-decoration:underline;text-underline-offset:.2em}
+  .summary{color:#b7c6da;font-size:14.5px;line-height:1.6}
+  .chips{list-style:none;display:flex;flex-wrap:wrap;gap:7px;padding:0;margin-top:2px}
+  .chips li{padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#cbd8ea;font-size:12.5px}
+  .links{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:auto;padding-top:10px}
+  .links a{display:inline-flex;align-items:center;gap:6px;color:#8bb4ff;font-weight:600;font-size:14.5px;text-decoration:none}
+  .links a:hover{text-decoration:underline;text-underline-offset:.2em}
+  .links :global(svg){width:.95em;height:.95em}
+  @media(max-width:760px){
+    .grid{grid-template-columns:1fr}
+    .page{padding-block:40px 56px;gap:44px}
+    .card__body{padding:18px}
+  }
+</style>

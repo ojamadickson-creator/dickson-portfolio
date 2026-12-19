@@ -327,7 +327,7 @@ const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "n
   .verified__list { display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .verified__list a { display: block; border-radius: 50%; transition: transform var(--transition-interactive); }
   .verified__list a:hover { transform: translateY(-2px); }
-  .verified__list img { width: 56px; height: 56px; border-radius: var(--radius-md); background: #fff; }
+  .verified__list img { width: 56px; height: 56px; border-radius: var(--radius-md); background: var(--color-surface-offset); }
   .snapshot { background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); overflow: hidden; }
   .snapshot__head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--color-divider); font-family: var(--font-display); font-weight: 600; }
   .snapshot dl { display: grid; }
@@ -343,7 +343,7 @@ const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "n
   .stats span { font-size: var(--text-sm); color: var(--color-text-muted); }
 
   /* Lab */
-  .lab__figure { background: #fff; border-radius: var(--radius-lg); padding: clamp(var(--space-3), 2vw, var(--space-6)); }
+  .lab__figure { background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: clamp(var(--space-3), 2vw, var(--space-6)); }
   .lab__figure figcaption { max-width: none; color: var(--color-text-muted); font-size: var(--text-sm); padding-top: var(--space-3); border-top: 1px solid var(--color-divider); margin-top: var(--space-3); }
   .section--ink a { color: var(--color-ink-accent); }
   .contact__facts { display: grid; gap: var(--space-2); margin-top: var(--space-4); font-size: var(--text-sm); color: var(--color-ink-text); }
@@ -361,7 +361,7 @@ const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "n
   .certs { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); margin-bottom: var(--space-12); }
   .cert { display: grid; grid-template-columns: 88px 1fr; gap: var(--space-5); align-items: center; padding: var(--space-5); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-lg); transition: border-color var(--transition-interactive), box-shadow var(--transition-interactive); }
   .cert:hover { border-color: var(--color-text-faint); box-shadow: var(--shadow-md); }
-  .cert img { width: 88px; height: 88px; border-radius: var(--radius-md); background: #fff; }
+  .cert img { width: 88px; height: 88px; border-radius: var(--radius-md); background: var(--color-surface-offset); }
   .cert__body { display: grid; gap: 2px; min-width: 0; }
   .cert__issuer { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-faint); }
   .cert h4 { font-size: var(--text-base); font-weight: 700; line-height: 1.3; }

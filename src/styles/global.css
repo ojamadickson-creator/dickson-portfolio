@@ -12,25 +12,25 @@
   --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem;
   --space-12: 3rem; --space-16: 4rem; --space-20: 5rem; --space-24: 6rem; --space-32: 8rem;
 
-  /* Professional palette: cool paper, deep navy ink, one confident blue + a verified green */
-  --color-bg: #f5f6f8;
-  --color-surface: #fafbfc;
-  --color-surface-2: #ffffff;
-  --color-surface-offset: #eceff3;
-  --color-divider: #e3e7ec;
-  --color-border: #d5dbe3;
-  --color-text: #0f1a2a;
-  --color-text-muted: #4d5a6b;
-  --color-text-faint: #8590a0;
+  /* Dark navy palette matching front page, Experience and Certifications */
+  --color-bg: #070c16;
+  --color-surface: #0d1524;
+  --color-surface-2: #101b2e;
+  --color-surface-offset: #16233a;
+  --color-divider: #1e2c44;
+  --color-border: #2a3c5c;
+  --color-text: #eef3fa;
+  --color-text-muted: #a9bcd4;
+  --color-text-faint: #7f93ad;
   --color-text-inverse: #f5f7fa;
-  --color-primary: #1d4fb8;
-  --color-primary-hover: #173f94;
-  --color-primary-active: #112f70;
-  --color-primary-highlight: #e2eaf8;
-  --color-success: #13744c;
-  --color-success-highlight: #dcefe5;
-  --color-progress: #8a5300;
-  --color-progress-highlight: #f3e6cc;
+  --color-primary: #3b7bff;
+  --color-primary-hover: #8bb4ff;
+  --color-primary-active: #2f66d6;
+  --color-primary-highlight: #16294d;
+  --color-success: #4ade80;
+  --color-success-highlight: #123527;
+  --color-progress: #fbbf24;
+  --color-progress-highlight: #3a2c10;
   --color-ink: #0b1626;
   --color-ink-2: #111f34;
   --color-ink-border: #22334c;

@@ -11,9 +11,10 @@ const areas = [
   { icon: "/icons/network.webp", alt: "Networking, DNS and VPN", title: "Network", tags: "TCP/IP · DNS · VPN · Wi-Fi", text: "Connectivity troubleshooting from DNS and DHCP through VPN and Wi-Fi." },
 ];
 const projects = [
-  { name: "Hybrid Identity Home Lab", href: "/projects/intune-hybrid/", text: "Two Windows Server 2025 domain controllers synced to Entra ID, with Intune-managed devices." },
-  { name: "Splunk Detection Labs", href: "/projects/smb-brute-force/", text: "Detection and investigation labs: brute force, data exfiltration and AD reconnaissance in Splunk." },
-  { name: "PowerShell / Microsoft Graph automation", href: "/projects/support-kb/", text: "Scripts for account provisioning, offboarding and repeat support work, documented like runbooks." },
+  { name: "Hybrid identity and Intune endpoint management", href: "/projects/intune-hybrid/", text: "On-premises forest extended into Entra ID with Entra Connect; Windows 11 devices enrolled in Intune with compliance policies, BitLocker escrow and Conditional Access." },
+  { name: "Entra ID governance, PIM and access reviews", href: "/projects/entra-id-governance/", text: "Identity lifecycle for 20 contractors in Microsoft Entra ID, automated with Microsoft Graph PowerShell, from CSV onboarding to just-in-time admin access and offboarding." },
+  { name: "SMB brute-force detection (purple team)", href: "/projects/smb-brute-force/", text: "Hydra sprays 100 passwords at a domain controller over SMB; Splunk catches it with threshold, time-series and cross-source correlation searches." },
+  { name: "Data exfiltration and DLP detection", href: "/projects/data-exfiltration-dlp/", text: "Fake PII stolen over SMB in a segmented home SOC lab, detected through Windows file auditing, Suricata and firewall logs in Splunk, then contained." },
 ];
 const apps = [
   { name: "MD-102 Lab Tracker", href: "/apps/md-102-lab-tracker/", text: "Interactive Intune endpoint labs with scenario checks and an AI coach." },
@@ -132,16 +133,16 @@ const apps = [
       </div>
       <div class="work">
         <a class="proj" href="/projects/active-directory/">
-          <div class="proj__img"><img src="/evidence/entra.webp" alt="Entra ID lab evidence" loading="lazy" /></div>
-          <div class="proj__body"><span class="mono">LAB-01</span><h3>Active Directory forest &amp; hardening</h3></div>
+          <div class="proj__img"><img src="/evidence/ad.webp" alt="Active Directory lab evidence: Windows LAPS password retrieval in PowerShell" loading="lazy" /></div>
+          <div class="proj__body"><span class="mono">LAB-01</span><h3>Enterprise Active Directory deployment and security hardening</h3></div>
         </a>
         <a class="proj" href="/projects/intune-hybrid/">
           <div class="proj__img"><img src="/evidence/intune.webp" alt="Intune policy evidence" loading="lazy" /></div>
-          <div class="proj__body"><span class="mono">LAB-03</span><h3>Hybrid identity &amp; Intune</h3></div>
+          <div class="proj__body"><span class="mono">LAB-03</span><h3>Hybrid identity and Intune endpoint management</h3></div>
         </a>
         <a class="proj" href="/projects/smb-brute-force/">
           <div class="proj__img"><img src="/evidence/smb.webp" alt="Splunk detection evidence" loading="lazy" /></div>
-          <div class="proj__body"><span class="mono">SEC-02</span><h3>Brute-force detection in Splunk</h3></div>
+          <div class="proj__body"><span class="mono">SEC-02</span><h3>SMB brute-force detection (purple team)</h3></div>
         </a>
       </div>
     </div>
@@ -233,7 +234,7 @@ const apps = [
   .cap__tags{font-family:var(--font-mono);font-size:12.5px;letter-spacing:.02em;color:#d9b45b;margin-top:6px}
   .cap__text{font-size:14px;line-height:1.55;color:#a3b3c8;margin-top:8px}
   .boxed{border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:clamp(22px,3vw,36px);background:rgba(13,21,36,.55)}
-  .list-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+  .list-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:20px}
   .list-grid--apps{grid-template-columns:repeat(4,1fr)}
   .list-card{display:grid;gap:8px;align-content:start;padding:20px;border-radius:16px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);text-decoration:none;transition:transform .18s ease,border-color .18s ease}
   .list-card:hover{transform:translateY(-3px);border-color:rgba(139,180,255,.5)}

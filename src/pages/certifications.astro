@@ -1,0 +1,140 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { credentials, inProgress } from "../lib/profile";
+
+const certs = credentials.filter((c) => c.kind === "cert");
+const training = credentials.filter((c) => c.kind === "training");
+const initials = (s: string) => s.replace(/[^A-Za-z ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+---
+
+<Base
+  title="Certifications · Dickson Ojama"
+  description="CompTIA Security+, Network+, A+, CSIS and CIOS certifications with Credly verification, skills from each, plus MD-102 and SC-200 in progress."
+  path="/certifications/"
+  dark
+>
+  <div class="wrap page">
+    <header>
+      <span class="eyebrow">Certifications</span>
+      <h1>Five CompTIA certifications, all checkable.</h1>
+      <p class="lede">Each credential below shows its badge, the skills it covers, its dates and a link to its official verification record.</p>
+    </header>
+
+    <section aria-label="Industry certifications" class="stack">
+      {certs.map((c) => (
+        <article class="cert" id={c.short.toLowerCase().replace("+", "plus")}>
+          <a class="cert__badge" href={c.verify} target="_blank" rel="noopener noreferrer" title={`Verify ${c.name} on Credly`}>
+            <img src={c.badge} alt={`${c.name} badge`} width="140" height="140" loading="lazy" />
+          </a>
+          <div class="cert__body">
+            <p class="cert__issuer">{c.issuer}</p>
+            <h2>{c.name}</h2>
+            <p class="cert__dates">Issued {c.issued}{c.expires && <> · Valid until {c.expires}</>}</p>
+            {c.skills && (
+              <>
+                <h3>Skills from this certification</h3>
+                <ul class="chips" role="list">{c.skills.map((s) => <li>{s}</li>)}</ul>
+              </>
+            )}
+            <a class="verify" href={c.verify} target="_blank" rel="noopener noreferrer">Verify on Credly <Icon name="external" /><span class="sr-only"> {c.name} (opens in a new tab)</span></a>
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <section aria-labelledby="progress">
+      <h2 id="progress" class="section-title">In progress</h2>
+      <div class="stack">
+        {inProgress.map((c) => (
+          <article class="cert cert--progress">
+            <a class="cert__tile" href={c.href} aria-label={`${c.name} lab tracker`}>
+              <span class="ms" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <strong>{c.name.replace("Microsoft ", "")}</strong>
+              <em>In progress</em>
+            </a>
+            <div class="cert__body">
+              <p class="cert__issuer">Microsoft</p>
+              <h2>{c.name}: {c.note}</h2>
+              <p class="cert__dates"><span class="pill-progress">In progress — not yet certified</span></p>
+              <h3>Skills being built</h3>
+              <ul class="chips" role="list">{c.skills.map((s) => <li>{s}</li>)}</ul>
+              <a class="verify" href={c.href}>Open the lab tracker →</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="training">
+      <h2 id="training" class="section-title">Supporting training</h2>
+      <ul class="training" role="list">
+        {training.map((c) => (
+          <li id={c.anchor}>
+            {c.badge
+              ? <img src={c.badge} alt={`${c.name} badge`} width="56" height="56" loading="lazy" />
+              : <span class="tile" aria-hidden="true">{c.mono ?? initials(c.issuer)}</span>}
+            <div>
+              <strong>{c.name}</strong>
+              <span>{c.issuer}{c.issued && ` · ${c.issued}`}</span>
+            </div>
+            {c.verify
+              ? <a href={c.verify} target="_blank" rel="noopener noreferrer" aria-label={`Verify ${c.name} (opens in a new tab)`}>Verify <Icon name="external" /></a>
+              : <span class="request">Certificate available on request</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .wrap{width:min(100% - 40px,1100px);margin-inline:auto}
+  .page{padding-block:56px 72px;display:grid;gap:52px}
+  .eyebrow{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#d9b45b}
+  h1{font-family:var(--font-display);font-size:clamp(30px,4vw,46px);font-weight:600;letter-spacing:-.02em;color:#f4f8ff;margin-top:10px;max-width:24ch}
+  .lede{color:#b7c6da;font-size:16px;line-height:1.6;margin-top:14px;max-width:62ch}
+  .section-title{font-family:var(--font-display);font-size:clamp(22px,2.6vw,30px);font-weight:600;color:#f2f7ff;margin-bottom:20px}
+  .stack{display:grid;gap:16px}
+  .cert{display:grid;grid-template-columns:180px 1fr;gap:28px;align-items:center;padding:28px;border-radius:20px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015))}
+  .cert--progress{border-style:dashed;border-color:rgba(217,180,91,.4)}
+  .cert__badge{display:grid;justify-items:center}
+  .cert__badge img{width:140px;height:140px;object-fit:contain;filter:drop-shadow(0 16px 30px rgba(0,0,0,.5));transition:transform .18s ease}
+  .cert__badge:hover img,.cert__badge:focus-visible img{transform:translateY(-4px) scale(1.04)}
+  .cert__tile{display:grid;justify-items:center;gap:10px;padding:24px 12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);text-decoration:none;color:#eef3fa}
+  .cert__tile strong{font-family:var(--font-display);font-size:20px}
+  .cert__tile em{font-style:normal;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#d9b45b}
+  .ms{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:34px;height:34px}
+  .ms i{display:block}
+  .ms i:nth-child(1){background:#f25022}.ms i:nth-child(2){background:#7fba00}
+  .ms i:nth-child(3){background:#00a4ef}.ms i:nth-child(4){background:#ffb900}
+  .cert__issuer{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#8fa2ba}
+  .cert__body h2{font-family:var(--font-display);font-size:22px;color:#f4f8ff;margin-top:6px}
+  .cert__dates{color:#9aabc2;font-size:14px;margin-top:6px}
+  .pill-progress{display:inline-block;padding:4px 11px;border-radius:999px;background:rgba(217,180,91,.14);color:#e8dcc0;font-size:12.5px;font-weight:600}
+  .cert__body h3{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#8bb4ff;margin:18px 0 10px}
+  .chips{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0}
+  .chips li{padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#cbd8ea;font-size:13px}
+  .verify{display:inline-flex;align-items:center;gap:6px;margin-top:18px;color:#8bb4ff;font-weight:600;font-size:14.5px;text-decoration:none}
+  .verify:hover{text-decoration:underline;text-underline-offset:.2em}
+  .verify :global(svg){width:.95em;height:.95em}
+  .training{list-style:none;display:grid;grid-template-columns:repeat(2,1fr);border:1px solid rgba(255,255,255,.1);border-radius:18px;overflow:hidden;background:rgba(255,255,255,.02);padding:0}
+  .training li{display:grid;grid-template-columns:56px 1fr auto;gap:16px;align-items:center;padding:18px 20px;border-top:1px solid rgba(255,255,255,.07)}
+  .training li:nth-child(-n+2){border-top:0}
+  .training img{width:56px;height:56px;object-fit:contain}
+  .tile{display:grid;place-items:center;width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#12224a,#221a4d);border:1px solid rgba(217,180,91,.35);color:#e8dcc0;font-family:var(--font-display);font-weight:600;font-size:13px}
+  .training li>div{display:grid;min-width:0}
+  .training strong{color:#eef3fa;font-size:14.5px}
+  .training div span{color:#9aabc2;font-size:13.5px}
+  .training a{display:inline-flex;align-items:center;gap:5px;color:#8bb4ff;font-weight:600;font-size:13.5px;text-decoration:none;white-space:nowrap}
+  .training a :global(svg){width:.9em;height:.9em}
+  .request{color:#9aabc2;font-size:13px;text-align:right}
+  @media(max-width:760px){
+    .cert{grid-template-columns:1fr;justify-items:center;text-align:center;padding:24px}
+    .cert__badge img{width:112px;height:112px}
+    .chips{justify-content:center}
+    .training{grid-template-columns:1fr}
+    .training li:nth-child(2){border-top:1px solid rgba(255,255,255,.07)}
+    .page{padding-block:40px 56px}
+  }
+</style>

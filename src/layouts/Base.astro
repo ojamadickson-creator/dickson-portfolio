@@ -48,11 +48,11 @@ const projects = (await getCollection("projects")).sort((a, b) => a.data.order -
 const paletteItems = [
   { group: "Jump to", label: "Projects", hint: "section", href: "/#work" },
   { group: "Jump to", label: "Security labs", hint: "about", href: "/about/#security" },
-  { group: "Jump to", label: "Certifications", hint: "section", href: "/#certs" },
-  { group: "Jump to", label: "Experience", hint: "about", href: "/about/#experience" },
+  { group: "Jump to", label: "Certifications", hint: "page", href: "/certifications/" },
+  { group: "Jump to", label: "Experience", hint: "page", href: "/experience/" },
   { group: "Jump to", label: "Apps", hint: "page", href: "/apps/" },
   { group: "Jump to", label: "Blog", hint: "page", href: "/blog/" },
-  { group: "Jump to", label: "Resume", hint: "page", href: "/resume/" },
+  { group: "Jump to", label: "Download CV", hint: "PDF", href: "/Dickson-Ojama-Resume.pdf" },
   { group: "Jump to", label: "Contact", hint: "section", href: "/#contact" },
   ...projects.map((p) => ({
     group: p.data.track === "security" ? "Security labs" : "IT support projects",
@@ -141,16 +141,16 @@ const personLd = {
           <a class="nav__link" href="/#work">Work</a>
           <a class="nav__link" href="/blog/">Blog</a>
           <a class="nav__link" href="/apps/">Apps</a>
-          <a class="nav__link" href="/#certs">Certifications</a>
+          <a class="nav__link" href="/certifications/" aria-current={current.startsWith("/certifications") ? "page" : undefined}>Certifications</a>
           <a class="nav__link" href="/about/">About</a>
-          <a href="/resume/" aria-current={current.startsWith("/resume") ? "page" : undefined}>Resume</a>
+          <a class="nav__link" href="/experience/" aria-current={current.startsWith("/experience") ? "page" : undefined}>Experience</a>
           <button class="nav__search" type="button" data-palette-open aria-label="Search this site">
             <Icon name="search" />
             <kbd>⌘K</kbd>
           </button>
           <span class="nav__sep" aria-hidden="true"></span>
-          <a class="icon-link" href={profile.github} aria-label="GitHub profile" rel="me noopener" target="_blank"><Icon name="github" /></a>
-          <a class="icon-link" href={profile.linkedin} aria-label="LinkedIn profile" rel="me noopener" target="_blank"><Icon name="linkedin" /></a>
+          <a class="icon-link" href={profile.github} aria-label="GitHub profile" rel="me noopener noreferrer" target="_blank"><Icon name="github" /></a>
+          <a class="icon-link" href={profile.linkedin} aria-label="LinkedIn profile" rel="me noopener noreferrer" target="_blank"><Icon name="linkedin" /></a>
           <a class="nav__cta" href="/#contact">Contact me</a>
         </nav>
         <details class="menu">
@@ -160,11 +160,10 @@ const personLd = {
             <a href="/blog/">Blog</a>
             <a href="/#work">Projects</a>
             <a href="/about/#security">Security</a>
-            <a href="/#certs">Certifications</a>
-            <a href="/about/#experience">Experience</a>
-            <a href="/resume/">Resume</a>
-            <a href={profile.linkedin} target="_blank" rel="me noopener">LinkedIn</a>
-            <a href={profile.github} target="_blank" rel="me noopener">GitHub</a>
+            <a href="/certifications/">Certifications</a>
+            <a href="/experience/">Experience</a>
+            <a href={profile.linkedin} target="_blank" rel="me noopener noreferrer">LinkedIn</a>
+            <a href={profile.github} target="_blank" rel="me noopener noreferrer">GitHub</a>
             <a href="/#contact">Contact me</a>
           </div>
         </details>
@@ -179,11 +178,12 @@ const personLd = {
           <div><strong>{profile.name}</strong>{profile.role} · {profile.location}</div>
           <nav aria-label="Footer">
             <a href={`mailto:${profile.email}`}>{profile.email}</a>
-            <a href={profile.linkedin} target="_blank" rel="me noopener">LinkedIn</a>
-            <a href={profile.github} target="_blank" rel="me noopener">GitHub</a>
+            <a href={profile.linkedin} target="_blank" rel="me noopener noreferrer">LinkedIn</a>
+            <a href={profile.github} target="_blank" rel="me noopener noreferrer">GitHub</a>
             <a href="/apps/">Apps</a>
             <a href="/blog/">Blog</a>
-            <a href={profile.resumePdf} download>Resume (PDF)</a>
+            <a href="/experience/">Experience</a>
+            <a href="/certifications/">Certifications</a>
           </nav>
         </div>
         <p>© {new Date().getFullYear()} {profile.name}. Credentials can be verified via the links on this site.</p>

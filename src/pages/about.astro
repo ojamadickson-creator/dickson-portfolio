@@ -31,14 +31,14 @@ const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "n
         <p class="hero__lead">IT Support Technician (L1/L2) with three years of technical support, CompTIA A+, Network+ and Security+ certified. I resolve desktop, account-access and connectivity issues, then document the fix so it stays fixed. My home lab runs a hybrid Active Directory, Entra ID and Intune environment.</p>
         <div class="hero__cta">
           <a class="btn btn--primary" href={profile.resumePdf} download><Icon name="download" /> Download resume</a>
-          <a class="btn btn--ghost" href={profile.linkedin} target="_blank" rel="me noopener"><Icon name="linkedin" /> LinkedIn profile</a>
+          <a class="btn btn--ghost" href={profile.linkedin} target="_blank" rel="me noopener noreferrer"><Icon name="linkedin" /> LinkedIn profile</a>
           <a class="btn btn--text" href="#work">View projects <Icon name="arrow" /></a>
         </div>
         <div class="verified">
           <p class="verified__label"><Icon name="shield" /> Verified credentials</p>
           <ul class="verified__list" role="list">
             {certs.map((c) => (
-              <li><a href={c.verify} target="_blank" rel="noopener" title={`Verify ${c.name} on ${c.verifyLabel}`}><img src={c.badge} alt={`${c.name} badge`} width="64" height="64" loading="eager" /></a></li>
+              <li><a href={c.verify} target="_blank" rel="noopener noreferrer" title={`Verify ${c.name} on ${c.verifyLabel}`}><img src={c.badge} alt={`${c.name} badge`} width="64" height="64" loading="eager" /></a></li>
             ))}
           </ul>
         </div>
@@ -130,7 +130,7 @@ const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "n
           <h2>Certifications you can verify</h2>
           <p>Every credential links to its official verification page, so you can confirm it in one click.</p>
         </div>
-        <a class="btn btn--ghost" href={profile.linkedin} target="_blank" rel="me noopener"><Icon name="linkedin" /> See them on LinkedIn</a>
+        <a class="btn btn--ghost" href={profile.linkedin} target="_blank" rel="me noopener noreferrer"><Icon name="linkedin" /> See them on LinkedIn</a>
       </div>
       <h3 class="group-title">Industry certifications</h3>
       <ul class="certs" role="list">
@@ -141,7 +141,7 @@ const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "n
               <p class="cert__issuer">{c.issuer}</p>
               <h4>{c.name}</h4>
               <p class="cert__dates">Issued {c.issued}{c.expires && <><br />Valid until {c.expires}</>}</p>
-              <a class="cert__verify" href={c.verify} target="_blank" rel="noopener">Verify on {c.verifyLabel} <Icon name="external" /><span class="sr-only"> (opens in a new tab)</span></a>
+              <a class="cert__verify" href={c.verify} target="_blank" rel="noopener noreferrer">Verify on {c.verifyLabel} <Icon name="external" /><span class="sr-only"> (opens in a new tab)</span></a>
             </div>
           </li>
         ))}
@@ -165,7 +165,7 @@ const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "n
               <strong>{c.name}</strong>
               <span>{c.issuer}{c.issued && ` · ${c.issued}`}</span>
             </div>
-            <a href={c.verify} target="_blank" rel="noopener" aria-label={`Verify ${c.name} (opens in a new tab)`}>Verify <Icon name="external" /></a>
+            {c.verify ? <a href={c.verify} target="_blank" rel="noopener noreferrer" aria-label={`Verify ${c.name} (opens in a new tab)`}>Verify <Icon name="external" /></a> : <span>Certificate available on request</span>}
           </li>
         ))}
       </ul>
@@ -212,7 +212,7 @@ const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "n
               </li>
             ))}
           </ol>
-          <p class="after"><a class="link" href="/resume/">Full resume, education and languages</a></p>
+          <p class="after"><a class="link" href="/experience/">Full experience, education and languages</a></p>
         </div>
         <aside class="glance" aria-labelledby="glance-title">
           <h3 id="glance-title">At a glance</h3>
@@ -271,7 +271,7 @@ const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "n
       <div class="section-head">
         <p class="eyebrow">Contact</p>
         <h2>Hiring for IT support? Let's talk.</h2>
-        <p>Send a message here, email me at <a href={`mailto:${profile.email}`}>{profile.email}</a> or connect on <a href={profile.linkedin} target="_blank" rel="me noopener">LinkedIn</a>. I usually reply within one working day.</p>
+        <p>Send a message here, email me at <a href={`mailto:${profile.email}`}>{profile.email}</a> or connect on <a href={profile.linkedin} target="_blank" rel="me noopener noreferrer">LinkedIn</a>. I usually reply within one working day.</p>
         <ul class="contact__facts" role="list">
           <li><Icon name="pin" /> {profile.location} · onsite, hybrid or remote</li>
           <li><Icon name="shield" /> {profile.workAuth}</li>

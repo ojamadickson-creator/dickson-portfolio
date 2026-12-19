@@ -2,14 +2,34 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
+      "source": "/resume",
+      "destination": "/experience/",
+      "permanent": true
+    },
+    {
+      "source": "/resume/",
+      "destination": "/experience/",
+      "permanent": true
+    },
+    {
       "source": "/apps/amigopt/",
-      "has": [{ "type": "query", "key": "token_hash" }],
+      "has": [
+        {
+          "type": "query",
+          "key": "token_hash"
+        }
+      ],
       "destination": "/apps/amigopt/app.html",
       "permanent": false
     },
     {
       "source": "/apps/amigopt/",
-      "has": [{ "type": "query", "key": "access_token" }],
+      "has": [
+        {
+          "type": "query",
+          "key": "access_token"
+        }
+      ],
       "destination": "/apps/amigopt/app.html",
       "permanent": false
     }

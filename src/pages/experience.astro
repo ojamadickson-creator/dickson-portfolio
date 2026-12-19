@@ -1,0 +1,163 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { profile, experience, skills } from "../lib/profile";
+
+const chips = [
+  "Calm under pressure",
+  "First-contact resolution",
+  "Clear, simple explanations",
+  "Careful investigation before changing anything",
+  "Tickets written for the next person",
+  "Always learning",
+];
+const issues: Record<string, string[]> = {
+  "Intelcia": [
+    "Camera and microphone failures fixed live before government assessment sessions",
+    "Proctoring extension troubleshooting in the candidate's browser",
+    "ID verification problems resolved so candidates could start their tests",
+    "Desktop and connection issues talked through step by step, keeping anxious candidates calm",
+  ],
+  "Teleperformance Portugal": [
+    "Disabled Meta ad accounts investigated and restored where eligible",
+    "Billing issues, failed payments and refunds resolved end to end",
+    "Account and profile disablement, verification and impersonation cases handled within policy and GDPR",
+    "Instagram temporary restrictions on comments, messages and posts explained and resolved",
+    "Account access and MFA problems fixed by phone, email and chat",
+  ],
+  "Postal Box Logistics Inc": [
+    "Driver support by phone, email and chat under tight SLAs",
+    "CRM and dispatch data discrepancies investigated and corrected",
+  ],
+  "917Smith Inc": [
+    "Desktop and hardware issues for distributed staff",
+    "VPN, login and password problems resolved remotely",
+    "LAN and Wi-Fi connectivity faults diagnosed and fixed",
+    "Security awareness training that cut risky behaviour and escalations",
+  ],
+};
+---
+
+<Base
+  title="Experience · Dickson Ojama"
+  description="Experience of Dickson Ojama: technical support at Teleperformance, Intelcia and 917Smith, issues solved, labs, skills and CV download."
+  path="/experience/"
+  ogImage="/og/resume.jpg"
+  dark
+>
+  <div class="wrap page">
+    <header class="head">
+      <span class="eyebrow">Experience</span>
+      <h1>Who I am</h1>
+      <p class="summary">
+        I have worked in customer-facing support and logistics since 2017, including three years of paid
+        technical support — two years at 917Smith and the rest across Teleperformance and Intelcia.
+        I calm the user first, listen until I understand the impact, then work the problem one layer at a
+        time, checking the exact error, account and permission before changing anything. In my home lab I
+        run Windows Server, Entra ID, Intune and Splunk, and automate repeat work in PowerShell and
+        Microsoft Graph. I am moving into application support: availability, access and configuration,
+        testing changes before release, and building SQL Server skills starting with read-only queries.
+      </p>
+      <ul class="chips" role="list">
+        {chips.map((c) => <li>{c}</li>)}
+      </ul>
+      <div class="cta">
+        <a class="btn btn--primary" href={profile.resumePdf} download><Icon name="download" /> Download CV</a>
+        <a class="btn btn--ghost" href={`mailto:${profile.email}`}><Icon name="mail" /> {profile.email}</a>
+        <a class="btn btn--ghost" href={profile.linkedin} target="_blank" rel="me noopener noreferrer"><Icon name="linkedin" /> LinkedIn</a>
+        <a class="btn btn--ghost" href={profile.github} target="_blank" rel="me noopener noreferrer"><Icon name="github" /> GitHub</a>
+      </div>
+    </header>
+
+    <section aria-labelledby="roles">
+      <h2 id="roles" class="section-title">Roles and issues solved</h2>
+      <div class="roles">
+        {experience.map((e) => (
+          <article class="role">
+            <div class="role__head">
+              <div>
+                <h3>{e.role}</h3>
+                <p class="role__org">{e.org} · {e.where}</p>
+              </div>
+              <span class="mono">{e.when}</span>
+            </div>
+            <h4>Issues solved</h4>
+            <ul>
+              {(issues[e.org] ?? e.points).map((p) => <li>{p}</li>)}
+            </ul>
+            <ul class="role__points">
+              {e.points.map((p) => <li>{p}</li>)}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="labs">
+      <h2 id="labs" class="section-title">Labs</h2>
+      <div class="grid">
+        <a class="card" href="/projects/intune-hybrid/"><h3>Hybrid Identity Home Lab</h3><p>Two Windows Server 2025 domain controllers, Entra Connect sync, Intune-managed devices.</p><span>Read the case study →</span></a>
+        <a class="card" href="/projects/smb-brute-force/"><h3>Splunk Detection Labs</h3><p>Brute-force, exfiltration and reconnaissance detection with documented investigations.</p><span>Read the case study →</span></a>
+        <a class="card" href="/apps/md-102-lab-tracker/"><h3>MD-102 Lab Tracker</h3><p>Interactive Intune labs I built while working towards the MD-102 exam.</p><span>Open app →</span></a>
+        <a class="card" href="/apps/sc-200-lab-tracker/"><h3>SC-200 Lab Tracker</h3><p>Sentinel security operations labs while working towards the SC-200 exam.</p><span>Open app →</span></a>
+      </div>
+    </section>
+
+    <section aria-labelledby="skills">
+      <h2 id="skills" class="section-title">Skills</h2>
+      <div class="skills">
+        {skills.map((g) => (
+          <div class="card">
+            <h3>{g.group}</h3>
+            <ul class="chips chips--small" role="list">{g.items.map((i) => <li>{i}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="education">
+      <h2 id="education" class="section-title">Education, languages and work authorisation</h2>
+      <div class="card">
+        <ul class="plain">
+          <li>General Medicine, years 1–3 (incomplete) — Danylo Halytsky Lviv National Medical University, Ukraine (2013–2017)</li>
+          <li>Diploma in Computer Studies &amp; Applications — Destiny Computer Institute, Makurdi, Nigeria (2013)</li>
+          <li>Senior Secondary School Certificate (WASSCE) — Special Science Senior Secondary School, Makurdi, Nigeria (2011)</li>
+          <li>{profile.languages}. {profile.workAuth}.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .wrap{width:min(100% - 40px,1100px);margin-inline:auto}
+  .page{padding-block:56px 72px;display:grid;gap:56px}
+  .eyebrow{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#d9b45b}
+  h1{font-family:var(--font-display);font-size:clamp(32px,4vw,48px);font-weight:600;letter-spacing:-.02em;color:#f4f8ff;margin-top:10px}
+  .summary{color:#b7c6da;font-size:16.5px;line-height:1.65;margin-top:16px;max-width:72ch}
+  .chips{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;padding:0}
+  .chips li{padding:7px 13px;border-radius:999px;border:1px solid rgba(217,180,91,.35);background:rgba(217,180,91,.08);color:#e8dcc0;font-size:13px}
+  .chips--small li{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#cbd8ea}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+  .btn{display:inline-flex;align-items:center;gap:9px;border-radius:999px;padding:12px 20px;font-size:14.5px;font-weight:500;border:1px solid transparent;text-decoration:none}
+  .btn--primary{color:#fff;background:linear-gradient(135deg,#3b7bff,#8b5cf6)}
+  .btn--ghost{border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:#eef3fa}
+  .btn :global(svg){width:1.1em;height:1.1em}
+  .section-title{font-family:var(--font-display);font-size:clamp(22px,2.6vw,30px);font-weight:600;color:#f2f7ff;margin-bottom:20px}
+  .roles{display:grid;gap:16px}
+  .role,.card{padding:24px;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015))}
+  .role__head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline}
+  .role h3,.card h3{font-family:var(--font-display);font-size:18px;color:#f4f8ff}
+  .role__org{color:#9aabc2;font-size:14px;margin-top:4px}
+  .mono{font-family:var(--font-mono);font-size:12px;color:#d9b45b;white-space:nowrap}
+  .role h4{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#8bb4ff;margin:18px 0 10px}
+  .role ul{padding-left:1.15em;display:grid;gap:8px;color:#cbd8ea;font-size:14.5px;line-height:1.55}
+  .role__points{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);color:#9aabc2}
+  .grid,.skills{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  a.card{display:grid;gap:8px;align-content:start;text-decoration:none;transition:transform .18s ease,border-color .18s ease}
+  a.card:hover{transform:translateY(-3px);border-color:rgba(139,180,255,.5)}
+  .card p{color:#a3b3c8;font-size:14px;line-height:1.55}
+  .card span{color:#8bb4ff;font-size:13.5px;font-weight:600}
+  .plain{padding-left:1.15em;display:grid;gap:10px;color:#cbd8ea;font-size:14.5px;line-height:1.55}
+  @media(max-width:720px){.grid,.skills{grid-template-columns:1fr}.page{padding-block:40px 56px}}
+</style>

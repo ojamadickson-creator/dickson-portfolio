@@ -29,7 +29,7 @@ export default defineConfig({
       },
       scriptDirective: {
         // hCaptcha widget, only loaded when PUBLIC_HCAPTCHA_SITE_KEY is set.
-        resources: ["https://hcaptcha.com", "https://*.hcaptcha.com"],
+        resources: ["'self'", "https://hcaptcha.com", "https://*.hcaptcha.com"],
       },
       directives: [
         "default-src 'self'",

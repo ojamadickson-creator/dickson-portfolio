@@ -24,9 +24,9 @@ const appLd = {
 
 <Base
   title={`${app.shortName} · ${app.exam} · Dickson Ojama`}
-  description={`${app.description} Runs in the browser, free${app.slug === "smart-persona" ? ", with an optional free account for sync" : ", no signup"}.`}
+  description={`${app.description} Runs in the browser, free${app.slug === "smart-persona" || app.slug === "hybrid-devops-teacher" ? ", with an optional free account for sync" : ", no signup"}.`}
   path={`/apps/${app.slug}/`}
-  ogImage={`/og/app-${app.slug}.jpg`}
+  ogImage={app.slug === "hybrid-devops-teacher" ? "/og/apps.jpg" : `/og/app-${app.slug}.jpg`}
   jsonLd={appLd}
 >
   <div class="appbar">

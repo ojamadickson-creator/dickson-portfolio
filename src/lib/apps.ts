@@ -97,4 +97,20 @@ export const apps: AppEntry[] = [
       "12 hands-on Microsoft Intune endpoint labs over 6 weeks at 5 hours per week, from Entra join and Autopilot to endpoint security, app protection and Graph automation. Interactive scenario checks in every lab and an optional bring-your-own-key AI coach for guidance and corrections. Simulated or free-tenant data throughout; progress, notes, evidence checklists and portfolio writeup drafts save on your device, with an optional free account to sync across devices.",
     features: ["12 labs", "6-week plan", "Interactive checks", "AI coach", "Writeup drafts", "Optional account sync"],
   },
+  {
+    slug: "hybrid-devops-teacher",
+    name: "Hybrid DevOps Teacher",
+    shortName: "DevOps Teacher",
+    exam: "6-month hybrid bridge",
+    description:
+      "Sequential teacher for Dickson's hybrid route: MD-102 gate, then dual-use SQL, Linux, scripting, APIs, Azure, GitHub Actions, monitoring, Docker, Terraform and security, ending in a flagship project and job positioning.",
+    features: [
+      "14 modules in sequence",
+      "Study notes + YouTube",
+      "Labs & scenario checks",
+      "Voice tutor",
+      "Supabase sync",
+      "AI coach (own key)",
+    ],
+  },
 ];
